@@ -459,6 +459,7 @@ Motion explains a state change; it never decorates. One authored moment: the Mon
   1. the box fills with violet and the tick draws itself;
   2. the name is struck through;
   3. the row slides out and collapses into "déjà dans le caddie".
+- **To top up** (ticked earlier, the list asks for more since): an unticked row whose chip shows only what is left ("+ 200 g"), with an amber line under the name (`--kd-todo-bg` background, `--kd-todo-text` text, radius 10px, 600/13px): "Déjà pris lundi : 200 g · il en faut 200 g de plus".
 
 ## Do's and Don'ts
 

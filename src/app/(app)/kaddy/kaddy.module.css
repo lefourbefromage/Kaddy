@@ -345,6 +345,17 @@
   color: var(--kd-text-muted);
 }
 
+/* Ticked earlier, but the list asks for more since: what was taken and what is missing. */
+.topUp {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 2px var(--kd-space-2);
+  border-radius: var(--kd-radius-xs);
+  background: var(--kd-todo-bg);
+  color: var(--kd-todo-text);
+  font: var(--kd-text-body-small);
+}
+
 .qty {
   flex: none;
   padding: var(--kd-space-1) 11px;
