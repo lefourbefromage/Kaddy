@@ -97,7 +97,7 @@ The catalogue only contains the household's own recipes. The list follows the me
   - A finished aisle (every item ticked) moves below the aisles still to do, its counter replaced by a tick.
   - Inside each aisle, items are always sorted alphabetically. There is no manual sorting of items.
   - Mon Kaddy shows the current week. A recipe planned twice in the week counts once, as in the Liste de courses; leftovers add nothing.
-  - **A tick holds what was taken.** If the list asks for more of an item already ticked (shopping in two goes: 200 g of feta taken on Monday, a recipe added on Thursday asks for 200 g more), the item comes back unticked, showing only what is left to buy ("+ 200 g") and an amber line "Déjà pris lundi : 200 g · il en faut 200 g de plus". When the quantities cannot be compared (no quantity), the item comes back as soon as a new recipe or Hors menu item asks for it. Ticks made before this rule stay ticked.
+  - **A tick holds what was taken.** If the list asks for more of an item already ticked (shopping in two goes: 200 g of feta taken on Monday, a recipe added on Thursday asks for 200 g more), the item comes back unticked, as an ordinary row whose quantity is only what is left to buy ("200 g"), with no alert or special style. When the quantities cannot be compared (no quantity), the item comes back as soon as a new recipe or Hors menu item asks for it. Ticks made before this rule stay ticked.
   - "Tout décocher" can be undone for a few seconds ("Rétablir"), so a mis-tap in the shop does not lose every tick.
 - **Planning horizon:** future weeks appear in the list as soon as recipes are planned for them.
 - **Open questions:**

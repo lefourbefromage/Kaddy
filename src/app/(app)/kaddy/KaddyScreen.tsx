@@ -9,7 +9,7 @@ import { useKaddy } from "@/components/KaddyProvider";
 import { PageHeader, TITLE_ILLUSTRATIONS } from "@/components/PageHeader";
 import { ProductInput } from "@/components/ProductInput";
 import { aisleColor, aisleDot, fitArt } from "@/lib/aisles";
-import { checkOf, clearChecks, setCheck, sourceLine, type Check, type KaddyAisle, type KaddyItem, type TopUp } from "@/lib/kaddy";
+import { checkOf, clearChecks, setCheck, sourceLine, type Check, type KaddyAisle, type KaddyItem } from "@/lib/kaddy";
 import { addPickedExtra } from "@/lib/list";
 import { formatQty } from "@/lib/recipes";
 import { useMediaQuery } from "@/lib/useMediaQuery";
@@ -327,10 +327,10 @@ function Row({
   className?: string;
   onToggle: () => void;
 }) {
-  const topUp = !ticked && !inCart ? item.topUp : undefined;
-  const qty = topUp?.more != null ? `+ ${formatQty(topUp.more, item.unit)}` : formatQty(item.qty, item.unit);
+  // Ticked earlier and the list asks for more since: only what is left to take.
+  const more = !ticked && !inCart ? item.topUp?.more : undefined;
+  const qty = formatQty(more ?? item.qty, item.unit);
   const src = sourceLine(item);
-  const label = [item.name, qty, topUp && topUpLine(topUp, item)].filter(Boolean).join(", ");
   return (
     <label className={cx(styles.row, inCart && styles.rowInCart, className)}>
       <span className={styles.box}>
@@ -339,7 +339,7 @@ function Row({
           className={styles.check}
           checked={ticked}
           onChange={onToggle}
-          aria-label={label}
+          aria-label={qty ? `${item.name}, ${qty}` : item.name}
         />
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" className={styles.tick}>
           <path d="M5 12.5l4.5 4.5L19 7" />
@@ -348,21 +348,8 @@ function Row({
       <span className={styles.rowText}>
         <span className={styles.name}>{item.name}</span>
         {src && !inCart && <span className={styles.src}>{src}</span>}
-        {topUp && <span className={styles.topUp}>{topUpLine(topUp, item)}</span>}
       </span>
       {qty && <span className={styles.qty}>{qty}</span>}
     </label>
   );
-}
-
-const weekday = new Intl.DateTimeFormat("fr-FR", { weekday: "long" });
-const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
-
-/** "Déjà pris lundi : 200 g · il en faut 200 g de plus" */
-function topUpLine(topUp: TopUp, item: KaddyItem) {
-  const when = sameDay(topUp.takenAt, new Date()) ? "aujourd’hui" : weekday.format(topUp.takenAt);
-  const taken = formatQty(topUp.takenQty, item.unit);
-  const head = taken ? `Déjà pris ${when} : ${taken}` : `Déjà pris ${when}`;
-  if (topUp.more != null) return `${head} · il en faut ${formatQty(topUp.more, item.unit)} de plus`;
-  return topUp.newSources.length > 0 ? `${head} · il en faut aussi pour ${topUp.newSources.join(", ")}` : head;
 }
