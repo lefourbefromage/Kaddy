@@ -269,6 +269,7 @@
   /* ---- Motion ---- */
   --kd-ease-out: cubic-bezier(.16, 1, .3, 1);   /* arrivals: natural deceleration, no bounce */
   --kd-ease-in: cubic-bezier(.5, 0, .75, 0);    /* exits: a row leaving the list */
+  --kd-ease-in-out: cubic-bezier(.65, 0, .35, 1); /* a hand-over: one thing leaves while another arrives */
   --kd-dur-feedback: 150ms;
   --kd-dur-state: 250ms;
   --kd-dur-overlay: 300ms;  /* dialogs, sheets, stickers popping in */
@@ -276,6 +277,7 @@
   --kd-dur-focal: 600ms;    /* the one authored entrance: the sign-in mascot */
   --kd-dur-pulse: 1400ms;   /* loading placeholders breathing, looped */
   --kd-dur-wiggle: 500ms;   /* Menu slot under a dragged meal, looped */
+  --kd-dur-relais: 700ms;  /* slow hand-over between two cards of a carousel (sign-in) */
 
   /* ---- Interaction ---- */
   --kd-target: 44px;
@@ -306,5 +308,5 @@ input::placeholder, textarea::placeholder { color: var(--kd-text-faint); opacity
 @media (max-width: 640px) { .kd-display { font: var(--kd-text-display-mobile); } }
 
 @media (prefers-reduced-motion: reduce) {
-  :root { --kd-dur-state: 0ms; --kd-dur-overlay: 0ms; --kd-dur-enter: 0ms; --kd-dur-focal: 0ms; }
+  :root { --kd-dur-state: 0ms; --kd-dur-overlay: 0ms; --kd-dur-enter: 0ms; --kd-dur-focal: 0ms; --kd-dur-relais: 0ms; }
 }

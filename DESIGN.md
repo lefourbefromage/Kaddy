@@ -306,7 +306,7 @@ Hand-drawn **Icône doodle v2** (Figma, page Mobile, component set 157:1921), 24
 
 ## Motion
 
-Unchanged from V1: motion explains a state change, it never decorates. Tokens `--kd-ease-out`, `--kd-ease-in`, `--kd-dur-feedback` 150ms, `--kd-dur-state` 250ms, `--kd-dur-overlay` 300ms (sheets, popovers), `--kd-dur-enter` 450ms, `--kd-dur-focal` 600ms, `--kd-dur-pulse` 1400ms, `--kd-dur-wiggle` 500ms. Every animation has a `prefers-reduced-motion` alternative (the duration tokens drop to 0). New in V2: the sign-in card carousel (slow auto-scroll, paused on touch and while a field has focus; none under reduced motion, manual scroll instead) and the Mon Kaddy « Au menu » day slider.
+Unchanged from V1: motion explains a state change, it never decorates. Tokens `--kd-ease-out`, `--kd-ease-in`, `--kd-ease-in-out` (hand-overs), `--kd-dur-feedback` 150ms, `--kd-dur-state` 250ms, `--kd-dur-overlay` 300ms (sheets, popovers), `--kd-dur-enter` 450ms, `--kd-dur-focal` 600ms, `--kd-dur-pulse` 1400ms, `--kd-dur-wiggle` 500ms, `--kd-dur-relais` 700ms. Every animation has a `prefers-reduced-motion` alternative (the duration tokens drop to 0). New in V2: the sign-in card carousel (every 4 s the highlight hands over in 700ms: glass fades in, card lifts 4px, mascot grows 6 %; slow auto-scroll, paused on touch and while a field has focus; none under reduced motion, manual scroll instead) and the Mon Kaddy « Au menu » day slider.
 
 ## Components
 

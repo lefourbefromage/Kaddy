@@ -51,13 +51,17 @@
 .scribbleRight,
 .scribbleBottom {
   position: absolute;
-  height: auto;
   pointer-events: none;
 }
 
+.scribbleLeft,
+.scribbleRight {
+  height: auto;
+}
+
 .scribbleLeft {
-  left: -50px;
-  top: -125px;
+  left: -90px;
+  top: -160px;
   width: 260px;
   transform: rotate(-30deg);
 }
@@ -68,10 +72,14 @@
   width: 413px;
 }
 
+/* Fixed height, cropped to the width: the same strip shows whatever the phone's width */
 .scribbleBottom {
   left: 0;
-  bottom: -60px;
+  bottom: -73px;
   width: 100%;
+  height: 129px;
+  object-fit: cover;
+  object-position: center top;
 }
 
 .pitch {
@@ -134,7 +142,9 @@
   padding: 0 var(--kd-space-8) var(--kd-space-16);
   border-radius: var(--kd-radius-l);
   scroll-snap-align: center;
-  transition: box-shadow var(--kd-dur-state) var(--kd-ease-out);
+  transition:
+    box-shadow var(--kd-dur-relais) var(--kd-ease-in-out),
+    transform var(--kd-dur-relais) var(--kd-ease-in-out);
 }
 
 /* The glass sits on its own layer: inactive cards fade only the glass (60 %), never the text */
@@ -149,19 +159,25 @@
   -webkit-backdrop-filter: var(--kd-verre-flou);
   backdrop-filter: var(--kd-verre-flou);
   opacity: .6;
-  transition: opacity var(--kd-dur-state) var(--kd-ease-out);
+  transition: opacity var(--kd-dur-relais) var(--kd-ease-in-out);
 }
 
 .card[data-active] {
   box-shadow: var(--kd-ombre-flottante);
+  transform: translateY(calc(-1 * var(--kd-space-4)));
 }
 
 .card[data-active]::before {
   opacity: 1;
 }
 
+.card[data-active] .cardArt {
+  transform: scale(1.06);
+}
+
 .cardArt {
   width: 150px;
+  transition: transform var(--kd-dur-relais) var(--kd-ease-in-out);
   height: auto;
   margin-top: calc(-1 * var(--kd-space-24));
 }
@@ -395,9 +411,14 @@
   }
 
   .scribbleLeft {
-    left: -64px;
-    top: -108px;
+    left: -110px;
+    top: -150px;
     width: 332px;
+  }
+
+  .scribbleBottom {
+    bottom: -74px;
+    height: 166px;
   }
 
   .scribbleRight {
@@ -447,8 +468,14 @@
   }
 
   .card,
-  .card::before {
+  .card::before,
+  .cardArt {
     transition: none;
+  }
+
+  .card[data-active],
+  .card[data-active] .cardArt {
+    transform: none;
   }
 
   .cards {
