@@ -151,7 +151,7 @@ See the `firestore.rules` file at the root. Summary:
 - Every document under `households/{hid}` can only be read or written by a user whose `token.householdId == hid`.
 - The household document itself can only be updated for `aisleOrder`, `defaultServings` (V2) and `updatedAt`. Creating and deleting it is reserved to the admin script (the Admin SDK bypasses the rules).
 
-## Migration V1 → V2 (decided 16/12/2026, script written, not run yet)
+## Migration V1 → V2 (decided 16/12/2026; run on kaddy-test 16/12, not yet on froon)
 
 Script `scripts/migrate-v2.mjs` (Admin SDK, same pattern as `migrate-aisles.mjs`): `--dry` prints what would change per household, without `--dry` it writes in batches. Idempotent: a document already in V2 shape is skipped, so it can run twice.
 
