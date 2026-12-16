@@ -1,29 +1,28 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useOffline } from "next/offline";
 import aisles from "../../../data/aisles.json";
-import { useHousehold } from "../HouseholdProvider";
+import { useHousehold, useHouseholdId } from "../HouseholdProvider";
 import { KaddyProvider, useKaddy } from "../KaddyProvider";
+import { Icon } from "@/components/icons/Icon";
 import { signOutHousehold } from "@/lib/auth";
+import { useRecipes } from "@/lib/recipes";
+import { DAYS, getSlot, useWeeks, weekIdOf } from "@/lib/weeks";
 import { NAV_LINKS, isActive } from "./nav";
-import {
-  IconAisles,
-  IconChevronDown,
-  IconChevronRight,
-  IconClose,
-  IconHouse,
-  IconSettings,
-  IconSignOut,
-} from "./icons";
+import { IconAisles, IconList, IconSignOut } from "./icons";
 import styles from "./shell.module.css";
 
 const AISLE_LABELS = new Map(aisles.map((a) => [a.id, a.label]));
+const SIDEBAR_KEY = "kaddy.sidebar";
 
-/** Shared frame of the signed-in screens: desktop top bar, mobile top row + bottom bar + Réglages sheet. */
+/**
+ * Shared frame of the signed-in screens (DESIGN.md, Navigation): desktop sidebar that opens
+ * (244px) or closes (icon rail), mobile top row + floating glass navigation bar + household sheet.
+ */
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const state = useHousehold();
@@ -36,13 +35,26 @@ export function AppShell({ children }: { children: ReactNode }) {
     .filter(Boolean)
     .join(", ")}…`;
 
+  // Open by default; the choice is remembered on this device. Read after mount (no SSR mismatch).
+  const [closed, setClosed] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one read of localStorage after mount
+    setClosed(localStorage.getItem(SIDEBAR_KEY) === "fermee");
+  }, []);
+  const toggle = () => {
+    setClosed((c) => {
+      localStorage.setItem(SIDEBAR_KEY, c ? "ouverte" : "fermee");
+      return !c;
+    });
+  };
+
   return (
     <KaddyProvider>
-      <div className={styles.shell}>
+      <div className={styles.shell} data-sidebar={closed ? "fermee" : "ouverte"}>
         <a href="#contenu" className={styles.skip}>
           Aller au contenu
         </a>
-        <DesktopHeader pathname={pathname} name={name} />
+        <Sidebar pathname={pathname} name={name} closed={closed} onToggle={toggle} />
         <div className={styles.content}>
           <MobileTopBar name={name} aislePreview={aislePreview} />
           <OfflineBanner />
@@ -56,60 +68,117 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-function Logo({ size }: { size: "desktop" | "mobile" }) {
+function Logo({ withName }: { withName: boolean }) {
   return (
     <Link href="/menu" aria-label="Kaddy, accueil" className={styles.logoLink}>
-      <Image
-        src="/illustrations/app-icon.webp"
-        alt=""
-        width={128}
-        height={128}
-        className={size === "desktop" ? styles.appIcon : styles.appIconMobile}
-      />
-      <Image
-        src="/illustrations/logo-wordmark.webp"
-        alt=""
-        width={600}
-        height={222}
-        preload
-        className={size === "desktop" ? styles.wordmark : styles.wordmarkMobile}
-      />
+      <Image src="/illustrations/app-icon.webp" alt="" width={128} height={128} preload className={styles.appIcon} />
+      {withName && (
+        <span className={styles.wordmark} aria-hidden="true">
+          kaddy
+        </span>
+      )}
     </Link>
   );
 }
 
-/* ---------- Desktop ---------- */
+function NavIcon({ icon, active, size = 24 }: { icon: (typeof NAV_LINKS)[number]["icon"]; active: boolean; size?: number }) {
+  if (!icon) return <IconList size={size - 2} />;
+  return <Icon name={icon} variant={active ? "full" : "line"} size={size} />;
+}
 
-function DesktopHeader({ pathname, name }: { pathname: string; name: string }) {
+/* ---------- Desktop sidebar ---------- */
+
+function SidebarToggleIcon() {
+  // Panel icon of the Figma sidebar: outside the doodle set, drawn here.
   return (
-    <header className={styles.desktopHeader}>
-      <div className={styles.topBar}>
-        <Logo size="desktop" />
-        <nav aria-label="Navigation principale" className={styles.desktopNav}>
-          {NAV_LINKS.map((link) => {
-            const { href, label, Icon } = link;
-            const active = isActive(pathname, link);
-            return (
-              <Link
-                key={href}
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={styles.desktopLink}
-              >
-                <Icon />
-                {label}
-                {href === "/kaddy" && <LeftBadge className={styles.desktopBadge} />}
-              </Link>
-            );
-          })}
-        </nav>
-        <HouseholdMenu pathname={pathname} name={name} />
-      </div>
-    </header>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+      <path d="M9.5 4.5v15" />
+    </svg>
   );
 }
 
-function HouseholdMenu({ pathname, name }: { pathname: string; name: string }) {
+function Sidebar({
+  pathname,
+  name,
+  closed,
+  onToggle,
+}: {
+  pathname: string;
+  name: string;
+  closed: boolean;
+  onToggle: () => void;
+}) {
+  const householdId = useHouseholdId();
+  const recipes = useRecipes(householdId);
+  const { aisles: kaddyAisles, total, done } = useKaddy();
+  const counts: Record<string, number | null> = {
+    "/recettes": recipes ? recipes.length : null,
+    "/kaddy": kaddyAisles ? total - done : null,
+  };
+
+  return (
+    <aside className={styles.sidebar} aria-label="Barre latérale">
+      <div className={styles.sidebarTop}>
+        <Logo withName={!closed} />
+        <button
+          type="button"
+          className={`${styles.iconButton} kd-hit`}
+          aria-label={closed ? "Ouvrir la barre latérale" : "Fermer la barre latérale"}
+          aria-expanded={!closed}
+          onClick={onToggle}
+        >
+          <SidebarToggleIcon />
+        </button>
+      </div>
+      <nav aria-label="Navigation principale" className={styles.sidebarNav}>
+        {NAV_LINKS.map((link) => {
+          const active = isActive(pathname, link);
+          const count = counts[link.href];
+          return (
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={active ? "page" : undefined}
+              aria-label={closed ? link.label : undefined}
+              title={closed ? link.label : undefined}
+              className={styles.sidebarLink}
+            >
+              <NavIcon icon={link.icon} active={active} size={20} />
+              {!closed && <span className={styles.sidebarLabel}>{link.label}</span>}
+              {!closed && count != null && count > 0 && <span className={styles.sidebarCount}>{count}</span>}
+            </Link>
+          );
+        })}
+      </nav>
+      {!closed && <Tonight />}
+      <HouseholdMenu pathname={pathname} name={name} compact={closed} />
+    </aside>
+  );
+}
+
+/** The mascot card at the bottom of the open sidebar: tonight's dinner. */
+function Tonight() {
+  const householdId = useHouseholdId();
+  const weeks = useWeeks(householdId);
+  const recipes = useRecipes(householdId);
+  const now = new Date();
+  const day = DAYS[(now.getDay() + 6) % 7];
+  const slot = weeks ? getSlot(weeks.get(weekIdOf(now)), { day, meal: "dinner" }) : undefined;
+  const dish =
+    slot?.kind === "simple" ? slot.name : slot ? recipes?.find((r) => r.id === slot.recipeId)?.title : undefined;
+
+  return (
+    <figure className={styles.tonight}>
+      <Image src="/illustrations/titre-recettes.webp" alt="" width={721} height={450} className={styles.tonightArt} />
+      <figcaption className={styles.tonightText}>
+        {weeks && recipes ? (dish ? `Ce soir : ${dish}` : "Rien de prévu ce soir") : " "}
+      </figcaption>
+    </figure>
+  );
+}
+
+function HouseholdMenu({ pathname, name, compact }: { pathname: string; name: string; compact: boolean }) {
   const ref = useRef<HTMLDetailsElement>(null);
 
   // A <details> menu stays open on its own: close it on navigation, outside click and Esc.
@@ -138,23 +207,24 @@ function HouseholdMenu({ pathname, name }: { pathname: string; name: string }) {
 
   return (
     <details ref={ref} className={styles.household}>
-      <summary
-        aria-label={`Foyer ${name} : réglages et déconnexion`}
-        className={styles.householdSummary}
-      >
+      <summary aria-label={`Foyer ${name} : réglages et déconnexion`} className={styles.householdSummary}>
         <span className={styles.householdAvatar} aria-hidden="true">
-          <IconHouse size={17} />
+          {name.slice(0, 1).toUpperCase()}
         </span>
-        <span className={styles.householdName}>{name}</span>
-        <IconChevronDown className={styles.chevron} />
+        {!compact && (
+          <>
+            <span className={styles.householdName}>{name}</span>
+            <Icon name="chevron_bas" size={16} className={styles.chevron} />
+          </>
+        )}
       </summary>
       <div className={styles.householdMenu}>
         <Link href="/reglages/rayons" className={styles.householdItem}>
-          <IconAisles size={18} />
+          <IconAisles size={16} />
           Ordre des rayons
         </Link>
         <button type="button" className={styles.householdItem} onClick={() => signOutHousehold()}>
-          <IconSignOut size={18} />
+          <IconSignOut size={16} />
           Se déconnecter
         </button>
       </div>
@@ -191,15 +261,17 @@ function MobileTopBar({ name, aislePreview }: { name: string; aislePreview: stri
 
   return (
     <div className={styles.mobileTop}>
-      <Logo size="mobile" />
+      <Logo withName />
       <button
         type="button"
-        aria-label="Réglages"
+        aria-label={`Foyer ${name} : réglages`}
         aria-haspopup="dialog"
-        className={styles.settingsButton}
+        className={styles.mobileHousehold}
         onClick={() => dialogRef.current?.showModal()}
       >
-        <IconSettings size={22} />
+        <span className={styles.householdAvatar} aria-hidden="true">
+          {name.slice(0, 1).toUpperCase()}
+        </span>
       </button>
 
       <dialog
@@ -223,12 +295,12 @@ function MobileTopBar({ name, aislePreview }: { name: string; aislePreview: stri
               className={styles.sheetClose}
               onClick={() => dialogRef.current?.close()}
             >
-              <IconClose />
+              <Icon name="fermer" size={20} />
             </button>
           </div>
           <div className={styles.sheetHousehold}>
-            <span className={styles.sheetAvatar} aria-hidden="true">
-              <IconHouse size={22} />
+            <span className={styles.householdAvatar} aria-hidden="true">
+              {name.slice(0, 1).toUpperCase()}
             </span>
             <span className={styles.sheetHouseholdText}>
               <strong>{name}</strong>
@@ -237,16 +309,15 @@ function MobileTopBar({ name, aislePreview }: { name: string; aislePreview: stri
           </div>
           <nav aria-label="Réglages" className={styles.sheetNav}>
             <Link href="/reglages/rayons" className={styles.sheetRow}>
-              <IconAisles />
+              <IconAisles size={20} />
               <span className={styles.sheetRowText}>
                 Ordre des rayons
                 <span>{aislePreview}</span>
               </span>
-              <IconChevronRight />
+              <Icon name="chevron_droite" size={18} />
             </Link>
-            <div className={styles.sheetDivider} aria-hidden="true" />
             <button type="button" className={styles.sheetRow} onClick={() => signOutHousehold()}>
-              <IconSignOut />
+              <IconSignOut size={20} />
               <span className={styles.sheetRowText}>Se déconnecter</span>
             </button>
           </nav>
@@ -258,36 +329,21 @@ function MobileTopBar({ name, aislePreview }: { name: string; aislePreview: stri
 
 function MobileNav({ pathname }: { pathname: string }) {
   return (
-    <nav aria-label="Navigation principale" className={`${styles.mobileNav} kd-on-dark`} data-bottom-bar>
+    <nav aria-label="Navigation principale" className={styles.mobileNav} data-bottom-bar>
       {NAV_LINKS.map((link) => {
-        const { href, short, Icon } = link;
         const active = isActive(pathname, link);
         return (
           <Link
-            key={href}
-            href={href}
+            key={link.href}
+            href={link.href}
             aria-current={active ? "page" : undefined}
             className={styles.mobileLink}
           >
-            <Icon size={22} strokeWidth={active ? 2.2 : 2} />
-            {short}
-            {href === "/kaddy" && <LeftBadge className={styles.mobileBadge} />}
+            <NavIcon icon={link.icon} active={active} />
+            {link.short}
           </Link>
         );
       })}
     </nav>
-  );
-}
-
-/** Yellow counter of the Mon Kaddy items still to pick this week. */
-function LeftBadge({ className }: { className: string }) {
-  const { aisles, total, done } = useKaddy();
-  const left = total - done;
-  if (!aisles || left === 0) return null;
-  return (
-    <span className={className}>
-      {left}
-      <span className={styles.srOnly}> {left === 1 ? "article à prendre" : "articles à prendre"}</span>
-    </span>
   );
 }
