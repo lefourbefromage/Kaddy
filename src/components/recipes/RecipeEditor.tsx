@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useKaddy } from "@/components/KaddyProvider";
 import { Icon } from "@/components/icons/Icon";
 import { Bouton } from "@/components/ui/Bouton";
@@ -400,7 +400,9 @@ export function RecipeEditor({
     [mode, title, recipes, recipe, dismissed],
   );
 
-  const backHref = forSlot ? "/menu" : recipe ? `/recettes/${recipe.id}` : "/recettes";
+  // a recipe opened from the Menu keeps ?depuis=menu, so its page still goes back to the Menu
+  const keep = useSearchParams().get("depuis") === "menu" ? "?depuis=menu" : "";
+  const backHref = forSlot ? "/menu" : recipe ? `/recettes/${recipe.id}${keep}` : "/recettes";
   const patchRow = (key: number, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   const addRow = (group: number | null) => {
     const key = nextKey();
@@ -502,7 +504,7 @@ export function RecipeEditor({
       addDish(householdId, forSlot.weekId, weeks?.get(forSlot.weekId), forSlot.ref, { recipeId: id });
       router.replace("/menu");
     } else {
-      router.replace(`/recettes/${id}`);
+      router.replace(`/recettes/${id}${keep}`);
     }
   }
 

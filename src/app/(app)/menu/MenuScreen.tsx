@@ -122,7 +122,7 @@ export function MenuScreen() {
     say(`Reste de ${s.title} ajouté`);
   };
   const actionsFor = (ref: SlotRef): CellActions => ({
-    onOpenRecipe: (id) => router.push(`/recettes/${id}`),
+    onOpenRecipe: (id) => router.push(`/recettes/${id}?depuis=menu`),
     onToggleDone: () => setSlotDone(householdId, weekId, ref, !getSlot(week, ref)?.done),
     onAskMove: () => setMoving(ref),
     onAdd: () => (desktop ? setPicker(slotKey(ref)) : setChoose({ ref })),
@@ -471,7 +471,7 @@ export function MenuScreen() {
           <CeSoir
             title={tonight ? slotTitle(tonight, titleOf) : null}
             groups={tonightGroups}
-            onRecipe={tonightRecipe ? () => router.push(`/recettes/${tonightRecipe}`) : undefined}
+            onRecipe={tonightRecipe ? () => router.push(`/recettes/${tonightRecipe}?depuis=menu`) : undefined}
             onAdd={() => {
               goToWeek(thisWeek);
               if (desktop) setPicker(slotKey(tonightRef));

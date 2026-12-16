@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useHousehold, useHouseholdId } from "@/components/HouseholdProvider";
 import { Icon } from "@/components/icons/Icon";
 import { RecipeImage } from "@/components/recipes/RecipeImage";
@@ -71,6 +71,10 @@ function Stepper({ people, setPeople }: { people: number; setPeople: (n: number)
 export function RecipePage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
+  // Opened from the Menu (?depuis=menu): « Retour » goes back there, also after « Modifier ».
+  const fromMenu = useSearchParams().get("depuis") === "menu";
+  const back = fromMenu ? { href: "/menu", label: "Menu", aria: "Retour au menu" } : { href: "/recettes", label: "Recettes", aria: "Retour aux recettes" };
+  const keep = fromMenu ? "?depuis=menu" : "";
   const householdId = useHouseholdId();
   const household = useHousehold();
   const defaultServings = (household.status === "signedIn" && household.household?.defaultServings) || DEFAULT_SERVINGS;
@@ -158,7 +162,7 @@ export function RecipePage() {
       {menuOpen && (
         <div className={styles.menu} role="dialog" aria-label="Actions de la recette">
           {!desktop && (
-            <Link href={`/recettes/${recipe.id}/modifier`} className={styles.menuItem}>
+            <Link href={`/recettes/${recipe.id}/modifier${keep}`} className={styles.menuItem}>
               {todo ? "Compléter" : "Modifier"}
             </Link>
           )}
@@ -274,12 +278,12 @@ export function RecipePage() {
     <article className={styles.page}>
       {desktop && (
         <div className={styles.topBar}>
-          <Link href="/recettes" className={styles.back}>
+          <Link href={back.href} className={styles.back} aria-label={back.aria}>
             <Icon name="chevron_gauche" size={18} />
-            Recettes
+            {back.label}
           </Link>
           <div className={styles.topActions}>
-            <Bouton variante="primaire" href={`/recettes/${recipe.id}/modifier`}>
+            <Bouton variante="primaire" href={`/recettes/${recipe.id}/modifier${keep}`}>
               {todo ? "Compléter" : "Modifier"}
             </Bouton>
             {actionsMenu}
@@ -292,7 +296,7 @@ export function RecipePage() {
           <RecipeImage art={recipeArt(recipe, catalog)} photo={recipe.photo} full={fullPhoto} sizes="(min-width: 900px) 620px, 100vw" className={styles.photo} preload />
           {!desktop && (
             <div className={styles.photoActions}>
-              <Link href="/recettes" className={styles.roundButton} aria-label="Retour aux recettes">
+              <Link href={back.href} className={styles.roundButton} aria-label={back.aria}>
                 <Icon name="chevron_gauche" size={20} />
               </Link>
               <span className={styles.photoActionsEnd}>
