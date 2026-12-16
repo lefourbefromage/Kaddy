@@ -389,7 +389,8 @@
 
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 64px 88px var(--kd-target);
+  /* « … » is 32px wide with a 44px hit area (.kd-hit): the name keeps the room (Figma 168:1296) */
+  grid-template-columns: minmax(0, 1fr) 56px 80px 32px;
   align-items: center;
   gap: var(--kd-space-8);
 }
@@ -400,7 +401,7 @@
 }
 
 .unit {
-  padding: 0 var(--kd-space-8);
+  padding: 0 var(--kd-space-4) 0 var(--kd-space-8);
 }
 
 .group {
@@ -410,6 +411,31 @@
   padding: var(--kd-space-12);
   border-radius: var(--kd-radius-l);
   background: var(--kd-brume);
+}
+
+/* small phones (≤ 380px): a little more room for the ingredient name */
+@media (max-width: 380px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) 48px 80px 24px;
+    gap: var(--kd-space-4);
+  }
+
+  .row .input {
+    padding: 0 var(--kd-space-8);
+  }
+
+  /* after .row .input: same specificity, so order decides */
+  .row .qty {
+    padding: 0 var(--kd-space-4);
+  }
+
+  .row .unit {
+    padding: 0 0 0 var(--kd-space-4); /* « pièce » clear of the native arrow */
+  }
+
+  .group {
+    padding: var(--kd-space-12) var(--kd-space-8);
+  }
 }
 
 .groupHead {

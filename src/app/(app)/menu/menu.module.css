@@ -544,7 +544,7 @@ button.cardOpen:focus-visible::after {
   align-items: center;
   justify-content: space-between;
   gap: var(--kd-space-12);
-  padding: var(--kd-space-4) var(--kd-space-8) var(--kd-space-8) var(--kd-space-12);
+  padding: var(--kd-space-4) var(--kd-space-12) var(--kd-space-8);
 }
 
 .peopleText {
@@ -1508,6 +1508,11 @@ button.cardOpen:focus-visible::after {
   position: relative;
   z-index: 2;
   margin-left: auto;
+}
+
+/* the open menu rises above the next cards' « … » buttons */
+.days .moreWrap:has(.slotMenu) {
+  z-index: 25;
 }
 
 .days .moreButton {

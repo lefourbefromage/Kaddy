@@ -107,6 +107,7 @@
   color: var(--kd-encre);
   font: var(--kd-texte-m);
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -468,6 +469,7 @@
 .mentionQty {
   font: var(--kd-mono-s);
   font-weight: 400;
+  white-space: nowrap; /* « (1 pièce) » never splits across two lines */
 }
 
 /* ---- Bottom bar (mobile) ---- */

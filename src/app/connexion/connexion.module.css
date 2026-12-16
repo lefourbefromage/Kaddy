@@ -134,12 +134,12 @@
 .card {
   position: relative;
   isolation: isolate;
-  flex: 0 0 150px;
+  flex: 0 0 164px; /* « sereinement » in mono keeps 12px of air on each side, even at 92 % */
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--kd-space-4);
-  padding: 0 var(--kd-space-8) var(--kd-space-16);
+  padding: 0 var(--kd-space-12) var(--kd-space-16);
   border-radius: var(--kd-radius-l);
   scroll-snap-align: center;
   transform: scale(.92);

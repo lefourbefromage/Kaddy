@@ -398,6 +398,7 @@
 
 .stepper output {
   min-width: 64px;
+  padding: 0 var(--kd-space-8); /* « 2 pièces », « 1 438 g » never touch the buttons */
   text-align: center;
   font: var(--kd-mono-m);
   white-space: nowrap;
@@ -628,7 +629,7 @@
 .track {
   position: relative;
   display: block;
-  flex: 1;
+  flex: none; /* in the phone header (a column) flex: 1 would squash it to 0 */
   height: 6px;
   overflow: hidden;
   border-radius: var(--kd-radius-pilule);
@@ -951,6 +952,10 @@
     flex-direction: column;
     gap: var(--kd-space-16);
     height: calc(100dvh - var(--kd-space-64));
+  }
+
+  .shopScore .track {
+    flex: 1;
   }
 
   .shopScore {

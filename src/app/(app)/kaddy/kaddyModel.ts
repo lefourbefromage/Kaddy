@@ -67,13 +67,14 @@ export function warnings(aisles: KaddyAisle[]) {
   for (const i of items) byKey.set(i.key, [...(byKey.get(i.key) ?? []), i]);
   const clashes = [...byKey.values()].filter((list) => list.length > 1);
   const parts = [
-    ...unclassified.map((i) => `« ${i.name} » n’a pas de rayon`),
-    ...clashes.map((list) => `« ${list[0].name.toLowerCase()} » est ${list.map((i) => (i.unit ? `en ${i.unit}` : "sans unité")).join(" et ")}`),
+    // « » with no-break spaces: a guillemet never ends or starts a line alone
+    ...unclassified.map((i) => `«\u00a0${i.name}\u00a0» n’a pas de rayon`),
+    ...clashes.map((list) => `«\u00a0${list[0].name.toLowerCase()}\u00a0» est ${list.map((i) => (i.unit ? `en\u00a0${i.unit}` : "sans unité")).join(" et ")}`),
   ];
   return {
     count: parts.length,
     text: parts.length
-      ? `${parts.length === 1 ? "1 chose" : `${parts.length} choses`} à régler avant les courses : ${parts.join(", ")}.`
+      ? `${parts.length === 1 ? "1 chose" : `${parts.length} choses`} à régler avant les courses\u00a0: ${parts.join(", ")}.`
       : "",
     first: unclassified[0]?.itemKey ?? clashes[0]?.[0].itemKey ?? null,
   };
