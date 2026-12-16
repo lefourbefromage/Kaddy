@@ -34,6 +34,9 @@ export function ShoppingScreen() {
   const [adding, setAdding] = useState(false);
   const [current, setCurrent] = useState<string | null>(null);
   const chips = useRef<HTMLDivElement>(null);
+  // An aisle picked in the nav stays current until the user scrolls by hand: the last aisles
+  // may already be in view (the page cannot scroll further), so the observer would never pick them.
+  const picked = useRef<string | null>(null);
 
   // The aisle in view drives the aisle list / chips.
   useEffect(() => {
@@ -47,7 +50,7 @@ export function ShoppingScreen() {
           else seen.delete(id);
         }
         const first = aisles.find((a) => seen.has(a.id));
-        if (first) setCurrent(first.id);
+        if (first && !picked.current) setCurrent(first.id);
       },
       { rootMargin: "-30% 0px -60% 0px" },
     );
@@ -55,13 +58,24 @@ export function ShoppingScreen() {
       const el = document.getElementById(`rayon-${a.id}`);
       if (el) obs.observe(el);
     }
-    return () => obs.disconnect();
+    const release = () => (picked.current = null);
+    const events = ["wheel", "touchmove", "keydown"] as const;
+    for (const ev of events) window.addEventListener(ev, release, { passive: true });
+    return () => {
+      obs.disconnect();
+      for (const ev of events) window.removeEventListener(ev, release);
+    };
   }, [aisles, recap]);
 
   useEffect(() => {
     if (!current || desktop) return;
     chips.current?.querySelector(`[data-rayon="${current}"]`)?.scrollIntoView({ inline: "center", block: "nearest" });
   }, [current, desktop]);
+
+  const pick = (id: string) => {
+    picked.current = id;
+    setCurrent(id);
+  };
 
   const toggle = (item: KaddyItem) =>
     setCheck(householdId, weekId, item.itemKey, checked.has(item.itemKey) ? { checked: false, at: null } : checkOf(item));
@@ -166,6 +180,7 @@ export function ShoppingScreen() {
             href={`#rayon-${a.id}`}
             className={styles.shopNavItem}
             aria-current={current === a.id ? "location" : undefined}
+            onClick={() => pick(a.id)}
             data-done={n === a.items.length || undefined}
           >
             <AisleIcon aisle={a} size={28} />
@@ -186,6 +201,7 @@ export function ShoppingScreen() {
           data-rayon={a.id}
           className={styles.chip}
           aria-current={current === a.id ? "location" : undefined}
+          onClick={() => pick(a.id)}
         >
           {aisleTitle(a)}
         </a>
