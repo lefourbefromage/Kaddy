@@ -644,9 +644,11 @@
   color: var(--kd-encre-discrete);
 }
 
+/* the lavande selection is opaque and hides the mirror below, so the textarea draws the
+   selected text itself (same glyphs, same place) */
 .stepInput::selection {
   background: var(--kd-lavande);
-  color: transparent;
+  color: var(--kd-encre);
 }
 
 .stepInput:focus-visible {
