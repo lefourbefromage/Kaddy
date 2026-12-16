@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useHousehold, useHouseholdId } from "@/components/HouseholdProvider";
 import { Icon } from "@/components/icons/Icon";
-import { RecipeForm, type FormMode } from "@/components/recipes/RecipeForm";
 import { RecipeImage } from "@/components/recipes/RecipeImage";
 import { Bouton } from "@/components/ui/Bouton";
 import { useCatalog } from "@/lib/catalog";
@@ -86,7 +85,6 @@ export function RecipePage() {
   const [tab, setTab] = useState<"ingredients" | "steps">("ingredients");
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
-  const [form, setForm] = useState<FormMode | null>(null);
   const [planWeek, setPlanWeek] = useState<string | null>(null);
   const [planned, setPlanned] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
@@ -158,16 +156,9 @@ export function RecipePage() {
       {menuOpen && (
         <div className={styles.menu} role="dialog" aria-label="Actions de la recette">
           {!desktop && (
-            <button
-              type="button"
-              className={styles.menuItem}
-              onClick={() => {
-                setMenuOpen(false);
-                setForm(todo ? "todo" : "edit");
-              }}
-            >
+            <Link href={`/recettes/${recipe.id}/modifier`} className={styles.menuItem}>
               {todo ? "Compléter" : "Modifier"}
-            </button>
+            </Link>
           )}
           {confirming ? (
             <div className={styles.confirm} role="group" aria-label="Supprimer la recette ?">
@@ -280,7 +271,7 @@ export function RecipePage() {
             Recettes
           </Link>
           <div className={styles.topActions}>
-            <Bouton variante="primaire" onClick={() => setForm(todo ? "todo" : "edit")}>
+            <Bouton variante="primaire" href={`/recettes/${recipe.id}/modifier`}>
               {todo ? "Compléter" : "Modifier"}
             </Bouton>
             {actionsMenu}
@@ -290,7 +281,7 @@ export function RecipePage() {
 
       <div className={styles.hero}>
         <div className={styles.photoWrap}>
-          <RecipeImage art={recipeArt(recipe, catalog)} sizes="(min-width: 900px) 620px, 100vw" className={styles.photo} />
+          <RecipeImage art={recipeArt(recipe, catalog)} photo={recipe.photo} sizes="(min-width: 900px) 620px, 100vw" className={styles.photo} preload />
           {!desktop && (
             <div className={styles.photoActions}>
               <Link href="/recettes" className={styles.roundButton} aria-label="Retour aux recettes">
@@ -433,18 +424,6 @@ export function RecipePage() {
         />
       )}
 
-      {form && (
-        <RecipeForm
-          householdId={householdId}
-          mode={form}
-          recipe={recipe}
-          recipes={recipes}
-          catalog={catalog}
-          onCancel={() => setForm(null)}
-          onSaved={() => setForm(null)}
-          onDeleted={() => router.replace("/recettes")}
-        />
-      )}
     </article>
   );
 }

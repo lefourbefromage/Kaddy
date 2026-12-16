@@ -9,7 +9,7 @@ import { fold } from "@/lib/normalize";
 import { useDropdownSpace } from "@/lib/useDropdownSpace";
 import { Highlight } from "@/components/ProductInput";
 import listStyles from "@/components/ProductInput.module.css";
-import styles from "./recipeDialogs.module.css";
+import styles from "./IngredientNameInput.module.css";
 
 /**
  * Name of a recipe ingredient, with suggestions from the catalogue and the household's own
@@ -22,6 +22,7 @@ export function IngredientNameInput({
   value,
   catalog,
   own,
+  className,
   onChange,
 }: {
   id: string;
@@ -29,6 +30,7 @@ export function IngredientNameInput({
   value: string;
   catalog: Catalog | null;
   own: HouseholdIngredients | null;
+  className?: string;
   onChange: (name: string) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -90,7 +92,7 @@ export function IngredientNameInput({
         autoComplete="off"
         placeholder="Ingrédient"
         value={value}
-        className={styles.rowName}
+        className={className}
         onChange={(e) => {
           onChange(e.target.value);
           setActive(-1);

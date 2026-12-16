@@ -1,0 +1,14 @@
+rules_version = '2';
+// Firebase Storage: recipe photos (src/lib/photos.ts). Same membership test as firestore.rules:
+// the household id is a custom claim of the household's Auth user.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /households/{hid}/recipes/{recipeId}/{file} {
+      allow read: if request.auth != null && request.auth.token.householdId == hid;
+      allow delete: if request.auth != null && request.auth.token.householdId == hid;
+      allow create, update: if request.auth != null && request.auth.token.householdId == hid
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+  }
+}

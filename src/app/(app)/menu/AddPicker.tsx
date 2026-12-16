@@ -158,7 +158,7 @@ export function AddPicker({
                 >
                   {o.kind === "recipe" && (
                     <>
-                      <Thumb art={artOf(o.recipe)} size={36} />
+                      <Thumb art={artOf(o.recipe)} photo={o.recipe.photo} size={36} />
                       <span className={styles.pickerText}>
                         <span className={styles.pickerTitle}>
                           {parts ? (

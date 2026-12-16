@@ -1,0 +1,5 @@
+/* The suggestion list may be wider than a narrow name field. */
+.suggestions {
+  right: auto;
+  width: max(100%, 280px);
+}

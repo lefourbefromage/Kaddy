@@ -5,7 +5,7 @@ import Image from "next/image";
 import { Icon } from "@/components/icons/Icon";
 import type { GroupId } from "@/lib/foodGroups";
 import type { Art } from "@/lib/recipeArt";
-import type { Recipe } from "@/lib/recipes";
+import type { Recipe, RecipePhoto } from "@/lib/recipes";
 import type { CookStats } from "@/lib/weeks";
 import {
   DRAG_RECIPE,
@@ -37,7 +37,15 @@ function shuffled<T>(list: T[], seed: number) {
   return out;
 }
 
-export function Thumb({ art, size }: { art: Art; size: number }) {
+/** Small square picture of a recipe: its photo, else the aisle illustration. */
+export function Thumb({ art, photo, size }: { art: Art; photo?: RecipePhoto | null; size: number }) {
+  if (photo?.url) {
+    return (
+      <span className={styles.thumb} style={{ width: size, height: size }}>
+        <Image src={photo.url} alt="" width={photo.width} height={photo.height} sizes={`${size}px`} unoptimized />
+      </span>
+    );
+  }
   return (
     <span className={styles.thumb} style={{ width: size, height: size, background: art.background }}>
       <Image src={art.src} alt="" width={art.width} height={art.height} sizes={`${size}px`} />
@@ -187,7 +195,7 @@ export function RecipesPanel({
               onClick={() => onPick(r)}
               aria-label={mode === "panel" ? `Ajouter ${r.title} au menu` : `Ajouter ${r.title}`}
             >
-              <Thumb art={artOf(r)} size={mode === "panel" ? 40 : 44} />
+              <Thumb art={artOf(r)} photo={r.photo} size={mode === "panel" ? 40 : 44} />
               <span className={styles.recipeText}>
                 <span className={styles.recipeTitle}>{r.title}</span>
                 <span className={styles.recipeWhen}>{lastCookedLabel(stats, r.id)}</span>

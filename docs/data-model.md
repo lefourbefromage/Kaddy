@@ -42,7 +42,7 @@ households/{hid}/recipes/{recipeId}
   description: string
   sourceUrl: string | null     // YouTube, Instagram, recipe site
   type: "entree" | "plat" | "dessert" | "autre"      // (V2) orders the dishes of a meal, filters
-  photo: { path: string, width: number, height: number } | null  // (V2) Firebase Storage, see « Recipe photos »
+  photo: { path: string, width: number, height: number, url: string } | null  // (V2) Firebase Storage, see « Recipe photos »; url = download URL
   timeMinutes: number | null                         // (V2)
   servings: number                                   // (V2) people the quantities are written for (base of the "N pers." scaling)
   plateTags: FoodGroup[] | null                      // (V2) "Dans l'assiette" set by hand; null = deduced from the
@@ -128,7 +128,7 @@ A step stores a mention as `@[<ingredientId>]` followed by an optional part:
 The editor shows `@courgettes/50%` and converts names ↔ ids on load and save. Every quantity (list and mentions) is scaled by `chosen people / recipe.servings`. Rounding: `pièce` to the nearest half, `g`/`cl`/`ml` to the unit, the others to one decimal. Renaming an ingredient changes nothing in `steps` (the id stays); deleting it turns its mentions into plain text (its name at that moment).
 
 ### Recipe photos (V2)
-Firebase Storage, `households/{hid}/recipes/{recipeId}/{photoId}.webp`. The client resizes to 1600 px max (WebP, about 200 KB) before upload and stores `photo.path` + size (for `next/image`). `storage.rules`: read and write only if `request.auth.token.householdId == hid`, `image/*`, under 2 MB. Deleting a recipe deletes its photo. Without a photo, a card falls back to the aisle illustration (`src/lib/recipeArt.ts`).
+Firebase Storage, `households/{hid}/recipes/{recipeId}/{timestamp}.webp` (JPEG if the browser cannot encode WebP), `src/lib/photos.ts`. The client resizes to 1600 px max (quality 0.82) before upload and stores `photo.path`, its size (for `next/image`) and its download `url` (shown with `unoptimized`: already resized). The upload happens on « Enregistrer »; a replaced or removed photo is deleted after the save, and deleting a recipe deletes its photo. `storage.rules`: read, write and delete only if `request.auth.token.householdId == hid`, `image/*`, under 5 MB. Without a photo, a card falls back to the aisle illustration (`src/lib/recipeArt.ts`). **The Storage bucket must be created in the Firebase console (Build → Storage) and `storage.rules` deployed before photos work.**
 
 ### Duplicate detection
 `titleWords` = title in lowercase, without accents, without small words (`à, au, aux, de, des, du, d, la, le, les, l, et, en, avec, sans, un, une, sur, façon`), without a final s/x.

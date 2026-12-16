@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useHousehold, useHouseholdId } from "@/components/HouseholdProvider";
 import { Icon } from "@/components/icons/Icon";
-import { RecipeForm } from "@/components/recipes/RecipeForm";
 import { useCatalog } from "@/lib/catalog";
 import { GROUPS, type GroupId } from "@/lib/foodGroups";
 import { aisleOf, useHouseholdIngredients } from "@/lib/ingredients";
@@ -82,7 +81,6 @@ export function MenuScreen() {
   const [choose, setChoose] = useState<{ ref: SlotRef | null } | null>(null); // mobile sheet
   const [placing, setPlacing] = useState<Dish | null>(null); // a recipe chosen without a meal
   const [moving, setMoving] = useState<SlotRef | null>(null);
-  const [createFor, setCreateFor] = useState<SlotRef | null>(null);
   const [announce, setAnnounce] = useState("");
 
   useEffect(() => {
@@ -309,7 +307,7 @@ export function MenuScreen() {
         defaultServings={defaultServings}
         leftoverPeople={peopleOf(ref)}
         sourceLabel={sourceLabelOf(ref)}
-        onCreate={() => setCreateFor(ref)}
+        onCreate={() => router.push(`/recettes/nouvelle?semaine=${weekId}&jour=${ref.day}&repas=${ref.meal}`)}
         picker={
           layout === "desktop" && picker === key ? (
             <AddPicker
@@ -606,21 +604,6 @@ export function MenuScreen() {
         />
       )}
 
-      {createFor && (
-        <RecipeForm
-          householdId={householdId}
-          mode="new"
-          recipe={null}
-          recipes={recipes ?? []}
-          catalog={catalog}
-          onCancel={() => setCreateFor(null)}
-          onSaved={(id) => {
-            addTo(createFor, { recipeId: id });
-            setCreateFor(null);
-          }}
-          onDeleted={() => setCreateFor(null)}
-        />
-      )}
     </div>
   );
 }

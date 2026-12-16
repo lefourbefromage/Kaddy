@@ -2,11 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useHouseholdId } from "@/components/HouseholdProvider";
 import { Icon } from "@/components/icons/Icon";
 import { LoadingCards } from "@/components/LoadingCards";
-import { RecipeForm } from "@/components/recipes/RecipeForm";
 import { RecipeImage } from "@/components/recipes/RecipeImage";
 import { Bouton } from "@/components/ui/Bouton";
 import { useCatalog } from "@/lib/catalog";
@@ -90,7 +88,6 @@ function FilterMenu({ label, active, children }: { label: string; active: boolea
 
 export function RecipesScreen() {
   const householdId = useHouseholdId();
-  const router = useRouter();
   const recipes = useRecipes(householdId);
   const catalog = useCatalog();
   const weeks = useWeeks(householdId);
@@ -105,7 +102,6 @@ export function RecipesScreen() {
   const [todoOnly, setTodoOnly] = useState(false);
   const [sort, setSort] = useState<Sort>("forgotten");
   const [seed, setSeed] = useState(0);
-  const [creating, setCreating] = useState(false);
 
   const all = recipes ?? [];
   const todoCount = all.filter((r) => r.status === "todo").length;
@@ -157,13 +153,13 @@ export function RecipesScreen() {
           </label>
         )}
         {desktop ? (
-          <Bouton variante="primaire" icone="ajouter" onClick={() => setCreating(true)}>
+          <Bouton variante="primaire" icone="ajouter" href="/recettes/nouvelle">
             Nouvelle recette
           </Bouton>
         ) : (
-          <button type="button" className={styles.newRound} aria-label="Nouvelle recette" onClick={() => setCreating(true)}>
+          <Link href="/recettes/nouvelle" className={styles.newRound} aria-label="Nouvelle recette">
             <Icon name="ajouter" size={24} />
-          </button>
+          </Link>
         )}
       </header>
 
@@ -287,7 +283,7 @@ export function RecipesScreen() {
               <li key={r.id}>
                 <Link href={`/recettes/${r.id}`} className={styles.card} data-recipe={r.id}>
                   <span className={styles.cardImage}>
-                    <RecipeImage art={recipeArt(r, catalog)} sizes="(min-width: 900px) 260px, 45vw" className={styles.cardArt} />
+                    <RecipeImage art={recipeArt(r, catalog)} photo={r.photo} sizes="(min-width: 900px) 260px, 45vw" className={styles.cardArt} />
                     <span className={styles.badges}>
                       {time && <span className={styles.badge}>{time}</span>}
                       {r.status === "todo" && <span className={`${styles.badge} ${styles.badgeTodo}`}>à compléter</span>}
@@ -325,21 +321,6 @@ export function RecipesScreen() {
         </div>
       )}
 
-      {creating && (
-        <RecipeForm
-          householdId={householdId}
-          mode="new"
-          recipe={null}
-          recipes={all}
-          catalog={catalog}
-          onCancel={() => setCreating(false)}
-          onSaved={(id) => {
-            setCreating(false);
-            router.push(`/recettes/${id}`);
-          }}
-          onDeleted={() => setCreating(false)}
-        />
-      )}
     </div>
   );
 }

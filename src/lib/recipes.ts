@@ -40,7 +40,8 @@ export type Ingredient = {
   group: string | null; // "Pour la marinade"; null = ungrouped (listed first)
 };
 
-export type RecipePhoto = { path: string; width: number; height: number };
+/** A photo in Firebase Storage (src/lib/photos.ts); url = its download URL (token included). */
+export type RecipePhoto = { path: string; width: number; height: number; url: string };
 
 export type Recipe = {
   id: string;
@@ -134,8 +135,8 @@ function toFields(input: RecipeInput) {
  * server (the Menu fills a slot with it straight away); `saved` resolves once it is stored.
  * "Cuisinée N fois" is not stored: it is derived from the weeks (cookStats in weeks.ts).
  */
-export function createRecipe(householdId: string, input: RecipeInput) {
-  const ref = doc(recipesOf(householdId));
+export function createRecipe(householdId: string, input: RecipeInput, id = newRecipeId(householdId)) {
+  const ref = doc(recipesOf(householdId), id);
   const saved = setDoc(ref, {
     type: "plat",
     photo: null,
@@ -148,6 +149,9 @@ export function createRecipe(householdId: string, input: RecipeInput) {
   });
   return { id: ref.id, saved };
 }
+
+/** Id of a recipe not created yet (its photo is uploaded under it before the recipe is saved). */
+export const newRecipeId = (householdId: string) => doc(recipesOf(householdId)).id;
 
 export const updateRecipe = (householdId: string, id: string, input: RecipeInput) =>
   updateDoc(doc(recipesOf(householdId), id), toFields(input));
