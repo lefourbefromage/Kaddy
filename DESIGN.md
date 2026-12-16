@@ -289,7 +289,7 @@ Flat at rest: surfaces separate by fill (page, white, creux) and by 1px rules.
 - **Popover** `--kd-ombre-popover` (0 12px 32px −8px, encre 12%): dropdowns (« Ajouter »), « … » menus, the household menu.
 - **Légère** `--kd-ombre-legere` (0 1px 3px, encre 8%): the knob of a segmented control or counter sitting on a `fond-creux` track.
 - **Verre** `--kd-verre` + `backdrop-filter: var(--kd-verre-flou)`: the mobile nav bar and the sign-in cards. Under `prefers-reduced-transparency: reduce`, an opaque white instead.
-- **Carte en verre sur un aplat** `--kd-verre-carte` + `--kd-verre-bord` (1px) + `--kd-verre-flou`: the sign-in cards on the yellow panel; the active one gets `--kd-ombre-flottante`, the others drop to 60 % opacity.
+- **Carte en verre sur un aplat** `--kd-verre-carte` + `--kd-verre-bord` (1px) + `--kd-verre-flou`: the sign-in cards on the yellow panel; the active one gets `--kd-ombre-flottante`, the others shrink to 92 % with their glass at 45 % (text stays opaque).
 - **En-tête collant** `--kd-entete-collant` + `--kd-entete-flou`.
 - **Voile** `--kd-voile-v2` (encre 45%): behind sheets and dialogs.
 
@@ -306,7 +306,7 @@ Hand-drawn **Icône doodle v2** (Figma, page Mobile, component set 157:1921), 24
 
 ## Motion
 
-Unchanged from V1: motion explains a state change, it never decorates. Tokens `--kd-ease-out`, `--kd-ease-in`, `--kd-ease-in-out` (hand-overs), `--kd-dur-feedback` 150ms, `--kd-dur-state` 250ms, `--kd-dur-overlay` 300ms (sheets, popovers), `--kd-dur-enter` 450ms, `--kd-dur-focal` 600ms, `--kd-dur-pulse` 1400ms, `--kd-dur-wiggle` 500ms, `--kd-dur-relais` 700ms. Every animation has a `prefers-reduced-motion` alternative (the duration tokens drop to 0). New in V2: the sign-in card carousel (every 4 s the highlight hands over in 700ms: glass fades in, card lifts 4px, mascot grows 6 %; slow auto-scroll, paused on touch and while a field has focus; none under reduced motion, manual scroll instead) and the Mon Kaddy « Au menu » day slider.
+Unchanged from V1: motion explains a state change, it never decorates. Tokens `--kd-ease-out`, `--kd-ease-in`, `--kd-ease-in-out` (hand-overs), `--kd-dur-feedback` 150ms, `--kd-dur-state` 250ms, `--kd-dur-overlay` 300ms (sheets, popovers), `--kd-dur-enter` 450ms, `--kd-dur-focal` 600ms, `--kd-dur-pulse` 1400ms, `--kd-dur-wiggle` 500ms, `--kd-dur-relais` 700ms. Every animation has a `prefers-reduced-motion` alternative (the duration tokens drop to 0). New in V2: the sign-in card carousel (every 4 s the highlight hands over in 700ms: inactive cards sit at 92 % with their glass at 45 %; the active one grows to 100 %, lifts 8px, gets the floating shadow, and its mascot grows 12 % with a −4° tilt; slow auto-scroll, paused on touch and while a field has focus; none under reduced motion, manual scroll instead) and the Mon Kaddy « Au menu » day slider.
 
 ## Components
 

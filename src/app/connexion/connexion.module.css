@@ -142,12 +142,13 @@
   padding: 0 var(--kd-space-8) var(--kd-space-16);
   border-radius: var(--kd-radius-l);
   scroll-snap-align: center;
+  transform: scale(.92);
   transition:
     box-shadow var(--kd-dur-relais) var(--kd-ease-in-out),
     transform var(--kd-dur-relais) var(--kd-ease-in-out);
 }
 
-/* The glass sits on its own layer: inactive cards fade only the glass (60 %), never the text */
+/* The glass sits on its own layer: inactive cards fade only the glass (45 %), never the text */
 .card::before {
   content: "";
   position: absolute;
@@ -158,13 +159,13 @@
   background: var(--kd-verre-carte);
   -webkit-backdrop-filter: var(--kd-verre-flou);
   backdrop-filter: var(--kd-verre-flou);
-  opacity: .6;
+  opacity: .45;
   transition: opacity var(--kd-dur-relais) var(--kd-ease-in-out);
 }
 
 .card[data-active] {
   box-shadow: var(--kd-ombre-flottante);
-  transform: translateY(calc(-1 * var(--kd-space-4)));
+  transform: translateY(calc(-1 * var(--kd-space-8))) scale(1);
 }
 
 .card[data-active]::before {
@@ -172,7 +173,7 @@
 }
 
 .card[data-active] .cardArt {
-  transform: scale(1.06);
+  transform: scale(1.12) rotate(-4deg);
 }
 
 .cardArt {
@@ -473,6 +474,7 @@
     transition: none;
   }
 
+  .card,
   .card[data-active],
   .card[data-active] .cardArt {
     transform: none;
