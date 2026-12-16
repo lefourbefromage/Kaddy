@@ -484,6 +484,11 @@
   white-space: nowrap; /* « (1 pièce) » never splits across two lines */
 }
 
+/* a group mention lists its ingredients: it may wrap */
+.mentionList {
+  font-weight: 400;
+}
+
 /* ---- Bottom bar (mobile) ---- */
 .bottomBar {
   position: fixed;

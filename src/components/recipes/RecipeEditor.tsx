@@ -239,7 +239,7 @@ function StepField({
         aria-autocomplete="list"
         aria-controls={`${id}-list`}
         aria-activedescendant={open ? `${id}-opt-${current}` : undefined}
-        placeholder="Décris l’étape. Tape @ pour citer un ingrédient."
+        placeholder="Décris l’étape. Tape @ pour citer un ingrédient ou un groupe."
         className={styles.stepInput}
         value={shown}
         onChange={(e) => {
@@ -254,8 +254,8 @@ function StepField({
       />
       {open && (
         <div className={styles.mentionList}>
-          <p className={styles.mentionHead}>Ingrédients de la recette</p>
-          <ul id={`${id}-list`} role="listbox" aria-label="Ingrédients de la recette">
+          <p className={styles.mentionHead}>Ingrédients et groupes de la recette</p>
+          <ul id={`${id}-list`} role="listbox" aria-label="Ingrédients et groupes de la recette">
             {options.map((t, i) => (
               <li
                 key={t.id}
@@ -268,6 +268,7 @@ function StepField({
                 onClick={() => insert(t)}
               >
                 {t.name}
+                {t.group && <span className={styles.mentionKind}>groupe</span>}
               </li>
             ))}
           </ul>
@@ -334,8 +335,17 @@ export function RecipeEditor({
     }));
     return rs.length ? rs : [{ key: nextKey(), ingId: newIngredientId(), name: "", qty: "", unit: null, group: null }];
   });
+  // In the form a group mention is keyed by the group's form key (`@{#3}`), so renaming the group
+  // keeps it; it becomes `@{Group name}` again on save.
   const [steps, setSteps] = useState<Step[]>(() => {
-    const ss = (recipe?.steps ?? []).map((text) => ({ key: nextKey(), text }));
+    const byName = new Map(groups.map((g) => [g.name.trim().toLowerCase(), g.key]));
+    const ss = (recipe?.steps ?? []).map((text) => ({
+      key: nextKey(),
+      text: text.replace(/@\{([^}]+)\}/g, (raw, name: string) => {
+        const k = byName.get(name.trim().toLowerCase());
+        return k == null ? raw : `@{#${k}}`;
+      }),
+    }));
     return ss.length ? ss : [{ key: nextKey(), text: "" }];
   });
   const [dismissed, setDismissed] = useState<string[]>(recipe?.dismissedDuplicates ?? []);
@@ -351,7 +361,13 @@ export function RecipeEditor({
   const preview = photo.kind === "new" ? photo.preview : null;
   useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview]);
 
-  const targets: MentionTarget[] = useMemo(() => rows.map((r) => ({ id: r.ingId, name: r.name })), [rows]);
+  const targets: MentionTarget[] = useMemo(
+    () => [
+      ...rows.map((r) => ({ id: r.ingId, name: r.name })),
+      ...groups.filter((g) => rows.some((r) => r.group === g.key)).map((g) => ({ id: `#${g.key}`, name: g.name, group: true })),
+    ],
+    [rows, groups],
+  );
   const filled = rows.filter((r) => r.name.trim());
   const namesKey = filled.map((r) => r.name).join("\n");
   const detected = useMemo(() => {
@@ -449,7 +465,12 @@ export function RecipeEditor({
       plateTags,
       photo: nextPhoto,
       ingredients: ordered.map((r) => ({ id: r.ingId, name: r.name, qty: parseQty(r.qty), unit: r.unit, group: groupName(r.group) })),
-      steps: steps.map((s) => s.text),
+      steps: steps.map((s) =>
+        s.text.replace(/@\{#(\d+)\}/g, (_, k: string) => {
+          const name = groupName(Number(k));
+          return name ? `@{${name}}` : "";
+        }),
+      ),
       dismissedDuplicates: dismissed,
     };
     setBusy("Enregistrement…");

@@ -1,5 +1,6 @@
 // @mentions in recipe steps (docs/data-model.md, « Mentions in steps »):
-// `@[id]` whole quantity, `@[id]/50%` a share, `@[id]/3` divided by N, `@[id]=20g` exact quantity.
+// `@[id]` whole quantity, `@[id]/50%` a share, `@[id]/3` divided by N, `@[id]=20g` exact quantity;
+// `@{Group name}` a whole ingredient group → « marinade (huile d'olive, sel, poivre) ».
 
 import { UNITS, formatQty, roundQty, type Ingredient, type Unit } from "./recipes";
 
@@ -7,7 +8,7 @@ export type StepPart =
   | { kind: "text"; text: string }
   | { kind: "mention"; name: string; qty: string | null; id: string };
 
-const MENTION = /@\[([\w-]+)\](?:\/(\d+(?:[.,]\d+)?)(%)?|=(\d+(?:[.,]\d+)?)\s*(\p{L}+)?)?/gu;
+const MENTION = /@\{([^}]+)\}|@\[([\w-]+)\](?:\/(\d+(?:[.,]\d+)?)(%)?|=(\d+(?:[.,]\d+)?)\s*(\p{L}+)?)?/gu;
 
 const num = (s: string) => parseFloat(s.replace(",", "."));
 
@@ -20,21 +21,32 @@ export function stepParts(step: string, ingredients: Ingredient[], ratio: number
   const parts: StepPart[] = [];
   let last = 0;
   for (const m of step.matchAll(MENTION)) {
-    const ing = byId.get(m[1]);
     if (m.index > last) parts.push({ kind: "text", text: step.slice(last, m.index) });
     last = m.index + m[0].length;
+    if (m[1] != null) {
+      // a group: its name, then its ingredients in parentheses; a removed group reads as its name
+      const name = m[1].trim();
+      const items = ingredients.filter((i) => i.group?.trim().toLowerCase() === name.toLowerCase() && i.name.trim());
+      parts.push(
+        items.length
+          ? { kind: "mention", id: `group:${name}`, name: name.toLowerCase(), qty: items.map((i) => i.name.trim().toLowerCase()).join(", ") }
+          : { kind: "text", text: name.toLowerCase() },
+      );
+      continue;
+    }
+    const ing = byId.get(m[2]);
     if (!ing) {
       parts.push({ kind: "text", text: m[0].replace(/^@\[[^\]]+\]/, "") });
       continue;
     }
     let qty: number | null = ing.qty;
     let unit: Unit | null = ing.unit;
-    if (m[4]) {
-      qty = num(m[4]);
-      const u = m[5]?.toLowerCase();
+    if (m[5]) {
+      qty = num(m[5]);
+      const u = m[6]?.toLowerCase();
       if (u && (UNITS as readonly string[]).includes(u)) unit = u as Unit;
-    } else if (m[2] && qty != null) {
-      qty = m[3] ? (qty * num(m[2])) / 100 : qty / num(m[2]);
+    } else if (m[3] && qty != null) {
+      qty = m[4] ? (qty * num(m[3])) / 100 : qty / num(m[3]);
     }
     const scaled = qty == null ? null : roundQty(qty * ratio, unit);
     parts.push({ kind: "mention", id: ing.id, name: ing.name.toLowerCase(), qty: scaled == null ? null : formatQty(scaled, unit) });
@@ -49,7 +61,10 @@ export const scaledQty = (ing: Ingredient, ratio: number) =>
 
 /* ---------- Editing: « @crème fraîche/50% » on screen, « @[id]/50% » stored ---------- */
 
-export type MentionTarget = { id: string; name: string };
+/** An ingredient (id = its id, stored `@[id]`) or a group (stored `@{id}`, id = what the caller keys it by). */
+export type MentionTarget = { id: string; name: string; group?: boolean };
+
+const stored = (t: MentionTarget) => (t.group ? `@{${t.id}}` : `@[${t.id}]`);
 
 const isLetter = (c: string | undefined) => !!c && /[\p{L}\p{N}]/u.test(c);
 const MODIFIER = new RegExp(`^(?:\\/\\d+(?:[.,]\\d+)?%?|=\\d+(?:[.,]\\d+)?\\s?(?:(?:${UNITS.join("|")})s?)?)`, "u");
@@ -67,9 +82,10 @@ function nameAt(text: string, at: number, targets: MentionTarget[]) {
 
 /** Stored step → the text the editor shows (a mention of a deleted ingredient keeps its raw form). */
 export function toEditable(step: string, targets: MentionTarget[]) {
-  const byId = new Map(targets.map((t) => [t.id, t]));
-  return step.replace(/@\[([\w-]+)\]/g, (raw, id: string) => {
-    const t = byId.get(id);
+  const key = (t: MentionTarget) => (t.group ? "{" : "[") + t.id;
+  const byId = new Map(targets.map((t) => [key(t), t]));
+  return step.replace(/@\[([\w-]+)\]|@\{([^}]+)\}/g, (raw, id: string | undefined, gid: string | undefined) => {
+    const t = byId.get(id != null ? `[${id}` : `{${gid}`);
     return t?.name.trim() ? `@${t.name.trim().toLowerCase()}` : raw;
   });
 }
@@ -81,7 +97,7 @@ export function fromEditable(text: string, targets: MentionTarget[]) {
   while (i < text.length) {
     const t = text[i] === "@" && !isLetter(text[i - 1]) ? nameAt(text, i, targets) : null;
     if (t) {
-      out += `@[${t.id}]`;
+      out += stored(t);
       i += 1 + t.name.trim().length;
     } else {
       out += text[i];
@@ -100,7 +116,7 @@ export function editableParts(text: string, targets: MentionTarget[]) {
     const t = text[i] === "@" && !isLetter(text[i - 1]) ? nameAt(text, i, targets) : null;
     if (t) {
       const end = i + 1 + t.name.trim().length;
-      const mod = text.slice(end).match(MODIFIER)?.[0] ?? "";
+      const mod = t.group ? "" : (text.slice(end).match(MODIFIER)?.[0] ?? "");
       if (plain) parts.push({ text: plain, mention: false });
       plain = "";
       parts.push({ text: text.slice(i, end + mod.length), mention: true });

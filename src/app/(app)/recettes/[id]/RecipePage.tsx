@@ -248,7 +248,9 @@ export function RecipePage() {
                   ) : (
                     <span key={j} className={styles.mention}>
                       {p.name}
-                      {p.qty && <span className={styles.mentionQty}> ({p.qty})</span>}
+                      {p.qty && (
+                        <span className={p.id.startsWith("group:") ? styles.mentionList : styles.mentionQty}> ({p.qty})</span>
+                      )}
                     </span>
                   ),
                 )}

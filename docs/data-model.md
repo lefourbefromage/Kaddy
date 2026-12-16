@@ -123,7 +123,8 @@ A step stores a mention as `@[<ingredientId>]` followed by an optional part:
 - `@[id]`: the whole quantity → « courgettes (4) »;
 - `@[id]/50%`: N % of the quantity → « courgettes (2) »;
 - `@[id]/3`: the quantity divided by N → « courgettes (1 ⅓) »;
-- `@[id]=20g`: an exact quantity, unit optional (otherwise the ingredient's) → « parmesan (20 g) ».
+- `@[id]=20g`: an exact quantity, unit optional (otherwise the ingredient's) → « parmesan (20 g) »;
+- `@{Group name}`: a whole ingredient group, by its name (no modifier) → « marinade (huile d'olive, sel, poivre) ». The form keys it by the group's form key while editing (`@{#3}`) so renaming the group keeps it, and writes the name back on save; removing the group drops the mention. A group no ingredient belongs to any more reads as its plain name.
 
 The editor shows `@courgettes/50%` and converts names ↔ ids on load and save. Every quantity (list and mentions) is scaled by `chosen people / recipe.servings`. Rounding: `pièce` to the nearest half, `g`/`cl`/`ml` to the unit, the others to one decimal. Renaming an ingredient changes nothing in `steps` (the id stays); deleting it turns its mentions into plain text (its name at that moment).
 

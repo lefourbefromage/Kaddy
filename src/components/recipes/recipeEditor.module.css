@@ -698,6 +698,14 @@
   cursor: pointer;
 }
 
+/* « groupe » after a group name in the @ suggestions */
+.mentionKind {
+  margin-left: auto;
+  padding-left: var(--kd-space-8);
+  font: var(--kd-mono-xxs);
+  color: var(--kd-encre-discrete);
+}
+
 .mentionOption[aria-selected="true"] {
   background: var(--kd-brume);
   color: var(--kd-violet);
