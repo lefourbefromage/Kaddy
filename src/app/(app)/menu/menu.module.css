@@ -194,6 +194,8 @@
 
 .agendaCell {
   position: relative;
+  display: flex;
+  flex-direction: column;
   min-height: 236px;
   padding: var(--kd-space-12) var(--kd-space-8);
   border-left: 1px solid var(--kd-filet);
@@ -245,9 +247,28 @@
   border-radius: var(--kd-radius-m);
 }
 
+/* the meal fills its agenda cell, so a dragged card can be dropped anywhere in it */
+.agendaCell > .cell {
+  flex: 1;
+}
+
 .cellOver {
   outline: 2px dashed var(--kd-violet);
   outline-offset: 4px;
+  background: var(--kd-brume);
+}
+
+/* The copy following the pointer while dragging (dragGhost.ts): it lifts and tilts with the
+   pointer's speed. It floats, so it takes the floating shadow. */
+.dragGhost {
+  position: fixed;
+  z-index: 50;
+  margin: 0;
+  pointer-events: none;
+  background: var(--kd-blanc);
+  border-radius: var(--kd-radius-m);
+  box-shadow: var(--kd-ombre-flottante);
+  will-change: transform;
 }
 
 .card {

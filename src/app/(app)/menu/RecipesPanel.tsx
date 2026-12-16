@@ -17,6 +17,7 @@ import {
   lastCookedLabel,
   matchRecipes,
 } from "./menuModel";
+import { startDragGhost } from "./dragGhost";
 import styles from "./menu.module.css";
 
 const CHIPS: GroupId[] = ["veg", "protein", "pulses", "starch", "dairy", "fruit"];
@@ -201,6 +202,7 @@ export function RecipesPanel({
             onDragStart={(e) => {
               e.dataTransfer.setData(DRAG_RECIPE, r.id);
               e.dataTransfer.effectAllowed = "copy";
+              startDragGhost(e, styles.dragGhost);
             }}
           >
             {mode === "panel" && (

@@ -5,6 +5,7 @@ import { Icon } from "@/components/icons/Icon";
 import type { GroupId } from "@/lib/foodGroups";
 import type { Recipe } from "@/lib/recipes";
 import { DAY_LABELS, MEAL_LABELS, slotKey, type Dish, type Slot, type SlotRef } from "@/lib/weeks";
+import { startDragGhost } from "./dragGhost";
 import { DRAG_RECIPE, DRAG_SLOT, dishName, groupDot, sortedDishes } from "./menuModel";
 import { Dots } from "./RecipesPanel";
 import styles from "./menu.module.css";
@@ -268,6 +269,7 @@ export function MealCell(props: Props) {
           onDragStart: (e: DragEvent) => {
             e.dataTransfer.setData(DRAG_SLOT, slotKey(slotRef));
             e.dataTransfer.effectAllowed = "move";
+            startDragGhost(e as DragEvent<HTMLElement>, styles.dragGhost);
           },
           "aria-roledescription": `repas déplaçable, ${name}`,
         };
