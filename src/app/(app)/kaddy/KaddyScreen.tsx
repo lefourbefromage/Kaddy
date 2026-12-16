@@ -9,7 +9,7 @@ import { useKaddy } from "@/components/KaddyProvider";
 import { PageHeader, TITLE_ILLUSTRATIONS } from "@/components/PageHeader";
 import { ProductInput } from "@/components/ProductInput";
 import { aisleColor, aisleDot, fitArt } from "@/lib/aisles";
-import { clearChecks, setCheck, sourceLine, type KaddyAisle, type KaddyItem } from "@/lib/kaddy";
+import { checkOf, clearChecks, setCheck, sourceLine, type Check, type KaddyAisle, type KaddyItem } from "@/lib/kaddy";
 import { addPickedExtra } from "@/lib/list";
 import { formatQty } from "@/lib/recipes";
 import { useMediaQuery } from "@/lib/useMediaQuery";
@@ -25,7 +25,7 @@ const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ")
 
 export function KaddyScreen() {
   const householdId = useHouseholdId();
-  const { weekId, aisles, checked, total, done, catalog, own } = useKaddy();
+  const { weekId, aisles, checked, checks, total, done, catalog, own } = useKaddy();
   const twoColumns = useMediaQuery("(min-width: 1280px)");
 
   // Rows animating out of (leaving) or back into (back) the list to pick.
@@ -34,7 +34,7 @@ export function KaddyScreen() {
   const [open, setOpen] = useState<Set<string>>(new Set());
   // Aisles ticked from this screen: only they play the counter and "terminé" animations.
   const [touched, setTouched] = useState<Set<string>>(new Set());
-  const [undo, setUndo] = useState<string[] | null>(null);
+  const [undo, setUndo] = useState<[string, Check][] | null>(null);
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
@@ -52,27 +52,34 @@ export function KaddyScreen() {
     setUndo(null);
     if (!checked.has(key)) {
       setLeaving((l) => new Set(l).add(key));
-      setCheck(householdId, weekId, key, true);
+      // The total and the sources of the moment: what the list adds later brings the row back.
+      setCheck(householdId, weekId, key, checkOf(item));
       later(LEAVE_MS, () => setLeaving((l) => without(l, key)));
     } else {
-      setCheck(householdId, weekId, key, false);
+      setCheck(householdId, weekId, key, { checked: false, at: null });
       setBack((b) => new Set(b).add(key));
       later(BACK_MS, () => setBack((b) => without(b, key)));
     }
   }
 
+  // Every tick document, those of rows back to top up included.
+  const ticks = [...checks].filter(([, c]) => c.checked);
+
   function resetAll() {
-    const keys = [...checked];
-    clearChecks(householdId, weekId, keys);
+    clearChecks(
+      householdId,
+      weekId,
+      ticks.map(([key]) => key),
+    );
     setTouched(new Set());
     setLeaving(new Set());
-    setUndo(keys);
-    later(UNDO_MS, () => setUndo((u) => (u === keys ? null : u)));
+    setUndo(ticks);
+    later(UNDO_MS, () => setUndo((u) => (u === ticks ? null : u)));
   }
 
   function restore() {
     if (!undo) return;
-    for (const key of undo) setCheck(householdId, weekId, key, true);
+    for (const [key, check] of undo) setCheck(householdId, weekId, key, check);
     setUndo(null);
   }
 
@@ -133,7 +140,7 @@ export function KaddyScreen() {
                       Rétablir
                     </button>
                   ) : (
-                    <button type="button" className={`${styles.secondary} kd-hit`} disabled={done === 0} onClick={resetAll}>
+                    <button type="button" className={`${styles.secondary} kd-hit`} disabled={ticks.length === 0} onClick={resetAll}>
                       Tout décocher
                     </button>
                   )}
@@ -320,7 +327,9 @@ function Row({
   className?: string;
   onToggle: () => void;
 }) {
-  const qty = formatQty(item.qty, item.unit);
+  // Ticked earlier and the list asks for more since: only what is left to take.
+  const more = !ticked && !inCart ? item.topUp?.more : undefined;
+  const qty = formatQty(more ?? item.qty, item.unit);
   const src = sourceLine(item);
   return (
     <label className={cx(styles.row, inCart && styles.rowInCart, className)}>

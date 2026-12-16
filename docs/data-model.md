@@ -77,6 +77,9 @@ households/{hid}/weeks/{weekId}/extras/{extraId}     // "Hors menu"
 households/{hid}/weeks/{weekId}/checks/{itemKey}     // Mon Kaddy ticks: ONE doc per item
   checked: boolean
   at: serverTimestamp
+  qty?: number | null                         // total shown when ticked (null: item without quantity)
+  sources?: string[]                          // what asked for it when ticked: "recipe:<recipeId>", "extra:<extraId>"
+                                              // both absent on ticks written before them: those stay ticked
 ```
 
 ### Why one document per ticked item
@@ -92,6 +95,11 @@ Two people in the shop tick **different items at the same time**. With one docum
    3. otherwise "Autres", marked "Rayon à choisir", and the product shows in "Ingrédients à classer".
 5. Order the aisles by `household.aisleOrder`, and **sort alphabetically** inside each aisle: `localeCompare('fr', { sensitivity: 'base' })`.
 6. `itemKey` = `${key}__${unit ?? "-"}`, used for `checks`.
+7. **Ticks against what is asked now** (`checkState` in `src/lib/kaddy.ts`). A tick with `qty` counts only while the list asks for no more than was taken:
+   - both quantities known: the item is back to buy when the total exceeds `qty`, as an ordinary row whose quantity is only the difference ("200 g");
+   - otherwise (no quantity on either side): it is back to buy when a source absent from `sources` appears;
+   - a tick without `qty` (written before the field existed) stays ticked, as before.
+   Ticking again overwrites `qty` and `sources` with the current total and sources. Recipe sources are recipe ids, not meals: a recipe planned twice counts once, and moving a meal must not bring an item back.
 
 ### Duplicate detection
 `titleWords` = title in lowercase, without accents, without small words (`à, au, aux, de, des, du, d, la, le, les, l, et, en, avec, sans, un, une, sur, façon`), without a final s/x.

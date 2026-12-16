@@ -459,6 +459,7 @@ Motion explains a state change; it never decorates. One authored moment: the Mon
   1. the box fills with violet and the tick draws itself;
   2. the name is struck through;
   3. the row slides out and collapses into "déjà dans le caddie".
+- **To top up** (ticked earlier, the list asks for more since): an ordinary unticked row, no alert or special style; its chip shows only what is left to take ("200 g").
 
 ## Do's and Don'ts
 
