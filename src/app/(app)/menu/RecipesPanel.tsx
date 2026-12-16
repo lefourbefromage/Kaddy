@@ -20,7 +20,7 @@ import {
 import styles from "./menu.module.css";
 
 const CHIPS: GroupId[] = ["veg", "protein", "pulses", "starch", "dairy", "fruit"];
-type Filter = GroupId | "rediscover";
+type Filter = GroupId | "rediscover" | "leftovers";
 
 /** Deterministic shuffle: the same draw until « Aléatoire » is pressed again. */
 function shuffled<T>(list: T[], seed: number) {
@@ -75,7 +75,7 @@ export function RecipesPanel({
   stats,
   artOf,
   onPick,
-  before,
+  leftovers,
   after,
   autoFocus = false,
 }: {
@@ -86,8 +86,8 @@ export function RecipesPanel({
   artOf: (r: Recipe) => Art;
   /** Desktop: asks which meal; sheet: adds to the target meal (or asks). */
   onPick: (recipe: Recipe) => void;
-  /** Sheet only: rows shown above the recipes for the current query (leftovers, a plain name). */
-  before?: (query: string) => ReactNode;
+  /** Sheet only: the leftovers the target meal can take, behind the « Restes · N » filter. */
+  leftovers?: { count: number; rows: (query: string) => ReactNode };
   after?: (query: string, count: number) => ReactNode;
   autoFocus?: boolean;
 }) {
@@ -105,8 +105,17 @@ export function RecipesPanel({
     return seed ? shuffled(out, seed) : out;
   }, [recipes, stats, query, filters, groups, seed]);
 
-  const toggle = (f: Filter) => setFilters((fs) => (fs.includes(f) ? fs.filter((x) => x !== f) : [...fs, f]));
-  const filterNames = filters.map((f) => (f === "rediscover" ? "à redécouvrir" : GROUP_SHORT[f].toLowerCase()));
+  // « Restes » stands alone: it swaps the recipes for the leftovers; any other chip leaves it.
+  const showLeftovers = filters.includes("leftovers") && !!leftovers?.count;
+  const toggle = (f: Filter) =>
+    setFilters((fs) =>
+      f === "leftovers"
+        ? fs.includes(f) ? [] : [f]
+        : fs.includes(f) ? fs.filter((x) => x !== f) : [...fs.filter((x) => x !== "leftovers"), f],
+    );
+  const filterNames = filters
+    .filter((f) => f !== "leftovers")
+    .map((f) => (f === "rediscover" ? "à redécouvrir" : GROUP_SHORT[f].toLowerCase()));
 
   return (
     <div className={`${styles.recipes} ${mode === "sheet" ? styles.recipesSheet : ""}`}>
@@ -141,6 +150,17 @@ export function RecipesPanel({
         <button type="button" className={styles.chip} aria-pressed={!filters.length} onClick={() => setFilters([])}>
           Toutes
         </button>
+        {!!leftovers?.count && (
+          <button
+            type="button"
+            className={`${styles.chip} ${styles.chipIcon}`}
+            aria-pressed={showLeftovers}
+            onClick={() => toggle("leftovers")}
+          >
+            <Icon name="reste" variant="full" size={14} />
+            Restes · {leftovers.count}
+          </button>
+        )}
         {CHIPS.map((g) => (
           <button
             key={g}
@@ -162,8 +182,9 @@ export function RecipesPanel({
         <p className={styles.recipesHint}>Glisse une recette dans un repas. « Aléatoire » mélange les recettes filtrées.</p>
       ) : (
         <p className={styles.recipesCount} aria-live="polite">
-          {list.length} recette{list.length > 1 ? "s" : ""}
-          {filterNames.length ? ` · ${filterNames.join(", ")}` : ""}
+          {showLeftovers
+            ? `${leftovers!.count} reste${leftovers!.count > 1 ? "s" : ""}`
+            : `${list.length} recette${list.length > 1 ? "s" : ""}${filterNames.length ? ` · ${filterNames.join(", ")}` : ""}`}
         </p>
       )}
       <span className={styles.srOnly} role="status" aria-live="polite">
@@ -171,8 +192,8 @@ export function RecipesPanel({
       </span>
 
       <ul id={`${uid}-list`} className={styles.recipeList}>
-        {before?.(query)}
-        {list.map((r) => (
+        {showLeftovers && leftovers!.rows(query)}
+        {!showLeftovers && list.map((r) => (
           <li
             key={r.id}
             className={styles.recipeRow}
@@ -208,9 +229,9 @@ export function RecipesPanel({
             </button>
           </li>
         ))}
-        {after?.(query, list.length)}
+        {!showLeftovers && after?.(query, list.length)}
       </ul>
-      {!list.length && !after && <p className={styles.recipesEmpty}>Aucune recette ne correspond.</p>}
+      {!showLeftovers && !list.length && !after && <p className={styles.recipesEmpty}>Aucune recette ne correspond.</p>}
     </div>
   );
 }

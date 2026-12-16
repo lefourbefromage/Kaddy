@@ -866,6 +866,13 @@ button.cardOpen:focus-visible::after {
   cursor: pointer;
 }
 
+/* « Restes · N »: the loop icon set off from its label */
+.chipIcon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kd-space-4);
+}
+
 .chip::after {
   /* 44px hit area */
   content: "";

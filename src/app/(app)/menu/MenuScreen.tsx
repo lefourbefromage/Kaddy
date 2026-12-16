@@ -511,9 +511,14 @@ export function MenuScreen() {
               if (chooseRef) addTo(chooseRef, { recipeId: r.id });
               else setPlacing({ recipeId: r.id });
             }}
-            before={(q) =>
-              !q && chooseRef && !getSlot(week, chooseRef)
-                ? leftoverSourcesFor(chooseRef).map((s) => (
+            leftovers={
+              chooseRef && !getSlot(week, chooseRef) && leftoverSourcesFor(chooseRef).length
+                ? {
+                    count: leftoverSourcesFor(chooseRef).length,
+                    rows: (q) =>
+                      leftoverSourcesFor(chooseRef)
+                        .filter((s) => !q.trim() || s.title.toLowerCase().includes(q.trim().toLowerCase()))
+                        .map((s) => (
                     <li key={`${s.of}|${s.recipeId}`} className={styles.recipeRow}>
                       <button
                         type="button"
@@ -536,7 +541,8 @@ export function MenuScreen() {
                       </button>
                     </li>
                   ))
-                : null
+                  }
+                : undefined
             }
             after={(q) =>
               q.trim() ? (
