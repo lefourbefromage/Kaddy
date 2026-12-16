@@ -500,7 +500,7 @@
 }
 
 .roundSmall:disabled {
-  opacity: .35;
+  opacity: var(--kd-opacity-done);
   cursor: default;
 }
 

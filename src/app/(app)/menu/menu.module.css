@@ -101,7 +101,7 @@
 
 .toolButton:disabled,
 .roundButton:disabled {
-  opacity: .5;
+  opacity: var(--kd-opacity-done);
   cursor: default;
 }
 
@@ -586,7 +586,7 @@ button.cardOpen:focus-visible::after {
 }
 
 .stepper button:disabled {
-  opacity: .4;
+  opacity: var(--kd-opacity-done);
   cursor: default;
 }
 

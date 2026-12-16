@@ -133,7 +133,7 @@
 
   --kd-voile: rgba(26, 33, 72, .45);  /* behind a bottom sheet or dialog */
   --kd-focus: 3px solid var(--kd-violet);
-  --kd-opacity-done: .45;             /* Menu meal ticked "Fait", meal being dragged, disabled arrow */
+  --kd-opacity-done: .45;             /* disabled controls only (Bouton, ↑ ↓ arrows, steppers): never on content to read */
 
   /* ---- Aisles (pastel background / dot), one pair per id of data/aisles.json ---- */
   --kd-aisle-viandes-volailles: #FDD3C6;           --kd-aisle-viandes-volailles-dot: #F87A56;

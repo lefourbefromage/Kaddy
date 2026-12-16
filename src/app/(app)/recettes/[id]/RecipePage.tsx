@@ -191,13 +191,19 @@ export function RecipePage() {
 
   const ingredientsBlock = (
     <section className={styles.ingredients} aria-labelledby="titre-ingredients" id="panneau-ingredients">
+      {/* phone: the tab shows the title, a hidden h2 keeps the outline h1 → h2 → h3 */}
+      {!desktop && (
+        <h2 id="titre-ingredients" className={styles.srOnly}>
+          Ingrédients
+        </h2>
+      )}
       <div className={styles.sectionHead}>
         {desktop ? (
           <h2 id="titre-ingredients" className={styles.sectionTitle}>
             Ingrédients
           </h2>
         ) : (
-          <span id="titre-ingredients" className={styles.forLabel}>
+          <span className={styles.forLabel}>
             Pour
           </span>
         )}
@@ -225,13 +231,11 @@ export function RecipePage() {
 
   const stepsBlock = (
     <section className={styles.steps} aria-labelledby="titre-etapes" id="panneau-etapes">
-      {desktop && (
-        <h2 id="titre-etapes" className={styles.sectionTitle}>
-          Préparation
-        </h2>
-      )}
+      <h2 id="titre-etapes" className={desktop ? styles.sectionTitle : styles.srOnly}>
+        Préparation
+      </h2>
       {recipe.steps.length ? (
-        <ol className={styles.stepList} aria-label={desktop ? undefined : "Préparation"}>
+        <ol className={styles.stepList}>
           {recipe.steps.map((step, i) => (
             <li key={i} className={styles.step}>
               <span className={styles.stepNumber} aria-hidden="true">

@@ -287,6 +287,7 @@ Flat at rest: surfaces separate by fill (page, white, creux) and by 1px rules.
 
 ### Shadow and glass vocabulary
 - **Flottante** `--kd-ombre-flottante` (0 8px 24px, encre 14%): the glass nav bar, the dragged meal.
+- **Désactivé** `--kd-opacity-done` (.45): disabled controls only (Bouton, ↑ ↓ arrows, − / + steppers). Never on text to read: a ticked meal changes colour (`brume`, « cuisiné » tag), it does not fade.
 - **Popover** `--kd-ombre-popover` (0 12px 32px −8px, encre 12%): dropdowns (« Ajouter »), « … » menus, the household menu.
 - **Légère** `--kd-ombre-legere` (0 1px 3px, encre 8%): the knob of a segmented control or counter sitting on a `fond-creux` track.
 - **Verre** `--kd-verre` + `backdrop-filter: var(--kd-verre-flou)`: the mobile nav bar and the sign-in cards. Under `prefers-reduced-transparency: reduce`, an opaque white instead.

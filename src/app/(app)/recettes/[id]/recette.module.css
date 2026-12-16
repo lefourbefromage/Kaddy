@@ -387,7 +387,7 @@
 }
 
 .stepper button:disabled {
-  opacity: .4;
+  opacity: var(--kd-opacity-done);
   cursor: default;
 }
 
