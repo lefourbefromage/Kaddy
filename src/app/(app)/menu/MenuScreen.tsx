@@ -307,7 +307,6 @@ export function MenuScreen() {
         defaultServings={defaultServings}
         leftoverPeople={peopleOf(ref)}
         sourceLabel={sourceLabelOf(ref)}
-        onCreate={() => router.push(`/recettes/nouvelle?semaine=${weekId}&jour=${ref.day}&repas=${ref.meal}`)}
         picker={
           layout === "desktop" && picker === key ? (
             <AddPicker
@@ -329,6 +328,7 @@ export function MenuScreen() {
                 setPicker(null);
                 addLeftover(ref, s);
               }}
+              onCreate={() => router.push(`/recettes/nouvelle?semaine=${weekId}&jour=${ref.day}&repas=${ref.meal}`)}
               onClose={() => setPicker(null)}
             />
           ) : undefined

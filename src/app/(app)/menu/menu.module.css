@@ -223,13 +223,14 @@
   background: var(--kd-brume);
 }
 
+/* hover, or keyboard focus only: a mouse click leaves focus behind and must not keep a meal lit */
 .agendaCell:hover,
-.agendaCell:focus-within {
+.agendaCell:has(:focus-visible) {
   background: var(--kd-fond-creux);
 }
 
 .agendaToday:hover,
-.agendaToday:focus-within {
+.agendaToday:has(:focus-visible) {
   background: var(--kd-brume);
 }
 
@@ -381,7 +382,7 @@ button.cardOpen:focus-visible::after {
   border-radius: 50%;
 }
 
-/* « + Ajouter un plat » under the dishes, and the split « Ajouter | ⌄ » of an empty meal */
+/* « + Ajouter » of an empty meal and « + Ajouter un plat » under the dishes: one sober doux S button */
 .addDish {
   display: inline-flex;
   align-items: center;
@@ -397,60 +398,15 @@ button.cardOpen:focus-visible::after {
   cursor: pointer;
 }
 
-.split {
-  position: relative;
-  display: flex;
-  align-self: flex-start;
-  min-height: var(--kd-bouton-m);
-  border: 1.5px solid var(--kd-violet);
-  border-radius: var(--kd-radius-pilule);
-  background: var(--kd-brume);
-  color: var(--kd-violet);
-}
-
-.splitMain,
-.splitArrow {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--kd-space-8);
-  min-height: var(--kd-target);
-  margin-block: -3px; /* 44px hit area inside the 40px pill */
-  padding: 0 var(--kd-space-8) 0 var(--kd-space-16);
-  border: 0;
-  background: none;
-  color: inherit;
-  font: var(--kd-texte-m-fort);
-  cursor: pointer;
-  border-radius: var(--kd-radius-pilule);
-}
-
-.splitArrow {
-  position: relative;
-  padding: 0 var(--kd-space-12) 0 var(--kd-space-8);
-}
-
-.splitArrow::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 30%;
-  bottom: 30%;
-  width: 1px;
-  background: var(--kd-violet-casquette);
-}
-
 @media (hover: hover) {
-  .agendaCell .addDish,
-  .agendaCell .split {
+  .agendaCell .addDish {
     opacity: 0;
     transition: opacity var(--kd-dur-feedback) var(--kd-ease-out);
   }
 
   .agendaCell:hover .addDish,
-  .agendaCell:focus-within .addDish,
-  .agendaCell:hover .split,
-  .agendaCell:focus-within .split,
-  .split:has([aria-expanded="true"]) {
+  .agendaCell:has(:focus-visible) .addDish,
+  .agendaCell:has([aria-expanded="true"]) .addDish {
     opacity: 1;
   }
 }
@@ -478,7 +434,7 @@ button.cardOpen:focus-visible::after {
   }
 
   .agendaCell:hover .actionBar,
-  .agendaCell:focus-within .actionBar,
+  .agendaCell:has(:focus-visible) .actionBar,
   .actionBar:has([aria-expanded="true"]) {
     opacity: 1;
     pointer-events: auto;
@@ -516,7 +472,7 @@ button.cardOpen:focus-visible::after {
   position: relative;
 }
 
-/* ---- « … » menu (and the split button's menu) ---- */
+/* ---- « … » menu ---- */
 .slotMenu {
   position: absolute;
   top: calc(100% + var(--kd-space-4));
@@ -531,12 +487,6 @@ button.cardOpen:focus-visible::after {
   background: var(--kd-blanc);
   box-shadow: var(--kd-ombre-popover);
   animation: pop var(--kd-dur-state) var(--kd-ease-out) both;
-}
-
-.split .slotMenu {
-  left: 0;
-  right: auto;
-  width: 220px;
 }
 
 .peopleRow {
@@ -1619,8 +1569,7 @@ button.cardOpen:focus-visible::after {
   .dayChip,
   .bar span,
   .actionBar,
-  .addDish,
-  .split {
+  .addDish {
     transition: none;
   }
 }

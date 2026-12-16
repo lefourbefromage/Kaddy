@@ -34,8 +34,6 @@ type Props = CellActions & {
   sourceLabel: string | null;
   /** Desktop: the add popover open in this cell. */
   picker?: ReactNode;
-  /** Desktop: the « ⌄ » menu of the split button (Créer une recette). */
-  onCreate: () => void;
 };
 
 /** "6 pers." when it differs from the household's default, "4 + 2 pers." when leftovers add to it. */
@@ -180,12 +178,9 @@ function SlotMenu({
 export function MealCell(props: Props) {
   const { layout, slotRef, slot, recipesById, groups, defaultServings, leftoverPeople, sourceLabel } = props;
   const [menu, setMenu] = useState<number | "slot" | null>(null);
-  const [createMenu, setCreateMenu] = useState(false);
   const [over, setOver] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-  const createRef = useRef<HTMLDivElement>(null);
   useDismiss(menu != null, menuRef, () => setMenu(null));
-  useDismiss(createMenu, createRef, () => setCreateMenu(false));
   const mobile = layout === "mobile";
 
   const onDragOver = (e: DragEvent) => {
@@ -254,35 +249,10 @@ export function MealCell(props: Props) {
             Ajouter
           </button>
         ) : (
-          <div className={styles.split} ref={createRef}>
-            <button type="button" className={styles.splitMain} onClick={props.onAdd}>
-              <Icon name="ajouter" size={16} />
-              Ajouter
-            </button>
-            <button
-              type="button"
-              className={`${styles.splitArrow} kd-hit`}
-              aria-label="Plus d’options pour ajouter"
-              aria-expanded={createMenu}
-              onClick={() => setCreateMenu((o) => !o)}
-            >
-              <Icon name="chevron_bas" size={16} />
-            </button>
-            {createMenu && (
-              <div className={styles.slotMenu} role="dialog" aria-label="Options pour ajouter">
-                <button
-                  type="button"
-                  className={styles.menuItem}
-                  onClick={() => {
-                    setCreateMenu(false);
-                    props.onCreate();
-                  }}
-                >
-                  Créer une recette
-                </button>
-              </div>
-            )}
-          </div>
+          <button type="button" className={`${styles.addDish} kd-hit`} onClick={props.onAdd}>
+            <Icon name="ajouter" size={16} />
+            Ajouter
+          </button>
         )}
         {props.picker}
       </div>

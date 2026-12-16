@@ -16,7 +16,8 @@ export type LeftoverSource = { recipeId: string; title: string; of: string; when
 type Option =
   | { kind: "recipe"; recipe: Recipe }
   | { kind: "leftover"; source: LeftoverSource }
-  | { kind: "name"; name: string };
+  | { kind: "name"; name: string }
+  | { kind: "create" };
 
 const MAX_RESULTS = 6;
 const FORGOTTEN = 3;
@@ -36,6 +37,7 @@ export function AddPicker({
   onRecipe,
   onName,
   onLeftover,
+  onCreate,
   onClose,
 }: {
   etiquette: string;
@@ -47,6 +49,8 @@ export function AddPicker({
   onRecipe: (id: string) => void;
   onName: (name: string) => void;
   onLeftover: (source: LeftoverSource) => void;
+  /** « Créer une recette » for this meal, always the last row. */
+  onCreate: () => void;
   onClose: () => void;
 }) {
   const uid = useId();
@@ -64,6 +68,7 @@ export function AddPicker({
       return [
         { title: "Restes possibles", options: leftovers.map((source): Option => ({ kind: "leftover", source })) },
         { title: "Pas cuisinées depuis longtemps", options: forgotten.map((recipe): Option => ({ kind: "recipe", recipe })) },
+        { title: "", options: [{ kind: "create" } as Option] },
       ].filter((s) => s.options.length);
     }
     const found = matchRecipes(recipes, q).slice(0, MAX_RESULTS);
@@ -72,7 +77,7 @@ export function AddPicker({
         title: `${found.length} recette${found.length > 1 ? "s" : ""}`,
         options: found.map((recipe): Option => ({ kind: "recipe", recipe })),
       },
-      { title: "", options: [{ kind: "name", name: q } as Option] },
+      { title: "", options: [{ kind: "name", name: q } as Option, { kind: "create" } as Option] },
     ];
   }, [q, recipes, stats, leftovers]);
   const options = sections.flatMap((s) => s.options);
@@ -91,6 +96,7 @@ export function AddPicker({
     if (!o) return;
     if (o.kind === "recipe") onRecipe(o.recipe.id);
     else if (o.kind === "leftover") onLeftover(o.source);
+    else if (o.kind === "create") onCreate();
     else onName(o.name);
   };
 
@@ -148,7 +154,7 @@ export function AddPicker({
               const parts = o.kind === "recipe" ? highlight(o.recipe.title, q) : null;
               return (
                 <div
-                  key={o.kind === "recipe" ? o.recipe.id : o.kind === "leftover" ? `${o.source.of}|${o.source.recipeId}` : "name"}
+                  key={o.kind === "recipe" ? o.recipe.id : o.kind === "leftover" ? `${o.source.of}|${o.source.recipeId}` : o.kind}
                   id={`${uid}-o${i}`}
                   role="option"
                   aria-selected={i === current}
@@ -194,6 +200,17 @@ export function AddPicker({
                       <span className={styles.pickerText}>
                         <span className={styles.pickerTitle}>Ajouter « {o.name} »</span>
                         <span className={styles.pickerSub}>repas sans recette</span>
+                      </span>
+                    </>
+                  )}
+                  {o.kind === "create" && (
+                    <>
+                      <span className={styles.pickerIcon}>
+                        <Icon name="recettes" size={18} />
+                      </span>
+                      <span className={styles.pickerText}>
+                        <span className={styles.pickerTitle}>Créer une recette</span>
+                        <span className={styles.pickerSub}>ajoutée à ce repas une fois enregistrée</span>
                       </span>
                     </>
                   )}
