@@ -416,12 +416,6 @@
   transform: translateX(-50%);
 }
 
-/* TRANSITION: 4 entries while "Liste de courses" lives (step 7 removes it). */
-.mobileNav:has(> :nth-child(4)) {
-  width: calc(100% - 2 * var(--kd-space-16));
-  max-width: 358px;
-}
-
 .mobileLink {
   display: flex;
   flex-direction: column;

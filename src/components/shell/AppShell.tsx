@@ -13,7 +13,7 @@ import { signOutHousehold } from "@/lib/auth";
 import { useRecipes } from "@/lib/recipes";
 import { DAYS, getSlot, useWeeks, weekIdOf } from "@/lib/weeks";
 import { NAV_LINKS, isActive } from "./nav";
-import { IconAisles, IconList, IconSignOut } from "./icons";
+import { IconAisles, IconSignOut } from "./icons";
 import styles from "./shell.module.css";
 
 const AISLE_LABELS = new Map(aisles.map((a) => [a.id, a.label]));
@@ -82,7 +82,6 @@ function Logo({ withName }: { withName: boolean }) {
 }
 
 function NavIcon({ icon, active, size = 24 }: { icon: (typeof NAV_LINKS)[number]["icon"]; active: boolean; size?: number }) {
-  if (!icon) return <IconList size={size - 2} />;
   return <Icon name={icon} variant={active ? "full" : "line"} size={size} />;
 }
 

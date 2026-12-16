@@ -155,11 +155,10 @@ See the `firestore.rules` file at the root. Summary:
 
 Script `scripts/migrate-v2.mjs` (Admin SDK, same pattern as `migrate-aisles.mjs`): `--dry` prints what would change per household, without `--dry` it writes in batches. Idempotent: a document already in V2 shape is skipped, so it can run twice.
 
-**Order of release**
-1. Deploy code that **reads both shapes** (V1 and V2) and writes V2 only.
-2. Run `migrate-v2.mjs --dry`, check the report, then run it for real.
-3. Deploy the rules (`defaultServings`, `storage.rules`).
-4. Remove the V1 reading from the code.
+**Order of release** (Vincent is the only user: the live app may break until the V2 ships, so the code reads the V2 shape only, with no dual reading)
+1. Run `migrate-v2.mjs --dry`, check the report, then run it for real (any time during the V2 work).
+2. Deploy the rules (`defaultServings`, `storage.rules`).
+3. Ship the V2 (merge the single V2 pull request).
 
 **Per household**
 | Document | Change |

@@ -24,14 +24,6 @@ function Icon({ size = 20, strokeWidth = 2, children, ...rest }: IconProps) {
 }
 
 
-export const IconList = (p: IconProps) => (
-  <Icon {...p}>
-    <path d="M9 6h11M9 12h11M9 18h11" />
-    <circle cx="4.5" cy="6" r="1.2" />
-    <circle cx="4.5" cy="12" r="1.2" />
-    <circle cx="4.5" cy="18" r="1.2" />
-  </Icon>
-);
 
 
 
