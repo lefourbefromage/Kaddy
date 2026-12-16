@@ -39,10 +39,10 @@ function shuffled<T>(list: T[], seed: number) {
 
 /** Small square picture of a recipe: its photo, else the aisle illustration. */
 export function Thumb({ art, photo, size }: { art: Art; photo?: RecipePhoto | null; size: number }) {
-  if (photo?.url) {
+  if (photo?.thumb) {
     return (
       <span className={styles.thumb} style={{ width: size, height: size }}>
-        <Image src={photo.url} alt="" width={photo.width} height={photo.height} sizes={`${size}px`} unoptimized />
+        <Image src={photo.thumb} alt="" width={photo.width} height={photo.height} unoptimized />
       </span>
     );
   }

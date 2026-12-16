@@ -42,7 +42,7 @@ households/{hid}/recipes/{recipeId}
   description: string
   sourceUrl: string | null     // YouTube, Instagram, recipe site
   type: "entree" | "plat" | "dessert" | "autre"      // (V2) orders the dishes of a meal, filters
-  photo: { path: string, width: number, height: number, url: string } | null  // (V2) Firebase Storage, see « Recipe photos »; url = download URL
+  photo: { thumb: string, width: number, height: number } | null  // (V2) ~400 px thumbnail (data URL), see « Recipe photos »
   timeMinutes: number | null                         // (V2)
   servings: number                                   // (V2) people the quantities are written for (base of the "N pers." scaling)
   plateTags: FoodGroup[] | null                      // (V2) "Dans l'assiette" set by hand; null = deduced from the
@@ -128,7 +128,7 @@ A step stores a mention as `@[<ingredientId>]` followed by an optional part:
 The editor shows `@courgettes/50%` and converts names ↔ ids on load and save. Every quantity (list and mentions) is scaled by `chosen people / recipe.servings`. Rounding: `pièce` to the nearest half, `g`/`cl`/`ml` to the unit, the others to one decimal. Renaming an ingredient changes nothing in `steps` (the id stays); deleting it turns its mentions into plain text (its name at that moment).
 
 ### Recipe photos (V2)
-Firebase Storage, `households/{hid}/recipes/{recipeId}/{timestamp}.webp` (JPEG if the browser cannot encode WebP), `src/lib/photos.ts`. The client resizes to 1600 px max (quality 0.82) before upload and stores `photo.path`, its size (for `next/image`) and its download `url` (shown with `unoptimized`: already resized). The upload happens on « Enregistrer »; a replaced or removed photo is deleted after the save, and deleting a recipe deletes its photo. `storage.rules`: read, write and delete only if `request.auth.token.householdId == hid`, `image/*`, under 5 MB. Without a photo, a card falls back to the aisle illustration (`src/lib/recipeArt.ts`). **The Storage bucket must be created in the Firebase console (Build → Storage) and `storage.rules` deployed before photos work.**
+Stored in Firestore, without Firebase Storage (it needs the paid Blaze plan; choice of 16/12/2026). `src/lib/photos.ts` resizes the picked picture in the browser into two WebP data URLs (JPEG where WebP cannot be encoded): a ~400 px thumbnail kept in the recipe (`photo.thumb`, under 60 000 characters, for the cards and the Menu) and a ~800 px picture in `households/{hid}/recipePhotos/{recipeId}` = `{ data, width, height }` (under 300 000 characters), read only by the recipe page and the editor. Written on « Enregistrer »; removing the photo or deleting the recipe deletes that document. Covered by the household rule (`households/{hid}/{document=**}`). Without a photo, a card falls back to the aisle illustration (`src/lib/recipeArt.ts`). Moving to Storage later = upload each `recipePhotos` document and swap `thumb` for a URL.
 
 ### Duplicate detection
 `titleWords` = title in lowercase, without accents, without small words (`à, au, aux, de, des, du, d, la, le, les, l, et, en, avec, sans, un, une, sur, façon`), without a final s/x.
@@ -157,7 +157,7 @@ Script `scripts/migrate-v2.mjs` (Admin SDK, same pattern as `migrate-aisles.mjs`
 
 **Order of release** (Vincent is the only user: the live app may break until the V2 ships, so the code reads the V2 shape only, with no dual reading)
 1. Run `migrate-v2.mjs --dry`, check the report, then run it for real (any time during the V2 work).
-2. Deploy the rules (`defaultServings`, `storage.rules`).
+2. Deploy the Firestore rules (`defaultServings`).
 3. Ship the V2 (merge the single V2 pull request).
 
 **Per household**

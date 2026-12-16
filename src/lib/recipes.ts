@@ -40,8 +40,8 @@ export type Ingredient = {
   group: string | null; // "Pour la marinade"; null = ungrouped (listed first)
 };
 
-/** A photo in Firebase Storage (src/lib/photos.ts); url = its download URL (token included). */
-export type RecipePhoto = { path: string; width: number; height: number; url: string };
+/** A recipe photo (src/lib/photos.ts): its ~400 px thumbnail as a data URL; the full picture is in recipePhotos/{id}. */
+export type RecipePhoto = { thumb: string; width: number; height: number };
 
 export type Recipe = {
   id: string;
@@ -150,7 +150,7 @@ export function createRecipe(householdId: string, input: RecipeInput, id = newRe
   return { id: ref.id, saved };
 }
 
-/** Id of a recipe not created yet (its photo is uploaded under it before the recipe is saved). */
+/** Id of a recipe not created yet (its full photo is stored under it before the recipe is saved). */
 export const newRecipeId = (householdId: string) => doc(recipesOf(householdId)).id;
 
 export const updateRecipe = (householdId: string, id: string, input: RecipeInput) =>
@@ -169,8 +169,11 @@ export function appendIngredient(householdId: string, recipe: Recipe, name: stri
   }).catch((e) => console.error("appendIngredient", e));
 }
 
-export const deleteRecipe = (householdId: string, id: string) =>
-  deleteDoc(doc(recipesOf(householdId), id));
+/** Deletes a recipe and its full-size photo (recipePhotos/{id}, see photos.ts). */
+export function deleteRecipe(householdId: string, id: string) {
+  deleteDoc(doc(db, "households", householdId, "recipePhotos", id)).catch(() => {});
+  return deleteDoc(doc(recipesOf(householdId), id));
+}
 
 /** First other recipe whose title is close, ignoring the ones declared "not a duplicate". */
 export function findDuplicate(title: string, recipes: Recipe[], exceptId: string | null, dismissed: string[]) {

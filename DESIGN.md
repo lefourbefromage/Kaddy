@@ -358,7 +358,7 @@ Unchanged from V1: motion explains a state change, it never decorates. Tokens `-
 - **Recap:** the whole list ticked, to untick what was ticked by mistake.
 
 ### Recipes grid
-- Cards: picture 4:3 radius `l` with a white mono time pill (and an `orange-doux` « à compléter » pill), then type in mono (desktop) and plate dots, title `texte-l-fort` (`texte-fort` on a phone), « cuisinée il y a 9 sem. » in mono. Until photos exist (step 6) the picture is the aisle illustration on the aisle colour (`RecipeImage`).
+- Cards: picture 4:3 radius `l` with a white mono time pill (and an `orange-doux` « à compléter » pill), then type in mono (desktop) and plate dots, title `texte-l-fort` (`texte-fort` on a phone), « cuisinée il y a 9 sem. » in mono. Without a photo the picture is the aisle illustration on the aisle colour (`RecipeImage`).
 - Desktop filters: type chips (pressed = encre), « Dans l'assiette ⌄ » and « Temps ⌄ » dropdowns, « À compléter · N » in `orange-doux`, sort as a mono « Tri : … » select. Phone: search + « Aléatoire », plate-group chips scrolling sideways, a mono « N RECETTES » counter, two columns.
 
 ### Recipe editor

@@ -11,7 +11,7 @@ import type { Catalog } from "@/lib/catalog";
 import { GROUPS, type GroupId } from "@/lib/foodGroups";
 import { editableParts, fromEditable, mentionQuery, toEditable, type MentionTarget } from "@/lib/mentions";
 import { fold, keyOf } from "@/lib/normalize";
-import { deleteRecipePhoto, uploadRecipePhoto } from "@/lib/photos";
+import { preparePhoto, removeFullPhoto, saveFullPhoto, useFullPhoto } from "@/lib/photos";
 import { GROUP_SHORT, groupVars, recipeGroups } from "@/lib/plate";
 import {
   DEFAULT_SERVINGS,
@@ -344,6 +344,7 @@ export function RecipeEditor({
   const [busy, setBusy] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const fullPhoto = useFullPhoto(householdId, recipe?.id ?? null, !!recipe?.photo);
   const titleInput = useRef<HTMLInputElement>(null);
 
   // Object URL of a picked photo: released when replaced or on leaving.
@@ -420,11 +421,13 @@ export function RecipeEditor({
     if (photo.kind === "new") {
       setBusy("Envoi de la photo…");
       try {
-        nextPhoto = await uploadRecipePhoto(householdId, id, photo.file);
+        const prepared = await preparePhoto(photo.file);
+        await saveFullPhoto(householdId, id, prepared.full);
+        nextPhoto = prepared.photo;
       } catch (err) {
-        console.error("uploadRecipePhoto", err);
+        console.error("savePhoto", err);
         setBusy(null);
-        setError("La photo n’a pas pu être envoyée. Réessaie, ou retire-la pour enregistrer sans photo.");
+        setError("La photo n’a pas pu être enregistrée. Essaie une autre image, ou retire-la pour enregistrer sans photo.");
         return;
       }
     } else if (photo.kind === "none") {
@@ -459,7 +462,7 @@ export function RecipeEditor({
       setError("L’enregistrement n’a pas abouti. Vérifie ta connexion et réessaie.");
       return;
     }
-    if (recipe?.photo && recipe.photo.path !== nextPhoto?.path) deleteRecipePhoto(recipe.photo.path);
+    if (recipe?.photo && !nextPhoto) removeFullPhoto(householdId, id);
     if (forSlot) {
       addDish(householdId, forSlot.weekId, weeks?.get(forSlot.weekId), forSlot.ref, { recipeId: id });
       router.replace("/menu");
@@ -471,13 +474,12 @@ export function RecipeEditor({
   function remove() {
     if (!recipe) return;
     deleteRecipe(householdId, recipe.id);
-    if (recipe.photo) deleteRecipePhoto(recipe.photo.path);
     router.replace("/recettes");
   }
 
   /* ---- pieces ---- */
 
-  const photoUrl = photo.kind === "new" ? photo.preview : photo.kind === "keep" ? recipe?.photo?.url : null;
+  const photoUrl = photo.kind === "new" ? photo.preview : photo.kind === "keep" ? (fullPhoto?.data ?? recipe?.photo?.thumb) : null;
   const photoBlock = (
     <div className={styles.photoBlock}>
       <input
@@ -508,7 +510,7 @@ export function RecipeEditor({
         <button type="button" className={styles.photoEmpty} onClick={() => fileInput.current?.click()}>
           <Icon name="ajouter" size={22} />
           Ajouter une photo
-          <span>JPEG, PNG ou WebP · réduite à 1600 px</span>
+          <span>JPEG, PNG ou WebP · réduite à 800 px</span>
         </button>
       )}
     </div>

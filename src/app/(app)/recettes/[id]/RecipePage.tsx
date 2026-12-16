@@ -9,6 +9,7 @@ import { RecipeImage } from "@/components/recipes/RecipeImage";
 import { Bouton } from "@/components/ui/Bouton";
 import { useCatalog } from "@/lib/catalog";
 import { scaledQty, stepParts } from "@/lib/mentions";
+import { useFullPhoto } from "@/lib/photos";
 import { GROUP_SHORT, groupVars, recipeGroups } from "@/lib/plate";
 import { recipeArt } from "@/lib/recipeArt";
 import { sinceShort, timeLabel } from "@/lib/recipeLabels";
@@ -79,6 +80,7 @@ export function RecipePage() {
   const desktop = useMediaQuery(DESKTOP);
   const recipe = recipes?.find((r) => r.id === id) ?? null;
   const stats = useMemo(() => cookStats(weeks), [weeks]);
+  const fullPhoto = useFullPhoto(householdId, id, !!recipe?.photo);
   const groups = useMemo(() => recipeGroups(recipe ? [recipe] : [], catalog).get(id) ?? [], [recipe, catalog, id]);
 
   const [people, setPeople] = useState(defaultServings);
@@ -281,7 +283,7 @@ export function RecipePage() {
 
       <div className={styles.hero}>
         <div className={styles.photoWrap}>
-          <RecipeImage art={recipeArt(recipe, catalog)} photo={recipe.photo} sizes="(min-width: 900px) 620px, 100vw" className={styles.photo} preload />
+          <RecipeImage art={recipeArt(recipe, catalog)} photo={recipe.photo} full={fullPhoto} sizes="(min-width: 900px) 620px, 100vw" className={styles.photo} preload />
           {!desktop && (
             <div className={styles.photoActions}>
               <Link href="/recettes" className={styles.roundButton} aria-label="Retour aux recettes">
