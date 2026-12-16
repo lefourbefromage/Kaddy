@@ -11,9 +11,9 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: var(--kd-space-4);
+  gap: var(--kd-v1-space-4);
   /* 112px reserved for the floating bar (DESIGN.md, Layout) */
-  padding: var(--kd-space-4) var(--kd-space-4) calc(112px + env(safe-area-inset-bottom));
+  padding: var(--kd-v1-space-4) var(--kd-v1-space-4) calc(112px + env(safe-area-inset-bottom));
 }
 
 .logoLink {
@@ -57,8 +57,8 @@
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: var(--kd-space-3) var(--kd-space-5);
-  padding: var(--kd-space-2) var(--kd-space-2) var(--kd-space-2) 18px;
+  gap: var(--kd-v1-space-3) var(--kd-v1-space-5);
+  padding: var(--kd-v1-space-2) var(--kd-v1-space-2) var(--kd-v1-space-2) 18px;
   background: var(--kd-surface);
   border-radius: var(--kd-radius-pill);
 }
@@ -67,8 +67,8 @@
   margin: 0 auto;
   display: flex;
   flex-wrap: nowrap;
-  gap: var(--kd-space-1);
-  padding: var(--kd-space-1);
+  gap: var(--kd-v1-space-1);
+  padding: var(--kd-v1-space-1);
   background: var(--kd-field);
   border-radius: var(--kd-radius-pill);
 }
@@ -76,7 +76,7 @@
 .desktopLink {
   display: flex;
   align-items: center;
-  gap: var(--kd-space-2);
+  gap: var(--kd-v1-space-2);
   height: var(--kd-target);
   padding: 0 18px;
   border-radius: var(--kd-radius-pill);
@@ -104,9 +104,9 @@
 .householdSummary {
   display: flex;
   align-items: center;
-  gap: var(--kd-space-2);
+  gap: var(--kd-v1-space-2);
   height: var(--kd-target);
-  padding: 0 var(--kd-space-3) 0 6px;
+  padding: 0 var(--kd-v1-space-3) 0 6px;
   border-radius: var(--kd-radius-pill);
   background: var(--kd-field);
   font: var(--kd-text-body);
@@ -151,13 +151,13 @@
 .householdMenu {
   position: absolute;
   right: 0;
-  top: calc(100% + var(--kd-space-2));
+  top: calc(100% + var(--kd-v1-space-2));
   z-index: 5;
   min-width: 180px;
   display: flex;
   flex-direction: column;
   gap: 0;
-  padding: var(--kd-space-1);
+  padding: var(--kd-v1-space-1);
   background: var(--kd-surface);
   border-radius: var(--kd-radius-lg);
   box-shadow: var(--kd-shadow-float);
@@ -167,7 +167,7 @@
 .householdItem {
   display: flex;
   align-items: center;
-  gap: var(--kd-space-2);
+  gap: var(--kd-v1-space-2);
   min-height: var(--kd-target-compact);
   padding: 0 10px;
   border: 0;
@@ -220,7 +220,7 @@
   margin: 0 auto;
   padding: 0;
   border: 0;
-  border-radius: var(--kd-radius-xl) var(--kd-radius-xl) 0 0;
+  border-radius: var(--kd-v1-radius-xl) var(--kd-v1-radius-xl) 0 0;
   background: var(--kd-surface);
   color: var(--kd-ink);
   box-shadow: var(--kd-shadow-float);
@@ -235,7 +235,7 @@
 }
 
 .sheetBody {
-  padding: 10px var(--kd-space-5) calc(28px + env(safe-area-inset-bottom));
+  padding: 10px var(--kd-v1-space-5) calc(28px + env(safe-area-inset-bottom));
 }
 
 .sheetHandle {
@@ -274,7 +274,7 @@
 .sheetHousehold {
   display: flex;
   align-items: center;
-  gap: var(--kd-space-3);
+  gap: var(--kd-v1-space-3);
   margin-bottom: 10px;
   padding: 14px;
   border-radius: var(--kd-radius-lg);
@@ -316,9 +316,9 @@
 .sheetRow {
   display: flex;
   align-items: center;
-  gap: var(--kd-space-3);
+  gap: var(--kd-v1-space-3);
   min-height: 56px;
-  padding: 0 var(--kd-space-3);
+  padding: 0 var(--kd-v1-space-3);
   border: 0;
   border-radius: var(--kd-radius-md);
   background: transparent;
@@ -352,7 +352,7 @@
 
 .sheetDivider {
   height: 1.5px;
-  margin: 6px var(--kd-space-3);
+  margin: 6px var(--kd-v1-space-3);
   background: var(--kd-divider);
 }
 
@@ -365,9 +365,9 @@
 
 .mobileNav {
   position: fixed;
-  left: var(--kd-space-3);
-  right: var(--kd-space-3);
-  bottom: calc(var(--kd-space-4) + env(safe-area-inset-bottom));
+  left: var(--kd-v1-space-3);
+  right: var(--kd-v1-space-3);
+  bottom: calc(var(--kd-v1-space-4) + env(safe-area-inset-bottom));
   z-index: 10;
   height: 72px;
   display: grid;
@@ -397,17 +397,17 @@
 .main {
   display: flex;
   flex-direction: column;
-  gap: var(--kd-space-4);
+  gap: var(--kd-v1-space-4);
   outline: none;
 }
 
 /* "Aller au contenu": first stop of the keyboard, hidden until focused. */
 .skip {
   position: fixed;
-  top: var(--kd-space-2);
-  left: var(--kd-space-2);
+  top: var(--kd-v1-space-2);
+  left: var(--kd-v1-space-2);
   z-index: 10;
-  padding: var(--kd-space-3) var(--kd-space-4);
+  padding: var(--kd-v1-space-3) var(--kd-v1-space-4);
   border-radius: var(--kd-radius-pill);
   background: var(--kd-ink);
   color: var(--kd-surface);
@@ -426,8 +426,8 @@
 .offline {
   display: flex;
   align-items: center;
-  gap: var(--kd-space-2);
-  padding: 10px var(--kd-space-4);
+  gap: var(--kd-v1-space-2);
+  padding: 10px var(--kd-v1-space-4);
   border-radius: var(--kd-radius-lg);
   background: var(--kd-sun);
   color: var(--kd-ink);
@@ -456,7 +456,7 @@
 
 .mobileBadge {
   position: absolute;
-  top: var(--kd-space-1);
+  top: var(--kd-v1-space-1);
   right: 10px;
   display: grid;
   place-items: center;
@@ -467,7 +467,7 @@
 }
 
 .desktopBadge {
-  padding: 2px var(--kd-space-2);
+  padding: 2px var(--kd-v1-space-2);
   margin-left: -2px;
 }
 
@@ -494,7 +494,7 @@
     position: sticky;
     top: 0;
     z-index: 2;
-    padding: var(--kd-space-4) var(--kd-space-6) var(--kd-space-2);
+    padding: var(--kd-v1-space-4) var(--kd-v1-space-6) var(--kd-v1-space-2);
     background: var(--kd-paper);
   }
 
@@ -504,7 +504,7 @@
   }
 
   .content {
-    padding: var(--kd-space-8) var(--kd-space-12) 64px;
+    padding: var(--kd-v1-space-8) var(--kd-v1-space-12) 64px;
   }
 
   .mobileTop,
@@ -517,7 +517,7 @@
    and the household name (the menu button keeps its full aria-label). */
 @media (min-width: 900px) and (max-width: 1179px) {
   .topBar {
-    gap: var(--kd-space-3);
+    gap: var(--kd-v1-space-3);
   }
 
   .wordmark,
@@ -526,8 +526,8 @@
   }
 
   .content {
-    padding-left: var(--kd-space-6);
-    padding-right: var(--kd-space-6);
+    padding-left: var(--kd-v1-space-6);
+    padding-right: var(--kd-v1-space-6);
   }
 
   .desktopLink {

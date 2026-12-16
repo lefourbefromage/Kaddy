@@ -49,7 +49,7 @@
   flex-direction: column;
   align-items: center;
   min-width: 112px;
-  padding: 0 var(--kd-space-2);
+  padding: 0 var(--kd-v1-space-2);
 }
 
 .weekRange {
@@ -71,7 +71,7 @@
   align-items: center;
   gap: 6px;
   height: var(--kd-target);
-  padding: 0 14px 0 var(--kd-space-3);
+  padding: 0 14px 0 var(--kd-v1-space-3);
   border: 0;
   border-radius: var(--kd-radius-pill);
   background: var(--kd-lavender-soft);
@@ -99,9 +99,9 @@
 .shareButton {
   display: inline-flex;
   align-items: center;
-  gap: var(--kd-space-2);
+  gap: var(--kd-v1-space-2);
   height: calc(var(--kd-target) + 6px);
-  padding: 0 var(--kd-space-5) 0 var(--kd-space-4);
+  padding: 0 var(--kd-v1-space-5) 0 var(--kd-v1-space-4);
   border: 0;
   border-radius: var(--kd-radius-pill);
   background: var(--kd-surface);
@@ -134,7 +134,7 @@
 .dayTabs {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: var(--kd-space-1);
+  gap: var(--kd-v1-space-1);
 }
 
 .dayTab {
@@ -142,7 +142,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--kd-space-1);
+  gap: var(--kd-v1-space-1);
   height: 74px;
   border: 0;
   border-radius: var(--kd-radius-md);
@@ -152,7 +152,7 @@
 }
 
 .dayTabToday {
-  box-shadow: inset 0 0 0 2px var(--kd-violet);
+  box-shadow: inset 0 0 0 2px var(--kd-v1-violet);
 }
 
 .dayTab[aria-selected="true"] {
@@ -198,7 +198,7 @@
 
 .grid {
   display: grid;
-  gap: var(--kd-space-3);
+  gap: var(--kd-v1-space-3);
 }
 
 .day {
@@ -222,8 +222,8 @@
 .dayHead {
   display: flex;
   flex-direction: column;
-  gap: var(--kd-space-2);
-  padding: 0 var(--kd-space-1);
+  gap: var(--kd-v1-space-2);
+  padding: 0 var(--kd-v1-space-1);
 }
 
 .dayTitle {
@@ -234,14 +234,14 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--kd-space-2);
+  gap: var(--kd-v1-space-2);
   font: var(--kd-text-headline);
 }
 
 .todayBadge {
-  padding: var(--kd-space-1) 10px;
+  padding: var(--kd-v1-space-1) 10px;
   border-radius: var(--kd-radius-pill);
-  background: var(--kd-violet);
+  background: var(--kd-v1-violet);
   color: var(--kd-surface);
   font: var(--kd-text-caption);
   font-weight: 800;
@@ -249,7 +249,7 @@
 
 .dots {
   display: flex;
-  gap: var(--kd-space-1);
+  gap: var(--kd-v1-space-1);
 }
 
 .dot,
@@ -276,7 +276,7 @@
   min-height: 104px;
   display: flex;
   flex-direction: column;
-  gap: var(--kd-space-2);
+  gap: var(--kd-v1-space-2);
   padding: 14px 14px 14px 18px;
   border: 0;
   border-radius: var(--kd-radius-lg);
@@ -302,13 +302,13 @@
 }
 
 .slotEditing {
-  border: 2px solid var(--kd-violet);
+  border: 2px solid var(--kd-v1-violet);
   background: var(--kd-surface);
   cursor: text;
 }
 
 .editingLabel {
-  color: var(--kd-violet);
+  color: var(--kd-v1-violet);
 }
 
 .slotInput {
@@ -321,7 +321,7 @@
   font: var(--kd-text-title);
   font-weight: 600;
   color: var(--kd-ink);
-  caret-color: var(--kd-violet);
+  caret-color: var(--kd-v1-violet);
   outline: none;
 }
 
@@ -416,14 +416,14 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--kd-space-3);
-  padding: var(--kd-space-5) var(--kd-space-5) var(--kd-space-3);
+  gap: var(--kd-v1-space-3);
+  padding: var(--kd-v1-space-5) var(--kd-v1-space-5) var(--kd-v1-space-3);
 }
 
 .leftoverHeadText {
   display: flex;
   flex-direction: column;
-  gap: var(--kd-space-1);
+  gap: var(--kd-v1-space-1);
   min-width: 0;
 }
 
@@ -454,11 +454,11 @@
 
 .leftoverList {
   margin: 0;
-  padding: 0 var(--kd-space-5) var(--kd-space-5);
+  padding: 0 var(--kd-v1-space-5) var(--kd-v1-space-5);
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: var(--kd-space-2);
+  gap: var(--kd-v1-space-2);
 }
 
 .leftoverOption {
@@ -468,7 +468,7 @@
   align-items: flex-start;
   gap: 2px;
   min-height: var(--kd-target);
-  padding: var(--kd-space-3) var(--kd-space-4);
+  padding: var(--kd-v1-space-3) var(--kd-v1-space-4);
   border: 0;
   border-radius: var(--kd-radius-md);
   background: var(--kd-field);
@@ -492,7 +492,7 @@
 }
 
 .leftoverNone {
-  padding: 0 var(--kd-space-5) var(--kd-space-5);
+  padding: 0 var(--kd-v1-space-5) var(--kd-v1-space-5);
   font: var(--kd-text-body);
   color: var(--kd-text-muted);
 }
@@ -560,7 +560,7 @@
 }
 
 .slot.slotDropTarget {
-  border-color: var(--kd-violet);
+  border-color: var(--kd-v1-violet);
   background: var(--kd-lavender-mist);
   box-shadow: var(--kd-ring-drop);
   animation: wiggle var(--kd-dur-wiggle) var(--kd-ease-out) infinite;
@@ -621,15 +621,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--kd-space-1);
+  gap: var(--kd-v1-space-1);
 }
 
 .restePill {
   display: inline-flex;
   align-items: center;
-  gap: var(--kd-space-1);
+  gap: var(--kd-v1-space-1);
   height: 22px;
-  padding: 0 var(--kd-space-2);
+  padding: 0 var(--kd-v1-space-2);
   border-radius: var(--kd-radius-pill);
   background: var(--kd-lavender-soft);
   color: var(--kd-violet-deep);
@@ -658,7 +658,7 @@
   margin-top: auto;
   display: flex;
   align-items: center;
-  gap: var(--kd-space-1);
+  gap: var(--kd-v1-space-1);
 }
 
 .eye {
@@ -713,7 +713,7 @@
   display: flex;
   flex-direction: column;
   gap: 0;
-  padding: var(--kd-space-1);
+  padding: var(--kd-v1-space-1);
   background: var(--kd-surface);
   border-radius: var(--kd-radius-md);
   box-shadow: var(--kd-shadow-float);
@@ -742,10 +742,10 @@
 .legend {
   list-style: none;
   margin: 0;
-  padding: 0 var(--kd-space-1);
+  padding: 0 var(--kd-v1-space-1);
   display: none;
   flex-wrap: wrap;
-  gap: var(--kd-space-2) var(--kd-space-5);
+  gap: var(--kd-v1-space-2) var(--kd-v1-space-5);
   font: var(--kd-text-body-small);
   font-weight: 600;
   color: var(--kd-text-muted);
@@ -778,7 +778,7 @@
 
   .day {
     display: flex;
-    gap: var(--kd-space-2);
+    gap: var(--kd-v1-space-2);
     padding: 10px;
     border-radius: var(--kd-radius-lg);
     background: var(--kd-surface);
@@ -834,7 +834,7 @@
     margin: -0.3em -0.15em -0.3em 0;
     padding: 0 0.2em;
     border-radius: var(--kd-radius-pill);
-    background: var(--kd-violet);
+    background: var(--kd-v1-violet);
     color: var(--kd-surface);
   }
 
@@ -858,7 +858,7 @@
   .slot {
     min-height: 120px;
     gap: 6px;
-    padding: var(--kd-space-3);
+    padding: var(--kd-v1-space-3);
     border-radius: var(--kd-radius-md);
   }
 
@@ -907,17 +907,17 @@
 /* Medium desktop (900–1279px): columns are ~120px wide, so everything gets smaller. */
 @media (min-width: 900px) and (max-width: 1279px) {
   .grid {
-    gap: var(--kd-space-2);
+    gap: var(--kd-v1-space-2);
   }
 
   .day {
-    padding: var(--kd-space-2) 6px;
+    padding: var(--kd-v1-space-2) 6px;
     gap: 6px;
   }
 
   .dayHead {
     gap: 6px;
-    padding: var(--kd-space-1) var(--kd-space-1) 0;
+    padding: var(--kd-v1-space-1) var(--kd-v1-space-1) 0;
   }
 
   .dayName {
@@ -943,7 +943,7 @@
   .slot {
     min-height: 96px;
     padding: 10px;
-    gap: var(--kd-space-1);
+    gap: var(--kd-v1-space-1);
   }
 
   .dish,

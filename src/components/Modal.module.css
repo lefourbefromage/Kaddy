@@ -38,7 +38,7 @@
 
 @media (min-width: 900px) {
   .dialog {
-    padding: var(--kd-space-12) var(--kd-space-6);
+    padding: var(--kd-v1-space-12) var(--kd-v1-space-6);
     background: transparent;
   }
 

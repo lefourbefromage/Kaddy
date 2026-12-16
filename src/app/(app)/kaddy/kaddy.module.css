@@ -27,8 +27,8 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: var(--kd-space-4) 18px 18px;
-  border-radius: var(--kd-radius-xl);
+  padding: var(--kd-v1-space-4) 18px 18px;
+  border-radius: var(--kd-v1-radius-xl);
   background: var(--kd-surface);
 }
 
@@ -36,7 +36,7 @@
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: var(--kd-space-2);
+  gap: var(--kd-v1-space-2);
 }
 
 .done {
@@ -57,7 +57,7 @@
 .bar {
   height: 100%;
   border-radius: var(--kd-radius-pill);
-  background: var(--kd-violet);
+  background: var(--kd-v1-violet);
   transition: width var(--kd-dur-enter) var(--kd-ease-out);
 }
 
@@ -65,7 +65,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--kd-space-2);
+  gap: var(--kd-v1-space-2);
   font: var(--kd-text-body);
 }
 
@@ -91,7 +91,7 @@
 .addCard {
   position: relative;
   z-index: 3; /* the suggestions overlap the aisles below */
-  padding: var(--kd-space-1) var(--kd-space-1) var(--kd-space-1) 6px;
+  padding: var(--kd-v1-space-1) var(--kd-v1-space-1) var(--kd-v1-space-1) 6px;
   border-radius: var(--kd-radius-lg);
   background: var(--kd-surface);
 }
@@ -104,9 +104,9 @@
 /* ---------- Aisle navigation: chips on mobile, a list on desktop ---------- */
 .aisleNav {
   display: flex;
-  gap: var(--kd-space-2);
-  margin: 0 calc(-1 * var(--kd-space-4));
-  padding: 0 var(--kd-space-4);
+  gap: var(--kd-v1-space-2);
+  margin: 0 calc(-1 * var(--kd-v1-space-4));
+  padding: 0 var(--kd-v1-space-4);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -124,9 +124,9 @@
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: var(--kd-space-2);
+  gap: var(--kd-v1-space-2);
   height: var(--kd-target);
-  padding: 0 14px 0 var(--kd-space-3);
+  padding: 0 14px 0 var(--kd-v1-space-3);
   border-radius: var(--kd-radius-pill);
   background: var(--kd-surface);
   color: var(--kd-ink);
@@ -176,7 +176,7 @@
 }
 
 .empty {
-  padding: var(--kd-space-5);
+  padding: var(--kd-v1-space-5);
   border-radius: var(--kd-radius-lg);
   background: var(--kd-surface);
   font: var(--kd-text-body);
@@ -194,7 +194,7 @@
   overflow: hidden;
   border-radius: var(--kd-radius-lg);
   background: var(--kd-surface);
-  scroll-margin-top: var(--kd-space-4);
+  scroll-margin-top: var(--kd-v1-space-4);
 }
 
 .aisleHead {
@@ -245,7 +245,7 @@
 .aisleCount {
   flex: none;
   display: inline-block;
-  padding: var(--kd-space-1) 11px;
+  padding: var(--kd-v1-space-1) 11px;
   border-radius: var(--kd-radius-pill);
   background: var(--kd-surface);
   font: var(--kd-text-body);
@@ -275,7 +275,7 @@
   align-items: center;
   gap: 14px;
   min-height: 60px;
-  padding: 0 var(--kd-space-4);
+  padding: 0 var(--kd-v1-space-4);
   border-top: 1.5px solid var(--kd-divider);
   cursor: pointer;
 }
@@ -294,7 +294,7 @@
   height: 100%;
   margin: 0;
   border: 2px solid var(--kd-ink);
-  border-radius: var(--kd-radius-xs);
+  border-radius: var(--kd-v1-radius-xs);
   background: var(--kd-surface);
   cursor: pointer;
   transition: transform var(--kd-dur-feedback) ease;
@@ -305,8 +305,8 @@
 }
 
 .check:checked {
-  border-color: var(--kd-violet);
-  background: var(--kd-violet);
+  border-color: var(--kd-v1-violet);
+  background: var(--kd-v1-violet);
 }
 
 .tick {
@@ -347,7 +347,7 @@
 
 .qty {
   flex: none;
-  padding: var(--kd-space-1) 11px;
+  padding: var(--kd-v1-space-1) 11px;
   border-radius: var(--kd-radius-pill);
   background: var(--kd-track);
   font: var(--kd-text-body-lg);
@@ -394,7 +394,7 @@
 .leaving .name {
   color: var(--kd-text-faint);
   text-decoration: line-through;
-  text-decoration-color: var(--kd-violet);
+  text-decoration-color: var(--kd-v1-violet);
   text-decoration-thickness: 2px;
 }
 
@@ -407,7 +407,7 @@
   align-items: center;
   gap: 10px;
   min-height: 52px;
-  padding: 0 var(--kd-space-4);
+  padding: 0 var(--kd-v1-space-4);
   border: 0;
   border-top: 1.5px solid var(--kd-divider);
   background: var(--kd-field);
@@ -503,11 +503,11 @@
     display: grid;
     grid-template-columns: 360px minmax(0, 1fr);
     align-items: start;
-    gap: var(--kd-space-6);
+    gap: var(--kd-v1-space-6);
   }
 
   .aside {
-    gap: var(--kd-space-4);
+    gap: var(--kd-v1-space-4);
   }
 
   .addCard {
@@ -515,7 +515,7 @@
   }
 
   .progress {
-    gap: var(--kd-space-3);
+    gap: var(--kd-v1-space-3);
     padding: 22px;
   }
 
@@ -526,7 +526,7 @@
 
   .secondary {
     height: 40px;
-    padding: 0 var(--kd-space-4);
+    padding: 0 var(--kd-v1-space-4);
     font: var(--kd-text-body-medium);
     font-weight: 700;
   }
@@ -549,7 +549,7 @@
   }
 
   .aisleNavTitle {
-    padding: 6px 0 var(--kd-space-2);
+    padding: 6px 0 var(--kd-v1-space-2);
     font: var(--kd-text-label);
     letter-spacing: var(--kd-tracking-label);
     text-transform: uppercase;
@@ -596,7 +596,7 @@
   }
 
   .aisles {
-    --columns-gap: var(--kd-space-4);
+    --columns-gap: var(--kd-v1-space-4);
   }
 
   /* Below the sticky top bar. */
@@ -605,8 +605,8 @@
   }
 
   .aisleHead {
-    gap: var(--kd-space-3);
-    padding: var(--kd-space-3) var(--kd-space-4);
+    gap: var(--kd-v1-space-3);
+    padding: var(--kd-v1-space-3) var(--kd-v1-space-4);
   }
 
   .aisleArt {
@@ -629,7 +629,7 @@
   }
 
   .aisleCount {
-    padding: var(--kd-space-1) var(--kd-space-3);
+    padding: var(--kd-v1-space-1) var(--kd-v1-space-3);
     font: var(--kd-text-body-lg);
     font-family: var(--font-display);
     font-weight: 800;

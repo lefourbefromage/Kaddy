@@ -19,8 +19,8 @@
 
 /* "Hors menu": its own zone at the very bottom, set apart from the recipes by a rule. */
 .extras {
-  margin-top: var(--kd-space-6);
-  padding-top: var(--kd-space-6);
+  margin-top: var(--kd-v1-space-6);
+  padding-top: var(--kd-v1-space-6);
   border-top: 1.5px solid var(--kd-stroke-soft);
 }
 
@@ -36,8 +36,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--kd-space-2) var(--kd-space-3);
-  padding: 6px var(--kd-space-1) 0;
+  gap: var(--kd-v1-space-2) var(--kd-v1-space-3);
+  padding: 6px var(--kd-v1-space-1) 0;
 }
 
 .weekTitle {
@@ -45,7 +45,7 @@
 }
 
 .current {
-  padding: var(--kd-space-1) 9px;
+  padding: var(--kd-v1-space-1) 9px;
   border-radius: var(--kd-radius-pill);
   background: var(--kd-lavender);
   font: var(--kd-text-label);
@@ -60,7 +60,7 @@
 }
 
 .empty {
-  padding: var(--kd-space-5);
+  padding: var(--kd-v1-space-5);
   border-radius: var(--kd-radius-lg);
   background: var(--kd-surface);
   font: var(--kd-text-body);
@@ -175,8 +175,8 @@
   order: 1;
   align-self: flex-start;
   min-height: var(--kd-target);
-  margin-top: var(--kd-space-1);
-  padding: 0 var(--kd-space-1);
+  margin-top: var(--kd-v1-space-1);
+  padding: 0 var(--kd-v1-space-1);
   border: 0;
   background: transparent;
   color: var(--kd-ink);
@@ -235,9 +235,9 @@
 .todoNote {
   display: flex;
   align-items: center;
-  gap: var(--kd-space-2);
-  margin-bottom: var(--kd-space-2);
-  padding: 10px var(--kd-space-3);
+  gap: var(--kd-v1-space-2);
+  margin-bottom: var(--kd-v1-space-2);
+  padding: 10px var(--kd-v1-space-3);
   border-radius: var(--kd-radius-md);
   background: var(--kd-todo-bg);
   font: var(--kd-text-body-medium);
@@ -246,8 +246,8 @@
 .todoIntro {
   display: flex;
   align-items: center;
-  gap: var(--kd-space-3);
-  padding: var(--kd-space-1) 0 10px;
+  gap: var(--kd-v1-space-3);
+  padding: var(--kd-v1-space-1) 0 10px;
   font: var(--kd-text-body-medium);
 }
 
@@ -267,7 +267,7 @@
 }
 
 .rowHeader {
-  padding: 0 var(--kd-space-1) 6px;
+  padding: 0 var(--kd-v1-space-1) 6px;
   font: var(--kd-text-label);
   letter-spacing: .06em;
   text-transform: uppercase;
@@ -276,7 +276,7 @@
 
 .row {
   min-height: 52px;
-  padding: var(--kd-space-1) 0;
+  padding: var(--kd-v1-space-1) 0;
   border-top: 1.5px solid var(--kd-divider);
 }
 
@@ -348,7 +348,7 @@
 }
 
 .removed {
-  padding: var(--kd-space-2) var(--kd-space-1) 0;
+  padding: var(--kd-v1-space-2) var(--kd-v1-space-1) 0;
   border-top: 1.5px solid var(--kd-divider);
   font: var(--kd-text-body-small);
   color: var(--kd-text-muted);
@@ -356,7 +356,7 @@
 
 .restore {
   min-height: 32px;
-  padding: 0 var(--kd-space-1);
+  padding: 0 var(--kd-v1-space-1);
   border: 0;
   background: transparent;
   color: var(--kd-ink);
@@ -373,8 +373,8 @@
 /* ---------- Desktop ---------- */
 @media (min-width: 900px) {
   .week {
-    --columns-gap: var(--kd-space-4);
-    gap: var(--kd-space-4);
+    --columns-gap: var(--kd-v1-space-4);
+    gap: var(--kd-v1-space-4);
   }
 
   .weekTitle {
@@ -389,9 +389,9 @@
   }
 
   .card {
-    padding: var(--kd-space-5);
+    padding: var(--kd-v1-space-5);
     gap: 14px;
-    border-radius: var(--kd-radius-xl);
+    border-radius: var(--kd-v1-radius-xl);
   }
 
   .cardHead {
@@ -404,11 +404,11 @@
   }
 
   .cardText {
-    gap: var(--kd-space-1);
+    gap: var(--kd-v1-space-1);
   }
 
   .count {
-    padding: 6px var(--kd-space-3);
+    padding: 6px var(--kd-v1-space-3);
     font: var(--kd-text-body-medium);
     font-family: var(--font-display);
     font-weight: 800;
@@ -432,25 +432,25 @@
   }
 
   .todoIntro {
-    gap: var(--kd-space-4);
+    gap: var(--kd-v1-space-4);
     font: var(--kd-text-body);
   }
 
   .rowHeader,
   .row {
     grid-template-columns: minmax(0, 1fr) 72px 84px 32px;
-    gap: var(--kd-space-2);
+    gap: var(--kd-v1-space-2);
   }
 
   .row {
     min-height: 0;
-    padding: 6px var(--kd-space-1);
+    padding: 6px var(--kd-v1-space-1);
   }
 
   .qty,
   .unit {
     height: 40px;
-    border-radius: var(--kd-radius-xs);
+    border-radius: var(--kd-v1-radius-xs);
   }
 
   .unit {

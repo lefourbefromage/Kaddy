@@ -1,15 +1,141 @@
 /* Kaddy — design tokens
-   Source of truth: DESIGN.md (frontmatter). Import once at the root:
+   Source of truth: DESIGN.md (frontmatter) and the Figma file
+   MO6gf4e44FLHSRbU29TMry (variables "Couleurs" and "Mesures": each one
+   carries its CSS name below). Import once at the root:
    app/layout.tsx -> import "@/styles/tokens.css";
-   Fonts: load Bricolage Grotesque (opsz, wdth 75–100, wght 400–800) and
-   Figtree (400–800) with next/font/google and map them to the two
-   variables below (--font-display / --font-body). */
+   Fonts (src/app/fonts.ts, next/font/google): Bricolage Grotesque (titles),
+   Figtree (text), IBM Plex Mono (dates, quantities, counters), mapped to
+   --font-display / --font-body / --font-mono in globals.css.
 
+   Two blocks:
+   - V2 "sleek & cosy" (December 2026): the system every new or redone screen uses.
+   - V1 (legacy): kept only while screens are redone one by one. Never use it in
+     new code; delete a V1 token as soon as nothing references it. The V1 tokens
+     whose name the V2 took over are renamed --kd-v1-… (violet, space-*,
+     radius-xs/xl). */
+
+/* ================= V2 · sleek & cosy ================= */
+:root {
+  /* ---- Neutre ---- */
+  --kd-fond-page: #FCFBF9;      /* warm off-white page */
+  --kd-blanc: #FFFFFF;          /* cards, fields, sheets */
+  --kd-fond-creux: #F6F4F0;     /* sunken areas, hovered slot, leftover card, counters */
+  --kd-filet: #E9E6E1;          /* 1px rules and card borders */
+  --kd-filet-fort: #D8D4CD;     /* secondary button outline, field border */
+
+  /* ---- Encre ---- */
+  --kd-encre: #1A2148;          /* text, primary button, active nav tab */
+  --kd-encre-douce: #5C5A74;    /* secondary text (6.4:1 on page) */
+  --kd-encre-discrete: #9A98AC; /* meta, placeholders on white: decorative or disabled only (2.7:1) */
+
+  /* ---- Violet: action and state only ---- */
+  --kd-violet: #5442D0;         /* focus, ticked, today, links, @mentions (6.9:1 on white) */
+  --kd-violet-casquette: #9C90FC; /* mascot colour, backgrounds and fills only, never text */
+  --kd-lavande: #E4DFFE;        /* soft button, active nav label, selected chip */
+  --kd-brume: #F4F1FD;          /* faint violet wash: "cuisiné" card, ingredient group */
+
+  /* ---- Orange: rare ---- */
+  --kd-orange: #E05A29;         /* icons and large text only */
+  --kd-orange-texte: #A8381A;   /* orange text (6.4:1 on white), "Supprimer" */
+  --kd-orange-doux: #FADCCD;    /* "Ingrédients à classer", hint backgrounds */
+
+  /* ---- Jaune ---- */
+  --kd-jaune-cta: #FEE031;      /* yellow CTA ("Lancer les courses"), icon of the primary button,
+                                   today's date; text on it is always --kd-encre (12:1), never white */
+
+  /* ---- Dans l'assiette (dot / text / background) ---- */
+  --kd-legumes: #A3AD5C;   --kd-legumes-texte: #6E7536;   --kd-legumes-fond: #DDE3B8;
+  --kd-feculents: #D4C21E; --kd-feculents-texte: #8C8400; --kd-feculents-fond: #FAF6C2;
+  --kd-proteines: #E3835B;                                --kd-proteines-fond: #FCE1D3;
+  --kd-laitiers: #5C8FB5;  --kd-laitiers-texte: #3F6F96;  --kd-laitiers-fond: #E3F0F8;
+  --kd-fruits: #D46FB8;                                   --kd-fruits-fond: #FBE3F7;
+  /* Légumineuses = the violet family */
+  --kd-legumineuses: var(--kd-violet-casquette);
+  --kd-legumineuses-texte: var(--kd-violet);
+  --kd-legumineuses-fond: var(--kd-lavande);
+  --kd-proteines-texte: var(--kd-orange-texte);
+  --kd-fruits-texte: #9A3C82;   /* not in Figma: darkened --kd-fruits for text (5.2:1 on its background) */
+
+  /* ---- Typography ---- */
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  /* Titles: Bricolage Grotesque SemiBold, tracking -3% */
+  --kd-titre-xl: 600 44px/1.05 var(--font-display);  /* sign-in */
+  --kd-titre-l: 600 40px/1.05 var(--font-display);   /* desktop page title */
+  --kd-titre-m: 600 34px/1.05 var(--font-display);   /* mobile page title, "Ce soir" */
+  --kd-titre-s: 600 28px/1.1 var(--font-display);    /* recipe page title (mobile), dialog title */
+  --kd-titre-xs: 600 22px/1.15 var(--font-display);  /* section title, Bilan sentence */
+  --kd-titre-rayon: 600 18px/1.2 var(--font-display); /* aisle header */
+  --kd-titre-groupe: 600 16px/1.25 var(--font-display); /* ingredient group, compact sticky title */
+  --kd-tracking-titre: -0.03em;
+  /* Text: Figtree Medium, "-fort" = SemiBold */
+  --kd-texte-l: 500 16px/1.4 var(--font-body);
+  --kd-texte-l-fort: 600 16px/1.4 var(--font-body);
+  --kd-texte: 500 15px/1.4 var(--font-body);
+  --kd-texte-fort: 600 15px/1.4 var(--font-body);
+  --kd-texte-m: 500 14px/1.4 var(--font-body);
+  --kd-texte-m-fort: 600 14px/1.4 var(--font-body);
+  --kd-texte-s: 500 13px/1.25 var(--font-body);      /* meal card, button S */
+  --kd-texte-s-fort: 600 13px/1.25 var(--font-body);
+  --kd-texte-xs: 400 12px/1.3 var(--font-body);      /* sources under an item, hints */
+  --kd-texte-xs-fort: 600 12px/1.3 var(--font-body);
+  --kd-texte-xxs: 500 11px/1.25 var(--font-body);    /* nav labels, chips */
+  --kd-chiffre: 500 56px/1 var(--font-body);         /* large counters (Bilan) */
+  /* Mono: IBM Plex Mono, for dates, quantities and counters */
+  --kd-mono-l: 500 18px/1.2 var(--font-mono);
+  --kd-mono-m: 400 14px/1.3 var(--font-mono);
+  --kd-mono-s: 400 13px/1.3 var(--font-mono);        /* quantities */
+  --kd-mono-xs: 400 12px/1.3 var(--font-mono);       /* day headers, durations */
+  --kd-mono-xxs: 400 11px/1.3 var(--font-mono);      /* "2 pers.", "il y a 5 semaines" */
+  --kd-mono-etiquette: 500 11px/1.3 var(--font-mono); /* "LUNDI 19 · SOIR", always uppercase */
+  --kd-tracking-etiquette: 0.06em;
+
+  /* ---- Mesures (Figma "Mesures") ---- */
+  --kd-radius-xs: 4px;     /* checkbox, kbd hint */
+  --kd-radius-s: 8px;      /* thumbnails in a row, small chips */
+  --kd-radius-m: 12px;     /* meal card, field, menu row */
+  --kd-radius-l: 16px;     /* card, aisle block, popover */
+  --kd-radius-xl: 24px;    /* panel, sheet, sign-in panel */
+  --kd-radius-pilule: 999px; /* buttons, chips, nav */
+  --kd-space-2: 2px;
+  --kd-space-4: 4px;
+  --kd-space-8: 8px;
+  --kd-space-12: 12px;
+  --kd-space-16: 16px;
+  --kd-space-20: 20px;
+  --kd-space-24: 24px;
+  --kd-space-32: 32px;
+  --kd-space-40: 40px;
+  --kd-space-48: 48px;
+  --kd-space-64: 64px;
+
+  /* ---- Buttons (component "Bouton": L 48, M 40, S 32) ---- */
+  --kd-bouton-l: 48px;
+  --kd-bouton-m: 40px;
+  --kd-bouton-s: 32px;     /* S inside content: keep a 44px hit area (.kd-hit) */
+
+  /* ---- Depth: flat cards; shadow and glass only on floating elements ---- */
+  --kd-ombre-flottante: 0 8px 24px rgba(26, 33, 72, .14);   /* glass nav bar, floating copy */
+  --kd-ombre-popover: 0 12px 32px -8px rgba(26, 33, 72, .12); /* dropdowns, "…" menus */
+  --kd-ombre-legere: 0 1px 3px rgba(26, 33, 72, .08);       /* knobs on a sunken track (counters, segments) */
+  --kd-verre: rgba(255, 255, 255, .72);                       /* glass fill, over --kd-verre-flou */
+  --kd-verre-flou: blur(16px) saturate(1.6);
+  --kd-entete-collant: rgba(252, 251, 249, .92);              /* sticky header = page at 92% */
+  --kd-entete-flou: blur(12px);
+  --kd-voile-v2: rgba(26, 33, 72, .45);                       /* behind a bottom sheet or dialog */
+  --kd-focus-v2: 3px solid var(--kd-violet);
+
+  /* ---- Layout ---- */
+  --kd-barre-laterale: 244px;        /* desktop sidebar, open */
+  --kd-barre-laterale-fermee: 68px;  /* desktop sidebar, closed (icon rail) */
+  --kd-nav-mobile: 310px;            /* floating glass nav bar width */
+}
+
+/* ================= V1 (legacy, removed screen by screen) ================= */
 :root {
   /* ---- Brand ---- */
   --kd-ink: #2D2848;            /* text, primary buttons, mobile nav */
   --kd-ink-hover: #3D3760;
-  --kd-violet: #6A57CC;         /* action / state only: focus, ticked, progress */
+  --kd-v1-violet: #6A57CC;         /* action / state only: focus, ticked, progress */
   --kd-violet-deep: #4B3F8F;    /* text on lavender */
   --kd-violet-cap: #9D88F8;     /* mascot colour */
   --kd-lavender: #D6CBFD;       /* active tab, "En cours" badge */
@@ -109,30 +235,30 @@
   --kd-wdth-numeral: 80;
 
   /* ---- Radius (decreases as you nest) ---- */
-  --kd-radius-xs: 10px;   /* checkbox */
+  --kd-v1-radius-xs: 10px;   /* checkbox */
   --kd-radius-sm: 12px;   /* field inside a row */
   --kd-radius-md: 16px;   /* slot, field */
   --kd-radius-lg: 22px;   /* card, day column */
-  --kd-radius-xl: 28px;   /* summary tile */
+  --kd-v1-radius-xl: 28px;   /* summary tile */
   --kd-radius-dialog: 32px;
   --kd-radius-panel: 40px;
   --kd-radius-pill: 999px;
 
   /* ---- Spacing (4px base) ---- */
-  --kd-space-1: 4px;
-  --kd-space-2: 8px;
-  --kd-space-3: 12px;
-  --kd-space-4: 16px;
-  --kd-space-5: 20px;
-  --kd-space-6: 24px;
-  --kd-space-8: 32px;
-  --kd-space-12: 48px;
+  --kd-v1-space-1: 4px;
+  --kd-v1-space-2: 8px;
+  --kd-v1-space-3: 12px;
+  --kd-v1-space-4: 16px;
+  --kd-v1-space-5: 20px;
+  --kd-v1-space-6: 24px;
+  --kd-v1-space-8: 32px;
+  --kd-v1-space-12: 48px;
 
   /* ---- Depth (Flat Page Rule: shadows only on floating elements) ---- */
   --kd-shadow-float: 0 8px 24px rgba(45, 40, 72, .14);
   --kd-veil: rgba(45, 40, 72, .5);
-  --kd-ring-today: inset 0 0 0 3px var(--kd-violet);
-  --kd-ring-drop: inset 0 0 0 2px var(--kd-violet);     /* Menu slot under a dragged meal */
+  --kd-ring-today: inset 0 0 0 3px var(--kd-v1-violet);
+  --kd-ring-drop: inset 0 0 0 2px var(--kd-v1-violet);     /* Menu slot under a dragged meal */
   --kd-opacity-done: .45;                                /* Menu meal ticked "Fait", meal being dragged */
 
   /* ---- Motion ---- */
@@ -149,7 +275,7 @@
   /* ---- Interaction ---- */
   --kd-target: 44px;
   --kd-target-compact: 32px; /* rows of an action menu (WCAG 2.2 AA asks 24px) */
-  --kd-focus: 3px solid var(--kd-violet);
+  --kd-focus: 3px solid var(--kd-v1-violet);
 }
 
 /* ---- Base ---- */

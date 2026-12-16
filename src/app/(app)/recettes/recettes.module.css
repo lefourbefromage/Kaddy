@@ -4,7 +4,7 @@
 .newButton {
   display: inline-flex;
   align-items: center;
-  gap: var(--kd-space-2);
+  gap: var(--kd-v1-space-2);
   height: var(--kd-target);
   padding: 0 14px 0 10px;
   border: 0;
@@ -42,14 +42,14 @@
 .toolbar {
   display: flex;
   flex-direction: column;
-  gap: var(--kd-space-3);
+  gap: var(--kd-v1-space-3);
 }
 
 .tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--kd-space-1);
-  padding: var(--kd-space-1);
+  gap: var(--kd-v1-space-1);
+  padding: var(--kd-v1-space-1);
   background: var(--kd-surface);
   border-radius: var(--kd-radius-pill);
 }
@@ -60,7 +60,7 @@
   justify-content: center;
   gap: 6px;
   height: var(--kd-target);
-  padding: 0 var(--kd-space-3);
+  padding: 0 var(--kd-v1-space-3);
   border: 0;
   border-radius: var(--kd-radius-pill);
   background: transparent;
@@ -124,8 +124,8 @@
   display: flex;
   gap: 6px;
   overflow-x: auto;
-  margin: 0 calc(-1 * var(--kd-space-4));
-  padding: 2px var(--kd-space-4);
+  margin: 0 calc(-1 * var(--kd-v1-space-4));
+  padding: 2px var(--kd-v1-space-4);
   scrollbar-width: none;
 }
 
@@ -193,8 +193,8 @@
 .cardBody {
   display: flex;
   flex-direction: column;
-  gap: var(--kd-space-2);
-  padding: var(--kd-space-3) 14px 14px;
+  gap: var(--kd-v1-space-2);
+  padding: var(--kd-v1-space-3) 14px 14px;
 }
 
 .cardTitle {
@@ -212,8 +212,8 @@
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: var(--kd-space-1);
-  padding: var(--kd-space-1) 10px;
+  gap: var(--kd-v1-space-1);
+  padding: var(--kd-v1-space-1) 10px;
   border-radius: var(--kd-radius-pill);
   background: var(--kd-field);
   font: var(--kd-text-caption);
@@ -244,7 +244,7 @@
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  padding: 28px var(--kd-space-5);
+  padding: 28px var(--kd-v1-space-5);
   border-radius: var(--kd-radius-lg);
   background: var(--kd-surface);
   color: var(--kd-text-muted);
@@ -261,15 +261,15 @@
 .todos {
   display: flex;
   flex-direction: column;
-  gap: var(--kd-space-3);
+  gap: var(--kd-v1-space-3);
   max-width: 900px;
 }
 
 .todo {
   display: flex;
   align-items: center;
-  gap: var(--kd-space-3);
-  padding: 14px 14px 14px var(--kd-space-4);
+  gap: var(--kd-v1-space-3);
+  padding: 14px 14px 14px var(--kd-v1-space-4);
   border-radius: var(--kd-radius-lg);
   background: var(--kd-surface);
 }
@@ -305,7 +305,7 @@
 .todoButton {
   flex: none;
   height: var(--kd-target);
-  padding: 0 var(--kd-space-4);
+  padding: 0 var(--kd-v1-space-4);
   border: 0;
   border-radius: var(--kd-radius-pill);
   background: var(--kd-ink);
@@ -319,7 +319,7 @@
   flex: none;
   display: flex;
   align-items: center;
-  gap: var(--kd-space-1);
+  gap: var(--kd-v1-space-1);
 }
 
 .todoDelete,
@@ -358,13 +358,13 @@
 }
 
 .todoDanger {
-  padding: 0 var(--kd-space-4);
+  padding: 0 var(--kd-v1-space-4);
   background: var(--kd-error-bg);
   color: var(--kd-error-text);
 }
 
 .todoKeep {
-  padding: 0 var(--kd-space-3);
+  padding: 0 var(--kd-v1-space-3);
   background: transparent;
   color: var(--kd-ink);
 }
@@ -372,9 +372,9 @@
 /* ---- Desktop ---- */
 @media (min-width: 900px) {
   .newButton {
-    gap: var(--kd-space-3);
+    gap: var(--kd-v1-space-3);
     height: 52px;
-    padding: 0 var(--kd-space-2) 0 22px;
+    padding: 0 var(--kd-v1-space-2) 0 22px;
     font: var(--kd-text-body);
     font-weight: 700;
   }
@@ -396,7 +396,7 @@
   }
 
   .tab {
-    gap: var(--kd-space-2);
+    gap: var(--kd-v1-space-2);
     padding: 0 18px;
     font: var(--kd-text-body);
     font-weight: 700;
@@ -420,8 +420,8 @@
 
   .sorts {
     margin: 0 0 0 auto;
-    padding: var(--kd-space-1);
-    gap: var(--kd-space-1);
+    padding: var(--kd-v1-space-1);
+    gap: var(--kd-v1-space-1);
     background: var(--kd-surface);
     border-radius: var(--kd-radius-pill);
   }
@@ -432,11 +432,11 @@
 
   .grid {
     grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
-    gap: var(--kd-space-4);
+    gap: var(--kd-v1-space-4);
   }
 
   .card {
-    border-radius: var(--kd-radius-xl);
+    border-radius: var(--kd-v1-radius-xl);
   }
 
   .thumb {
@@ -448,7 +448,7 @@
   }
 
   .cardBody {
-    padding: var(--kd-space-4) 18px 18px;
+    padding: var(--kd-v1-space-4) 18px 18px;
   }
 
   .cardTitle {
@@ -457,7 +457,7 @@
 
   .empty {
     padding: 40px;
-    border-radius: var(--kd-radius-xl);
+    border-radius: var(--kd-v1-radius-xl);
     font: var(--kd-text-body);
   }
 
@@ -466,8 +466,8 @@
   }
 
   .todo {
-    gap: var(--kd-space-4);
-    padding: var(--kd-space-4) var(--kd-space-4) var(--kd-space-4) var(--kd-space-5);
+    gap: var(--kd-v1-space-4);
+    padding: var(--kd-v1-space-4) var(--kd-v1-space-4) var(--kd-v1-space-4) var(--kd-v1-space-5);
   }
 
   .todoTitle {

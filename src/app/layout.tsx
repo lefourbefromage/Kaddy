@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "@/styles/tokens.css";
 import "./globals.css";
-import { bricolage, figtree } from "./fonts";
+import { bricolage, figtree, plexMono } from "./fonts";
 import { HouseholdProvider } from "@/components/HouseholdProvider";
 
 const description = "On mange quoi ce soir ?";
@@ -50,7 +50,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${bricolage.variable} ${figtree.variable}`}>
+    <html lang="fr" className={`${bricolage.variable} ${figtree.variable} ${plexMono.variable}`}>
       <body>
         <HouseholdProvider>{children}</HouseholdProvider>
       </body>

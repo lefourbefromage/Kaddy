@@ -18,18 +18,18 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  padding: 64px var(--kd-space-5) var(--kd-space-5);
+  padding: 64px var(--kd-v1-space-5) var(--kd-v1-space-5);
   text-align: center;
 }
 
 .editHead {
-  padding: 64px var(--kd-space-4) var(--kd-space-4);
+  padding: 64px var(--kd-v1-space-4) var(--kd-v1-space-4);
 }
 
 .close {
   position: absolute;
-  top: var(--kd-space-4);
-  left: var(--kd-space-4);
+  top: var(--kd-v1-space-4);
+  left: var(--kd-v1-space-4);
   display: grid;
   place-items: center;
   width: var(--kd-target);
@@ -55,7 +55,7 @@
 .editImage {
   position: absolute;
   top: 6px;
-  right: var(--kd-space-4);
+  right: var(--kd-v1-space-4);
   width: auto;
   height: 52px;
 }
@@ -81,7 +81,7 @@
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: var(--kd-space-2);
+  gap: var(--kd-v1-space-2);
 }
 
 /* Both head pills share one height and one type size; the link keeps a 44px hit area (.kd-hit). */
@@ -102,7 +102,7 @@
 }
 
 .sourceLink {
-  gap: var(--kd-space-2);
+  gap: var(--kd-v1-space-2);
   padding: 0 14px 0 5px;
   background: var(--kd-ink);
   color: var(--kd-surface);
@@ -147,7 +147,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: var(--kd-space-5);
+  padding: var(--kd-v1-space-5);
 }
 
 .ingredients {
@@ -190,7 +190,7 @@
 .ingredient {
   display: flex;
   align-items: center;
-  gap: var(--kd-space-3);
+  gap: var(--kd-v1-space-3);
   min-height: 46px;
   border-bottom: 1.5px solid var(--kd-track);
 }
@@ -213,7 +213,7 @@
 .step {
   display: flex;
   align-items: flex-start;
-  gap: var(--kd-space-3);
+  gap: var(--kd-v1-space-3);
 }
 
 .stepNumber {
@@ -249,8 +249,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--kd-space-2);
-  padding: var(--kd-space-3) var(--kd-space-4) calc(var(--kd-space-6) + env(safe-area-inset-bottom));
+  gap: var(--kd-v1-space-2);
+  padding: var(--kd-v1-space-3) var(--kd-v1-space-4) calc(var(--kd-v1-space-6) + env(safe-area-inset-bottom));
   border-top: 1.5px solid var(--kd-track);
   background: var(--kd-surface);
 }
@@ -283,7 +283,7 @@
 }
 
 .ghostDanger {
-  padding: 0 var(--kd-space-3);
+  padding: 0 var(--kd-v1-space-3);
   background: transparent;
   color: var(--kd-error-text);
 }
@@ -296,7 +296,7 @@
 .confirm {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: var(--kd-space-1);
+  gap: var(--kd-v1-space-1);
 }
 
 .primary {
@@ -304,9 +304,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--kd-space-3);
+  gap: var(--kd-v1-space-3);
   height: 54px;
-  padding: 0 var(--kd-space-2) 0 22px;
+  padding: 0 var(--kd-v1-space-2) 0 22px;
   border: 0;
   border-radius: var(--kd-radius-pill);
   background: var(--kd-ink);
@@ -346,7 +346,7 @@
   flex: 1 1 100%;
   display: flex;
   flex-direction: column;
-  gap: var(--kd-space-2);
+  gap: var(--kd-v1-space-2);
 }
 
 /* In this column, flex: 1 would squash the button to its icon's height. */
@@ -376,7 +376,7 @@
 .titleInput {
   width: 100%;
   height: 56px;
-  padding: 0 var(--kd-space-4);
+  padding: 0 var(--kd-v1-space-4);
   border: 2px solid transparent;
   border-radius: var(--kd-radius-md);
   background: color-mix(in srgb, var(--kd-surface) 80%, transparent);
@@ -386,7 +386,7 @@
 }
 
 .titleInput:focus {
-  border-color: var(--kd-violet);
+  border-color: var(--kd-v1-violet);
   background: var(--kd-surface);
 }
 
@@ -461,8 +461,8 @@
 .linkField {
   display: flex;
   flex-direction: column;
-  gap: var(--kd-space-2);
-  padding: var(--kd-space-5) var(--kd-space-4) var(--kd-space-1);
+  gap: var(--kd-v1-space-2);
+  padding: var(--kd-v1-space-5) var(--kd-v1-space-4) var(--kd-v1-space-1);
 }
 
 .fieldLabel {
@@ -480,14 +480,14 @@
   align-items: center;
   gap: 10px;
   min-height: 52px;
-  padding: var(--kd-space-1) var(--kd-space-2) var(--kd-space-1) var(--kd-space-4);
+  padding: var(--kd-v1-space-1) var(--kd-v1-space-2) var(--kd-v1-space-1) var(--kd-v1-space-4);
   border: 2px solid transparent;
   border-radius: var(--kd-radius-md);
   background: var(--kd-field);
 }
 
 .urlInput:focus-within {
-  border-color: var(--kd-violet);
+  border-color: var(--kd-v1-violet);
   background: var(--kd-surface);
 }
 
@@ -537,9 +537,9 @@
 }
 
 .editSection {
-  gap: var(--kd-space-2);
-  margin-top: var(--kd-space-4);
-  padding: 18px var(--kd-space-4) var(--kd-space-6);
+  gap: var(--kd-v1-space-2);
+  margin-top: var(--kd-v1-space-4);
+  padding: 18px var(--kd-v1-space-4) var(--kd-v1-space-6);
 }
 
 .rowHeader,
@@ -570,7 +570,7 @@
 }
 
 .rowName {
-  padding: 0 var(--kd-space-3);
+  padding: 0 var(--kd-v1-space-3);
   font: var(--kd-text-body-lg);
 }
 
@@ -582,7 +582,7 @@
 }
 
 .rowUnit {
-  padding: 0 var(--kd-space-2);
+  padding: 0 var(--kd-v1-space-2);
   font: var(--kd-text-body-lg); /* 16px: below that, iOS zooms in on focus */
   font-weight: 700;
   cursor: pointer;
@@ -609,9 +609,9 @@
 .add {
   display: flex;
   align-items: center;
-  gap: var(--kd-space-2);
+  gap: var(--kd-v1-space-2);
   height: 46px;
-  padding: 0 var(--kd-space-3);
+  padding: 0 var(--kd-v1-space-3);
   border: 2px dashed var(--kd-stroke-soft);
   border-radius: var(--kd-radius-sm);
   background: transparent;
@@ -636,7 +636,7 @@
 .stepList {
   display: flex;
   flex-direction: column;
-  gap: var(--kd-space-2);
+  gap: var(--kd-v1-space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -645,7 +645,7 @@
 .stepRow {
   display: flex;
   align-items: flex-start;
-  gap: var(--kd-space-2);
+  gap: var(--kd-v1-space-2);
 }
 
 /* Up / down, stacked beside the step (same arrows as Ordre des rayons). */
@@ -697,7 +697,7 @@
 .stepInput {
   flex: 1;
   min-width: 0;
-  padding: 10px var(--kd-space-3);
+  padding: 10px var(--kd-v1-space-3);
   border: 0;
   border-radius: var(--kd-radius-sm);
   background: var(--kd-field);
@@ -712,8 +712,8 @@
 }
 
 .error {
-  margin: 0 var(--kd-space-4) var(--kd-space-3);
-  padding: var(--kd-space-3) 14px;
+  margin: 0 var(--kd-v1-space-4) var(--kd-v1-space-3);
+  padding: var(--kd-v1-space-3) 14px;
   border-radius: var(--kd-radius-md);
   background: var(--kd-error-bg);
   color: var(--kd-error-text);
@@ -728,7 +728,7 @@
 }
 
 .mobileDelete {
-  padding: 0 var(--kd-space-4) var(--kd-space-6);
+  padding: 0 var(--kd-v1-space-4) var(--kd-v1-space-6);
 }
 
 /* ---------- Desktop ---------- */
@@ -748,8 +748,8 @@
   .head,
   .editHead {
     flex-direction: row;
-    gap: var(--kd-space-6);
-    padding: 28px 96px 28px var(--kd-space-8);
+    gap: var(--kd-v1-space-6);
+    padding: 28px 96px 28px var(--kd-v1-space-8);
     text-align: left;
   }
 
@@ -790,7 +790,7 @@
 
   .ingredients,
   .steps {
-    padding: 28px var(--kd-space-8);
+    padding: 28px var(--kd-v1-space-8);
   }
 
   .sectionTitle {
@@ -806,11 +806,11 @@
   }
 
   .stepNumberEdit {
-    margin-top: var(--kd-space-2);
+    margin-top: var(--kd-v1-space-2);
   }
 
   .linkField {
-    padding: var(--kd-space-5) var(--kd-space-8) var(--kd-space-1);
+    padding: var(--kd-v1-space-5) var(--kd-v1-space-8) var(--kd-v1-space-1);
   }
 
   .urlInput input {
@@ -818,13 +818,13 @@
   }
 
   .editSection {
-    padding: var(--kd-space-6) var(--kd-space-8);
+    padding: var(--kd-v1-space-6) var(--kd-v1-space-8);
   }
 
   .rowHeader,
   .row {
     grid-template-columns: minmax(0, 1fr) 64px 84px 32px;
-    gap: var(--kd-space-2);
+    gap: var(--kd-v1-space-2);
   }
 
   .rowName,
@@ -848,7 +848,7 @@
   }
 
   .removeStep {
-    margin-top: var(--kd-space-2);
+    margin-top: var(--kd-v1-space-2);
   }
 
   .stepInput {
@@ -861,13 +861,13 @@
   }
 
   .error {
-    margin: 0 var(--kd-space-8) var(--kd-space-3);
+    margin: 0 var(--kd-v1-space-8) var(--kd-v1-space-3);
   }
 
   .footer {
     position: static;
     gap: 10px;
-    padding: 18px var(--kd-space-8);
+    padding: 18px var(--kd-v1-space-8);
   }
 
   .secondary,
@@ -885,7 +885,7 @@
     flex: none;
     flex-direction: row;
     align-items: center;
-    gap: var(--kd-space-4);
+    gap: var(--kd-v1-space-4);
     margin-left: auto;
   }
 

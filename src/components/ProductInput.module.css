@@ -14,8 +14,8 @@
 .field {
   display: flex;
   align-items: center;
-  gap: var(--kd-space-2);
-  padding: 2px 2px 2px var(--kd-space-3);
+  gap: var(--kd-v1-space-2);
+  padding: 2px 2px 2px var(--kd-v1-space-3);
   border-radius: var(--kd-radius-sm);
 }
 
@@ -24,12 +24,12 @@
 }
 
 .solid {
-  border: 2px solid var(--kd-violet);
+  border: 2px solid var(--kd-v1-violet);
 }
 
 .field:focus-within {
   border-style: solid;
-  border-color: var(--kd-violet);
+  border-color: var(--kd-v1-violet);
 }
 
 .input {
@@ -40,7 +40,7 @@
   background: transparent;
   font: var(--kd-text-body-lg);
   color: var(--kd-ink);
-  caret-color: var(--kd-violet);
+  caret-color: var(--kd-v1-violet);
   outline: none;
 }
 
