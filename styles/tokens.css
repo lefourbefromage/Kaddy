@@ -89,6 +89,7 @@
   --kd-mono-xs: 400 12px/1.3 var(--font-mono);       /* day headers, durations */
   --kd-mono-xxs: 400 11px/1.3 var(--font-mono);      /* "2 pers.", "il y a 5 semaines" */
   --kd-mono-etiquette: 500 11px/1.3 var(--font-mono); /* "LUNDI 19 · SOIR", always uppercase */
+  --kd-mono-champ: 400 16px/1.3 var(--font-mono);    /* value typed in a field (16px: no zoom on iOS) */
   --kd-tracking-etiquette: 0.06em;
 
   /* ---- Mesures (Figma "Mesures") ---- */
@@ -121,6 +122,8 @@
   --kd-ombre-legere: 0 1px 3px rgba(26, 33, 72, .08);       /* knobs on a sunken track (counters, segments) */
   --kd-verre: rgba(255, 255, 255, .72);                       /* glass fill, over --kd-verre-flou */
   --kd-verre-flou: blur(16px) saturate(1.6);
+  --kd-verre-carte: rgba(252, 251, 249, .35);  /* glass card on a coloured panel (sign-in) */
+  --kd-verre-bord: rgba(255, 255, 255, .6);     /* its 1px light edge */
   --kd-entete-collant: rgba(252, 251, 249, .92);              /* sticky header = page at 92% */
   --kd-entete-flou: blur(12px);
   --kd-voile-v2: rgba(26, 33, 72, .45);                       /* behind a bottom sheet or dialog */
