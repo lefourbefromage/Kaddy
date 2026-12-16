@@ -85,7 +85,7 @@ The catalogue only contains the household's own recipes. The list follows the me
   - "Pas cuisinées depuis longtemps" (not cooked in a long time).
 - **Accounts per household:**
   - Sign-in page with the household name and a password, shared by all its members; there is no individual account.
-  - **Separate for each household:** everything, for now: recipes, menu, grocery list ("Liste de courses"), Mon Kaddy, off-menu items and the aisle-order setting. This avoids one household editing another household's recipes.
+  - **Separate for each household:** everything, for now: recipes, menu, Mon Kaddy (list, ticks, off-menu items) and the aisle-order setting. This avoids one household editing another household's recipes.
   - **One database for everyone:** a single database, each record tied to its household. This avoids one database per household and must scale as more households join.
   - **No personal account:** members don't create an account; they only type the household name and the household password.
   - **Households are provisioned by Vincent:** for now, Vincent creates each household himself (name and password) with an admin tool; there is no public sign-up.
