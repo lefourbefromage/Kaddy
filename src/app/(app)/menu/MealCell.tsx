@@ -93,7 +93,7 @@ function SlotMenu({
   recipesById: Map<string, Recipe>;
   defaultServings: number;
   sourceLabel: string | null;
-  /** Mobile: the menu of one dish card offers « Retirer ce plat ». */
+  /** The menu of one dish card (its « … », phone and desktop) offers « Retirer ce plat ». */
   dishIndex?: number;
   actions: CellActions;
   onClose: () => void;
@@ -288,9 +288,12 @@ export function MealCell(props: Props) {
           </span>
           <CardBody mobile={mobile} name={name} groups={g} recipeId={recipe?.id} onOpen={props.onOpenRecipe} strong />
           {slot.servings > 0 && <PeoplePill text={`${slot.servings} pers.`} />}
-          {mobile && moreButton("slot", `reste de ${name}`)}
+          {mobile ? (
+            moreButton("slot", `reste de ${name}`)
+          ) : (
+            <ActionBar {...props} slot={slot} name={name} menu={moreButton("slot", `reste de ${name}`)} recipeId={recipe?.id} />
+          )}
         </div>
-        {!mobile && <ActionBar {...props} slot={slot} name={name} menu={moreButton("slot", `reste de ${name}`)} recipeId={recipe?.id} />}
       </div>
     );
   }
@@ -298,8 +301,6 @@ export function MealCell(props: Props) {
   // ---- Meal ----
   const dishes = sortedDishes(slot.dishes, recipesById);
   const own = slot.servings ?? defaultServings;
-  const mainIndex = dishes.findIndex(({ dish }) => "recipeId" in dish);
-  const mainRecipe = mainIndex >= 0 ? recipesById.get((dishes[mainIndex].dish as { recipeId: string }).recipeId) : undefined;
   const title = dishes.map(({ dish }) => dishName(dish, recipesById)).join(" + ");
 
   return (
@@ -314,7 +315,7 @@ export function MealCell(props: Props) {
         return (
           <div
             key={`${index}-${keyOf(dish)}`}
-            className={`${styles.card} ${main ? styles.cardMain : styles.cardSide} ${done ? styles.cardDone : ""}`}
+            className={`${styles.card} ${main ? "" : styles.cardSide} ${done ? styles.cardDone : ""}`}
             {...dragProps(title)}
           >
             {main && done && (
@@ -327,7 +328,12 @@ export function MealCell(props: Props) {
               <CardBody mobile={mobile} name={name} groups={g} recipeId={recipe?.id} onOpen={props.onOpenRecipe} strong={main} />
               {pill && <PeoplePill text={pill} />}
             </div>
-            {mobile && moreButton(index, name)}
+            {mobile ? (
+              moreButton(index, name)
+            ) : (
+              // desktop: each dish has its own bar, shown on hover of that dish only
+              <ActionBar {...props} slot={slot} name={name} mealName={title} menu={moreButton(index, name)} recipeId={recipe?.id} />
+            )}
           </div>
         );
       })}
@@ -337,7 +343,6 @@ export function MealCell(props: Props) {
             <Icon name="ajouter" size={16} />
             Ajouter un plat
           </button>
-          <ActionBar {...props} slot={slot} name={title} menu={moreButton("slot", title)} recipeId={mainRecipe?.id} />
         </>
       )}
       {props.picker}
@@ -389,18 +394,19 @@ function CardBody({
 function ActionBar({
   slot,
   name,
+  mealName = name,
   menu,
   recipeId,
   onToggleDone,
   onOpenRecipe,
-}: CellActions & { slot: Slot; name: string; menu: ReactNode; recipeId?: string }) {
+}: CellActions & { slot: Slot; name: string; mealName?: string; menu: ReactNode; recipeId?: string }) {
   return (
     <div className={styles.actionBar}>
       <button
         type="button"
         className={`${styles.actionButton} kd-hit`}
         aria-pressed={!!slot.done}
-        aria-label={slot.done ? `Marquer ${name} comme pas encore cuisiné` : `Valider : ${name} cuisiné`}
+        aria-label={slot.done ? `Marquer ${mealName} comme pas encore cuisiné` : `Valider : ${mealName} cuisiné`}
         onClick={onToggleDone}
       >
         <Icon name="coche" size={16} />

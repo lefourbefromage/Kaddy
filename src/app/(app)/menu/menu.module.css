@@ -435,7 +435,7 @@ button.cardOpen:focus-visible::after {
 /* Floating bar over a meal: Valider · Recette · « … » */
 .actionBar {
   position: absolute;
-  top: calc(-1 * var(--kd-space-24));
+  bottom: calc(100% - var(--kd-space-4)); /* just above its dish card, never over its name */
   right: var(--kd-space-4);
   z-index: 3;
   display: flex;
@@ -454,8 +454,9 @@ button.cardOpen:focus-visible::after {
     transition: opacity var(--kd-dur-feedback) var(--kd-ease-out);
   }
 
-  .agendaCell:hover .actionBar,
-  .agendaCell:has(:focus-visible) .actionBar,
+  /* each dish card has its own bar: only the hovered (or keyboard-focused) dish shows it */
+  .card:hover > .actionBar,
+  .card:has(:focus-visible) > .actionBar,
   .actionBar:has([aria-expanded="true"]) {
     opacity: 1;
     pointer-events: auto;
