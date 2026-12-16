@@ -620,7 +620,7 @@ export function RecipeEditor({
               key={id}
               type="button"
               aria-pressed={on}
-              className={styles.chip}
+              className={`${styles.chip} kd-hit`}
               style={groupVars(id)}
               onClick={() => setPlateTags(on ? chosen.filter((g) => g !== id) : [...chosen, id])}
             >

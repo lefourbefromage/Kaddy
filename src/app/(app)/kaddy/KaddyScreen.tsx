@@ -137,7 +137,7 @@ export function KaddyScreen() {
           </svg>
           <span>{warn.text}</span>
           {warn.first && (
-            <a href={`#ligne-${warn.first}`} className={styles.warningLink}>
+            <a href={`#ligne-${warn.first}`} className={`${styles.warningLink} kd-hit`}>
               Régler
             </a>
           )}

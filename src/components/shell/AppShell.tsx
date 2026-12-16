@@ -75,7 +75,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 function Logo({ withName }: { withName: boolean }) {
   return (
-    <Link href="/menu" aria-label="Kaddy, accueil" className={styles.logoLink}>
+    <Link href="/menu" aria-label="Kaddy, accueil" className={`${styles.logoLink} kd-hit`}>
       <Image src="/illustrations/app-icon.webp" alt="" width={128} height={128} preload className={styles.appIcon} />
       {withName && (
         <span className={styles.wordmark} aria-hidden="true">

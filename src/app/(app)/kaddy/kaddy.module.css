@@ -383,6 +383,7 @@
 }
 
 .stepper button {
+  position: relative;
   display: grid;
   place-items: center;
   width: 36px;
@@ -394,6 +395,17 @@
   color: var(--kd-encre);
   box-shadow: var(--kd-ombre-legere);
   cursor: pointer;
+}
+
+/* 36px visual, 44px hit area (the output between them is not interactive) */
+.stepper button::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, var(--kd-target));
+  height: max(100%, var(--kd-target));
+  transform: translate(-50%, -50%);
 }
 
 .stepper output {
@@ -569,13 +581,13 @@
 .pager {
   display: flex;
   justify-content: center;
-  gap: var(--kd-space-4);
 }
 
+/* 7 dots side by side: 32 × 44 each, touching (‹ › do the same job at full size) */
 .pagerDot {
   position: relative;
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: var(--kd-target);
   padding: 0;
   border: 0;
   background: none;
@@ -657,7 +669,7 @@
   flex: none;
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: var(--kd-target); /* in a scroller: a ::after hit area would be clipped */
   padding: 0 var(--kd-space-12);
   border: 1px solid var(--kd-filet-fort);
   border-radius: var(--kd-radius-pilule);

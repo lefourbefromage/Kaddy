@@ -33,7 +33,7 @@ export function Bouton(props: AsButton | AsLink) {
     styles[variante],
     styles[`t${taille}`],
     iconOnly && styles.seul,
-    taille === "S" && "kd-hit",
+    taille !== "L" && "kd-hit", // S 32 and M 40 keep a 44px hit area
     className,
   ]
     .filter(Boolean)

@@ -870,7 +870,7 @@ button.cardOpen:focus-visible::after {
   /* 44px hit area */
   content: "";
   position: absolute;
-  inset: -6px 0;
+  inset: calc((100% - var(--kd-target)) / 2) 0; /* 44px hit area, whatever the chip height */
 }
 
 .chip[aria-pressed="true"] {

@@ -373,6 +373,7 @@
 }
 
 .stepper button {
+  position: relative;
   display: grid;
   place-items: center;
   width: 36px;
@@ -388,6 +389,17 @@
 .stepper button:disabled {
   opacity: .4;
   cursor: default;
+}
+
+/* 36px visual, 44px hit area (the output between them is not interactive) */
+.stepper button::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, var(--kd-target));
+  height: max(100%, var(--kd-target));
+  transform: translate(-50%, -50%);
 }
 
 .stepper output {

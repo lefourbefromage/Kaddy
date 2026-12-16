@@ -261,7 +261,7 @@ export function MealCell(props: Props) {
             </button>
             <button
               type="button"
-              className={styles.splitArrow}
+              className={`${styles.splitArrow} kd-hit`}
               aria-label="Plus d’options pour ajouter"
               aria-expanded={createMenu}
               onClick={() => setCreateMenu((o) => !o)}
@@ -361,7 +361,7 @@ export function MealCell(props: Props) {
       })}
       {!mobile && (
         <>
-          <button type="button" className={styles.addDish} onClick={props.onAdd}>
+          <button type="button" className={`${styles.addDish} kd-hit`} onClick={props.onAdd}>
             <Icon name="ajouter" size={16} />
             Ajouter un plat
           </button>
@@ -426,7 +426,7 @@ function ActionBar({
     <div className={styles.actionBar}>
       <button
         type="button"
-        className={styles.actionButton}
+        className={`${styles.actionButton} kd-hit`}
         aria-pressed={!!slot.done}
         aria-label={slot.done ? `Marquer ${name} comme pas encore cuisiné` : `Valider : ${name} cuisiné`}
         onClick={onToggleDone}
@@ -434,7 +434,7 @@ function ActionBar({
         <Icon name="coche" size={16} />
       </button>
       {recipeId && (
-        <button type="button" className={styles.actionButton} aria-label={`Recette : ${name}`} onClick={() => onOpenRecipe(recipeId)}>
+        <button type="button" className={`${styles.actionButton} kd-hit`} aria-label={`Recette : ${name}`} onClick={() => onOpenRecipe(recipeId)}>
           <Icon name="recettes" size={16} />
         </button>
       )}
