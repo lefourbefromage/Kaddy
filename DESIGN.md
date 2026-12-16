@@ -269,7 +269,7 @@ All three are loaded by `next/font/google` in `src/app/fonts.ts` and exposed as 
 - **Titre rayon** 18px: aisle header. **Titre groupe** 16px: ingredient group, compact sticky title.
 - **Texte** 16 / 15 / 14 / 13 / 12 / 11px (`texte-l`, `texte`, `texte-m`, `texte-s`, `texte-xs`, `texte-xxs`), each with a `-fort` SemiBold variant down to 12px. 16px minimum in mobile fields.
 - **Chiffre** Figtree 56px: big counters.
-- **Mono** 18 / 14 / 13 / 12 / 11px: dates (« lun 19 »), quantities (« 600 g »), counters (« 10/14 », « 22 portions »), durations, « 2 pers. ». **Étiquette** mono Medium 11px uppercase, tracking 6%: « LUNDI 19 · SOIR », « 2 RECETTES », « POUR LA SAUCE ». **Champ** mono 16px: a household name or code typed in a field (16px so iOS does not zoom).
+- **Mono** 18 / 14 / 13 / 12 / 11px: dates (« lun 19 »), quantities (« 600 g »), counters (« 10/14 », « 22 portions »), durations, « 2 pers. ». **Étiquette** mono Medium 11px uppercase, tracking 6%: « LUNDI 19 · SOIR », « 2 RECETTES ». An ingredient group name uses the étiquette mono and tracking but keeps the case it was typed in (« Pour la sauce »): it is the user's text, not a label. **Champ** mono 16px: a household name or code typed in a field (16px so iOS does not zoom).
 
 ### Named Rules
 **The Three Voices Rule.** Exactly three families, each with its job: Bricolage speaks the titles, Figtree the content, Plex Mono the numbers and dates. No fourth family (the V1 Titan One avatar initial must go).

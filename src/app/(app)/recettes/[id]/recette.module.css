@@ -413,8 +413,7 @@
   padding-bottom: var(--kd-space-4);
   font: var(--kd-mono-etiquette);
   letter-spacing: var(--kd-tracking-etiquette);
-  text-transform: uppercase;
-  color: var(--kd-violet);
+  color: var(--kd-violet); /* the group name as typed, never forced to capitals */
 }
 
 .ingredientList {

@@ -151,6 +151,21 @@ function RowMenu({ label, items }: { label: string; items: MenuItem[] }) {
   );
 }
 
+/**
+ * Waits for a Firestore write, but not for ever. The write is already applied to the local cache
+ * (and kept in IndexedDB until it syncs), so the form can move on when the server's
+ * acknowledgement is slow to come back: with several Kaddy tabs open, a throttled background tab
+ * may be the one holding the connection. An error that comes back in time is still shown.
+ */
+function settled(write: Promise<unknown>, label: string, ms = 2000) {
+  return Promise.race([
+    write,
+    new Promise<void>((resolve) => setTimeout(resolve, ms)).then(() => {
+      write.catch((err) => console.error(label, "(after the form moved on)", err));
+    }),
+  ]);
+}
+
 /* ---------- A step: textarea over a highlight layer, @ suggestions ---------- */
 
 /** Ingredients matching « @cr… » (names starting with it first); none once the name is complete. */
@@ -438,7 +453,7 @@ export function RecipeEditor({
       setBusy("Envoi de la photo…");
       try {
         const prepared = await preparePhoto(photo.file);
-        await saveFullPhoto(householdId, id, prepared.full);
+        await settled(saveFullPhoto(householdId, id, prepared.full), "saveFullPhoto");
         nextPhoto = prepared.photo;
       } catch (err) {
         console.error("savePhoto", err);
@@ -475,8 +490,7 @@ export function RecipeEditor({
     };
     setBusy("Enregistrement…");
     try {
-      if (recipe) await updateRecipe(householdId, id, input);
-      else await createRecipe(householdId, input, id).saved;
+      await settled(recipe ? updateRecipe(householdId, id, input) : createRecipe(householdId, input, id).saved, "saveRecipe");
     } catch (err) {
       console.error("saveRecipe", err);
       setBusy(null);
