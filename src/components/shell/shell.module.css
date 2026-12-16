@@ -121,6 +121,7 @@
 }
 
 .tonight {
+  min-height: 0;
   margin: auto 0 0;
   display: flex;
   flex-direction: column;
@@ -132,6 +133,13 @@
   width: 100%;
   max-width: 180px;
   height: auto;
+  min-height: 0;
+  object-fit: contain;
+}
+
+/* Short windows: the mascot gives way first */
+@media (max-height: 640px) {
+  .tonightArt { display: none; }
 }
 
 .tonightText {
@@ -524,7 +532,8 @@
     border-right: 1px solid var(--kd-filet);
     background: var(--kd-fond-page);
     color: var(--kd-encre);
-    overflow-y: auto;
+    /* no overflow clipping: the household menu pops out of the closed rail */
+    z-index: 3;
   }
 
   .shell[data-sidebar="fermee"] .sidebar {
