@@ -26,7 +26,7 @@
   /* ---- Encre ---- */
   --kd-encre: #1A2148;          /* text, primary button, active nav tab */
   --kd-encre-douce: #5C5A74;    /* secondary text (6.4:1 on page) */
-  --kd-encre-discrete: #9A98AC; /* meta, placeholders on white: decorative or disabled only (2.7:1) */
+  --kd-encre-discrete: #6E6C84; /* meta, counters, placeholders (5.1:1 on white, 4.9 on page); Figma had #9A98AC (2.7:1) */
 
   /* ---- Violet: action and state only ---- */
   --kd-violet: #5442D0;         /* focus, ticked, today, links, @mentions (6.9:1 on white) */
@@ -44,9 +44,10 @@
   --kd-jaune-cta: #FEE031;      /* yellow CTA ("Lancer les courses"), icon of the primary button,
                                    today's date; text on it is always --kd-encre (12:1), never white */
 
-  /* ---- Dans l'assiette (dot / text / background) ---- */
-  --kd-legumes: #A3AD5C;   --kd-legumes-texte: #6E7536;   --kd-legumes-fond: #DDE3B8;
-  --kd-feculents: #D4C21E; --kd-feculents-texte: #8C8400; --kd-feculents-fond: #FAF6C2;
+  /* ---- Dans l'assiette (dot / text / background) ----
+     Text colours darkened from Figma (16/12/2026) so 11–12px tags reach 4.5:1 on their background. */
+  --kd-legumes: #A3AD5C;   --kd-legumes-texte: #5C6230;   --kd-legumes-fond: #DDE3B8;
+  --kd-feculents: #D4C21E; --kd-feculents-texte: #6E6800; --kd-feculents-fond: #FAF6C2;
   --kd-proteines: #E3835B;                                --kd-proteines-fond: #FCE1D3;
   --kd-laitiers: #5C8FB5;  --kd-laitiers-texte: #3F6F96;  --kd-laitiers-fond: #E3F0F8;
   --kd-fruits: #D46FB8;                                   --kd-fruits-fond: #FBE3F7;

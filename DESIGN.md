@@ -11,7 +11,7 @@ colors:
   filet-fort: "#D8D4CD"
   encre: "#1A2148"
   encre-douce: "#5C5A74"
-  encre-discrete: "#9A98AC"
+  encre-discrete: "#6E6C84"
   violet: "#5442D0"
   violet-casquette: "#9C90FC"
   lavande: "#E4DFFE"
@@ -22,10 +22,10 @@ colors:
   orange-doux: "#FADCCD"
   jaune-cta: "#FEE031"
   legumes: "#A3AD5C"
-  legumes-texte: "#6E7536"
+  legumes-texte: "#5C6230"
   legumes-fond: "#DDE3B8"
   feculents: "#D4C21E"
-  feculents-texte: "#8C8400"
+  feculents-texte: "#6E6800"
   feculents-fond: "#FAF6C2"
   proteines: "#E3835B"
   proteines-fond: "#FCE1D3"
@@ -178,7 +178,7 @@ Each colour is a Figma variable (collection « Couleurs ») and a `--kd-…` tok
 ### Encre
 - **Encre** `--kd-encre` #1A2148: text, primary button, icons.
 - **Encre douce** `--kd-encre-douce` #5C5A74: secondary text (6.4:1 on the page).
-- **Encre discrète** `--kd-encre-discrete` #9A98AC: decorative or disabled only (2.7:1). See « Accessibility debts ».
+- **Encre discrète** `--kd-encre-discrete` #6E6C84: meta text, counters, placeholders (5.1:1 on white, 4.9:1 on the page).
 
 ### Violet: action and state
 - **Violet** `--kd-violet` #5442D0: focus ring, ticked box, today, links (« + Créer une recette »), @mentions in a recipe, active nav label and sidebar row, the active pagination dot.
@@ -199,8 +199,8 @@ One family per group: a dot colour, a text colour and a background. Used for the
 
 | Group | Dot | Text | Background |
 |---|---|---|---|
-| Légumes | #A3AD5C | #6E7536 | #DDE3B8 |
-| Féculents | #D4C21E | #8C8400 | #FAF6C2 |
+| Légumes | #A3AD5C | #5C6230 | #DDE3B8 |
+| Féculents | #D4C21E | #6E6800 | #FAF6C2 |
 | Viandes et poissons (protéines) | #E3835B | = orange texte | #FCE1D3 |
 | Produits laitiers | #5C8FB5 | #3F6F96 | #E3F0F8 |
 | Fruits | #D46FB8 | #9A3C82 (code only) | #FBE3F7 |
@@ -350,9 +350,8 @@ Unchanged from V1: motion explains a state change, it never decorates. Tokens `-
 ### Recipe page
 - Ingredients with mono quantities; group subtitles as violet étiquettes (« POUR LA SAUCE »), ungrouped ingredients first. In the steps, a cited ingredient shows as « courgettes (2) » in violet (name Figtree SemiBold, quantity mono), recomputed for the chosen number of people.
 
-## Accessibility debts (to settle before the screens using them)
-- `encre-discrete` (2.7:1) is used in Figma for meta text (« Il y a 5 semaines », counters in the sidebar, placeholders). Text needs 4.5:1: use `encre-douce` for any text that carries information.
-- Plate text colours on their own background: légumes 3.7:1, féculents 3.5:1 (laitiers 4.6, protéines 5.2, fruits 5.2, légumineuses 5.3). At 11–12px they need 4.5:1: darken `--kd-legumes-texte` and `--kd-feculents-texte` (in Figma too) or show these tags larger.
+## Contrast decisions (16/12/2026)
+Darker than the first Figma values, validated on a before/after capture, so every small text reaches 4.5:1: `encre-discrete` #9A98AC → #6E6C84; `legumes-texte` #6E7536 → #5C6230 (4.9:1 on its background); `feculents-texte` #8C8400 → #6E6800 (5.2:1). The Figma variables still hold the old values: update them there too.
 
 ## Do's and Don'ts
 
