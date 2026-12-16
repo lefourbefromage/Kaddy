@@ -10,8 +10,8 @@
   margin: 0;
   padding: 0;
   border: 0;
-  background: var(--kd-surface);
-  color: var(--kd-ink);
+  background: var(--kd-blanc);
+  color: var(--kd-encre);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -21,14 +21,14 @@
 }
 
 .dialog::backdrop {
-  background: var(--kd-veil);
+  background: var(--kd-voile);
 }
 
 .panel {
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  background: var(--kd-surface);
+  background: var(--kd-blanc);
 }
 
 /* V2 bottom sheet (Figma « Mobile · Menu · Choisir une recette » 163:1205) */
@@ -41,7 +41,7 @@
   }
 
   .sheetDialog::backdrop {
-    background: var(--kd-voile-v2);
+    background: var(--kd-voile);
   }
 
   .sheet {
@@ -73,7 +73,7 @@
 
 @media (min-width: 900px) {
   .dialog {
-    padding: var(--kd-v1-space-12) var(--kd-v1-space-6);
+    padding: var(--kd-space-48) var(--kd-space-24);
     background: transparent;
   }
 
@@ -87,8 +87,8 @@
     max-width: 920px;
     margin: 0 auto;
     overflow: hidden;
-    border-radius: var(--kd-radius-dialog);
-    box-shadow: var(--kd-shadow-float);
+    border-radius: var(--kd-radius-xl);
+    box-shadow: var(--kd-ombre-flottante);
     animation: card-up var(--kd-dur-overlay) var(--kd-ease-out) both;
   }
 

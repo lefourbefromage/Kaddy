@@ -8,7 +8,7 @@ The reference is the Figma file `MO6gf4e44FLHSRbU29TMry` (https://www.figma.com/
 - The Wireframe page is the V1 inventory; Direction artistique holds the style trials.
 
 ## V1: HTML mockups (legacy)
-The files below describe the V1. They stay as a reference only for screens not yet redone in V2.
+The files below describe the V1. Every screen is now V2: they stay as history only.
 
 These files are exported from the Kaddy design canvas. They are the **reference for layout, copy, states and interactions**, not code to copy as is.
 

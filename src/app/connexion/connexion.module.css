@@ -339,7 +339,7 @@
 }
 
 .rememberInput:focus-visible + .rememberBox {
-  outline: var(--kd-focus-v2);
+  outline: var(--kd-focus);
   outline-offset: 2px;
 }
 

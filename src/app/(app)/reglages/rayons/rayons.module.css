@@ -1,82 +1,84 @@
-/* Ordre des rayons: design/ordre-des-rayons-mobile.html + -desktop.html */
-
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
+/* Ordre des rayons V2 (Figma « Desktop · Ordre des rayons » 67:1697). No phone frame in
+   Figma: on a phone the help card goes under the list. */
 
 .srOnly {
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: -1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+  border: 0;
 }
 
-.desktopOnly {
-  display: none;
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-32);
+  color: var(--kd-encre);
 }
 
-.intro {
-  max-width: 52ch;
-  font: var(--kd-text-body);
-  color: var(--kd-text-muted);
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+  min-width: 0;
 }
 
 .back {
-  align-self: flex-start;
   display: inline-flex;
   align-items: center;
-  gap: var(--kd-v1-space-2);
-  height: var(--kd-target);
-  padding: 0 var(--kd-v1-space-4) 0 var(--kd-v1-space-2);
-  border-radius: var(--kd-radius-pill);
-  background: var(--kd-surface);
-  color: var(--kd-ink);
+  gap: var(--kd-space-8);
+  align-self: flex-start;
+  min-height: var(--kd-target);
+  color: var(--kd-encre-douce);
+  font: var(--kd-mono-xs);
   text-decoration: none;
-  font: var(--kd-text-body-medium);
-  font-weight: 700;
 }
 
-.back svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.back:hover {
+  color: var(--kd-encre);
 }
 
-/* ---------- List ---------- */
+.title {
+  margin: 0;
+  font: var(--kd-titre-m);
+  letter-spacing: var(--kd-tracking-titre);
+}
+
+.intro {
+  margin: 0 0 var(--kd-space-12);
+  font: var(--kd-texte-m);
+  color: var(--kd-encre-douce);
+}
+
 .list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-8);
   margin: 0;
   padding: 0;
-  overflow: hidden;
   list-style: none;
-  border-radius: var(--kd-radius-lg);
-  background: var(--kd-surface);
 }
 
 .row {
   display: flex;
   align-items: center;
-  gap: var(--kd-v1-space-2);
-  min-height: 68px;
-  padding: var(--kd-v1-space-2) var(--kd-v1-space-2) var(--kd-v1-space-2) var(--kd-v1-space-1);
-  background: var(--kd-surface);
-  transition: background-color var(--kd-dur-state) ease;
+  gap: var(--kd-space-12);
+  min-height: 60px;
+  padding: var(--kd-space-8) var(--kd-space-12);
+  border: 1px solid var(--kd-filet);
+  border-radius: var(--kd-radius-m);
+  background: var(--kd-blanc);
 }
 
-.row + .row {
-  border-top: 1.5px solid var(--kd-divider);
-}
-
-/* The row being dragged follows the pointer: it is lifted in lavender. */
+/* the row being dragged floats (Flat Page Rule: shadow only on what moves) */
 .dragging {
   position: relative;
   z-index: 1;
-  background: var(--kd-lavender-mist);
+  border-color: var(--kd-violet);
+  box-shadow: var(--kd-ombre-flottante);
 }
 
 .moved {
@@ -84,18 +86,17 @@
 }
 
 @keyframes moved {
-  from { background: var(--kd-lavender-soft); }
-  to { background: var(--kd-surface); }
+  from { background: var(--kd-lavande); }
+  to { background: var(--kd-blanc); }
 }
 
 .handle {
-  flex: none;
   display: grid;
   place-items: center;
-  width: var(--kd-target);
+  flex: none;
+  width: 24px;
   height: var(--kd-target);
-  margin-right: -12px;
-  color: var(--kd-stroke-dashed);
+  color: var(--kd-encre-discrete);
   cursor: grab;
   touch-action: none;
 }
@@ -110,156 +111,125 @@
 
 .pos {
   flex: none;
-  width: 24px;
-  text-align: center;
-  font: var(--kd-text-headline-xs);
-  color: var(--kd-text-muted);
+  width: 22px;
+  font: var(--kd-mono-s);
+  color: var(--kd-encre-douce);
 }
 
 .art {
-  flex: none;
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--kd-radius-md);
-}
-
-.artImg {
-  width: 40px;
-  height: 38px;
-  object-fit: contain;
-}
-
-.text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--kd-radius-pilule);
 }
 
 .name {
-  font: var(--kd-text-body-lg);
-  font-weight: 700;
-  line-height: 1.2;
+  flex: 1;
+  min-width: 0;
+  font: var(--kd-texte-l);
 }
 
-.count {
-  font: var(--kd-text-body-small);
-  color: var(--kd-text-muted);
+.dragging .name {
+  font: var(--kd-texte-l-fort);
 }
 
 .arrow {
-  flex: none;
   display: grid;
   place-items: center;
+  flex: none;
   width: var(--kd-target);
   height: var(--kd-target);
-  border: 0;
-  border-radius: var(--kd-radius-sm);
-  background: var(--kd-field);
+  padding: 0;
+  border: 1px solid var(--kd-filet-fort);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-blanc);
+  color: var(--kd-encre);
   cursor: pointer;
-  transition: background-color var(--kd-dur-feedback) ease;
 }
 
-.arrow:not(:disabled):hover {
-  background: var(--kd-track);
+.arrow:hover:not(:disabled) {
+  background: var(--kd-fond-creux);
 }
 
 .arrow:disabled {
-  opacity: .3;
+  color: var(--kd-encre-discrete);
+  opacity: var(--kd-opacity-done);
   cursor: default;
 }
 
-.arrow svg {
-  fill: none;
-  stroke: var(--kd-ink);
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.up {
+  transform: rotate(180deg);
 }
 
-/* ---------- Footer ---------- */
-.foot {
+/* ---- Help card ---- */
+.help {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--kd-v1-space-3);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--kd-space-12);
+  padding: var(--kd-space-24);
+  border-radius: var(--kd-radius-xl);
+  background: var(--kd-brume);
 }
 
-.saved {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font: var(--kd-text-body-medium);
-  color: var(--kd-success-text);
+.helpArt {
+  align-self: center;
+  width: 240px;
+  height: auto;
 }
 
-.saved svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.helpTitle {
+  margin: 0;
+  font: var(--kd-titre-xs);
+  letter-spacing: var(--kd-tracking-titre);
 }
 
-.reset {
-  height: var(--kd-target);
-  padding: 0 var(--kd-v1-space-4);
-  border: 0;
-  border-radius: var(--kd-radius-pill);
-  background: var(--kd-field);
-  color: var(--kd-ink);
-  font: var(--kd-text-body-medium);
-  font-weight: 700;
-  cursor: pointer;
+.helpList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+  margin: 0 0 var(--kd-space-8);
+  padding: 0;
+  list-style: none;
+  font: var(--kd-texte-m);
+  color: var(--kd-encre-douce);
 }
 
-.reset:not(:disabled):hover {
-  background: var(--kd-track);
+.helpList li::before {
+  content: "· ";
 }
 
-.reset:disabled {
-  color: var(--kd-text-faint);
-  cursor: default;
-}
-
-/* ---------- Desktop: a narrow centred column (760px in the mockup) ---------- */
 @media (min-width: 900px) {
   .page {
-    width: 100%;
-    max-width: 664px;
-    margin: 0 auto;
-    gap: var(--kd-v1-space-5);
+    display: grid;
+    grid-template-columns: minmax(0, 736px) 340px;
+    gap: var(--kd-space-40);
+    align-items: start;
   }
 
-  .desktopOnly {
-    display: inline;
+  .title {
+    font: var(--kd-titre-l);
+    letter-spacing: var(--kd-tracking-titre);
   }
 
-  .intro {
-    font: var(--kd-text-body-lg);
+  .help {
+    position: sticky;
+    top: var(--kd-space-32);
+    margin-top: 72px;
+    padding-top: 0;
   }
 
-  .row {
-    gap: 10px;
-  }
-
-  .pos {
-    width: 28px;
+  /* the illustration rises above the card's top edge, as in Figma */
+  .helpArt {
+    width: 292px;
+    margin-top: -40px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .moved {
     animation: none;
-    background: var(--kd-lavender-mist);
-  }
-
-  .row,
-  .arrow {
-    transition: none;
   }
 }

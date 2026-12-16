@@ -4,8 +4,8 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useHousehold, useHouseholdId } from "@/components/HouseholdProvider";
-import { useKaddy } from "@/components/KaddyProvider";
-import { PageHeader, TITLE_ILLUSTRATIONS } from "@/components/PageHeader";
+import { Icon } from "@/components/icons/Icon";
+import { Bouton } from "@/components/ui/Bouton";
 import { AISLES, AISLE_BY_ID, aisleColor, fitArt, fullOrder } from "@/lib/aisles";
 import { setAisleOrder } from "@/lib/household";
 import styles from "./rayons.module.css";
@@ -20,9 +20,7 @@ const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ")
 export function AisleOrderScreen() {
   const householdId = useHouseholdId();
   const state = useHousehold();
-  const { aisles } = useKaddy();
   const saved = fullOrder(state.status === "signedIn" ? (state.household?.aisleOrder ?? []) : []);
-  const counts = new Map((aisles ?? []).map((a) => [a.id, a.items.length]));
 
   // While dragging, the order lives here; it is written once, on release.
   const [drag, setDrag] = useState<{ id: string; order: string[] } | null>(null);
@@ -118,113 +116,105 @@ export function AisleOrderScreen() {
 
   return (
     <div className={styles.page}>
-      <Link href="/kaddy" className={styles.back}>
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M15 5l-7 7 7 7" />
-        </svg>
-        Retour à Mon Kaddy
-      </Link>
+      <div className={styles.main}>
+        <Link href="/kaddy" className={styles.back}>
+          <Icon name="chevron_gauche" size={18} />
+          Mon Kaddy
+        </Link>
+        <h1 className={styles.title}>Ordre des rayons</h1>
+        <p className={styles.intro}>Range les rayons dans l’ordre où tu les croises au magasin. Mon Kaddy suivra cet ordre.</p>
 
-      <PageHeader
-        title="Ordre des rayons"
-        illustration={TITLE_ILLUSTRATIONS.kaddy}
-      />
-      <p className={styles.intro}>
-        Range les rayons dans l’ordre où tu les croises au magasin. Mon Kaddy suivra cet ordre.
-        <span className={styles.desktopOnly}> Glisse un rayon ou utilise les flèches.</span>
-      </p>
-
-      <ol ref={listRef} aria-label="Ordre des rayons" className={styles.list}>
-        {order.map((id, i) => {
-          const aisle = AISLE_BY_ID.get(id)!;
-          const art = fitArt(aisle.illustration, 40, 38);
-          const n = counts.get(id) ?? 0;
-          return (
-            <li
-              key={id}
-              data-aisle={id}
-              className={cx(styles.row, drag?.id === id && styles.dragging, moved === id && !drag && styles.moved)}
-            >
-              <span
-                className={styles.handle}
-                aria-hidden="true"
-                title="Glisser pour déplacer"
-                onPointerDown={(e) => onDragStart(e, id)}
+        <ol ref={listRef} aria-label="Ordre des rayons" className={styles.list}>
+          {order.map((id, i) => {
+            const aisle = AISLE_BY_ID.get(id)!;
+            const art = fitArt(aisle.illustration, 22, 22);
+            return (
+              <li
+                key={id}
+                data-aisle={id}
+                className={cx(styles.row, drag?.id === id && styles.dragging, moved === id && !drag && styles.moved)}
               >
-                <svg width="16" height="20" viewBox="0 0 16 20">
-                  <circle cx="5" cy="4" r="1.7" />
-                  <circle cx="11" cy="4" r="1.7" />
-                  <circle cx="5" cy="10" r="1.7" />
-                  <circle cx="11" cy="10" r="1.7" />
-                  <circle cx="5" cy="16" r="1.7" />
-                  <circle cx="11" cy="16" r="1.7" />
-                </svg>
-              </span>
-              <span className={styles.pos} aria-hidden="true">
-                {i + 1}
-              </span>
-              <span className={styles.art} style={{ background: aisleColor(id) }} aria-hidden="true">
-                <Image src={art.src} alt="" width={art.width} height={art.height} className={styles.artImg} />
-              </span>
-              <span className={styles.text}>
-                <span className={styles.name}>{aisle.label}</span>
-                <span className={styles.count}>
-                  {n === 0 ? "Rien" : `${n} article${n > 1 ? "s" : ""}`}
-                  <span className={styles.desktopOnly}> cette semaine</span>
+                <span
+                  className={styles.handle}
+                  aria-hidden="true"
+                  title="Glisser pour déplacer"
+                  onPointerDown={(e) => onDragStart(e, id)}
+                >
+                  <svg width="16" height="20" viewBox="0 0 16 20">
+                    <circle cx="5" cy="4" r="1.5" />
+                    <circle cx="11" cy="4" r="1.5" />
+                    <circle cx="5" cy="10" r="1.5" />
+                    <circle cx="11" cy="10" r="1.5" />
+                    <circle cx="5" cy="16" r="1.5" />
+                    <circle cx="11" cy="16" r="1.5" />
+                  </svg>
                 </span>
-              </span>
-              <button
-                type="button"
-                data-dir="up"
-                className={styles.arrow}
-                disabled={i === 0 || !!drag}
-                aria-label={`Monter ${aisle.label}`}
-                onClick={() => move(i, i - 1, "up")}
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M6 15l6-6 6 6" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                data-dir="down"
-                className={styles.arrow}
-                disabled={i === order.length - 1 || !!drag}
-                aria-label={`Descendre ${aisle.label}`}
-                onClick={() => move(i, i + 1, "down")}
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M6 9l6 6 6-6" />
-                </svg>
-              </button>
-            </li>
-          );
-        })}
-      </ol>
+                <span className={styles.pos} aria-hidden="true">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className={styles.art} style={{ background: aisleColor(id) }} aria-hidden="true">
+                  <Image src={art.src} alt="" width={art.width} height={art.height} />
+                </span>
+                <span className={styles.name}>{aisle.label}</span>
+                <button
+                  type="button"
+                  data-dir="up"
+                  className={styles.arrow}
+                  disabled={i === 0 || !!drag}
+                  aria-label={`Monter ${aisle.label}`}
+                  onClick={() => move(i, i - 1, "up")}
+                >
+                  <Icon name="chevron_bas" size={18} className={styles.up} />
+                </button>
+                <button
+                  type="button"
+                  data-dir="down"
+                  className={styles.arrow}
+                  disabled={i === order.length - 1 || !!drag}
+                  aria-label={`Descendre ${aisle.label}`}
+                  onClick={() => move(i, i + 1, "down")}
+                >
+                  <Icon name="chevron_bas" size={18} />
+                </button>
+              </li>
+            );
+          })}
+        </ol>
 
-      <div role="status" aria-live="polite" className={styles.srOnly}>
-        {announce}
+        <div role="status" aria-live="polite" className={styles.srOnly}>
+          {announce}
+        </div>
       </div>
 
-      <div className={styles.foot}>
-        <span className={styles.saved}>
-          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M5 12.5l4.5 4.5L19 7" />
-          </svg>
-          Enregistré pour tout le foyer
-        </span>
-        <button
-          type="button"
-          className={styles.reset}
+      <aside className={styles.help} aria-labelledby="rayons-aide">
+        <Image
+          src="/illustrations/titre-ordre-des-rayons.webp"
+          alt=""
+          width={600}
+          height={374}
+          preload
+          className={styles.helpArt}
+        />
+        <h2 id="rayons-aide" className={styles.helpTitle}>
+          Comment ça marche
+        </h2>
+        <ul className={styles.helpList}>
+          <li>Glisse un rayon avec la poignée, ou utilise les flèches.</li>
+          <li>L’ordre vaut pour tout le foyer.</li>
+          <li>Un nouveau produit va dans son rayon tout seul. S’il n’en a pas, il passe dans « Ingrédients à classer ».</li>
+        </ul>
+        <Bouton
+          variante="secondaire"
+          taille="M"
           disabled={isDefault}
           onClick={() => {
             setAisleOrder(householdId, DEFAULT_ORDER);
             setAnnounce("Ordre par défaut rétabli");
           }}
         >
-          Ordre par défaut
-        </button>
-      </div>
+          Revenir à l’ordre par défaut
+        </Bouton>
+      </aside>
     </div>
   );
 }

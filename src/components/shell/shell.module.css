@@ -287,7 +287,7 @@
 }
 
 .sheet::backdrop {
-  background: var(--kd-voile-v2);
+  background: var(--kd-voile);
 }
 
 .sheetBody {
@@ -469,7 +469,7 @@
 
 .skip:focus-visible {
   transform: none;
-  outline: var(--kd-focus-v2);
+  outline: var(--kd-focus);
   outline-color: var(--kd-jaune-cta);
 }
 

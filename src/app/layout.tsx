@@ -42,7 +42,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F9D86E", // = --kd-sun, same as site.webmanifest
+  themeColor: "#F9D86E", // browser bar yellow, same as site.webmanifest
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

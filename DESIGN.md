@@ -151,7 +151,7 @@ components:
 
 # Design System: Kaddy · V2 « sleek & cosy »
 
-> **Transition (December 2026).** The V2 is drawn in Figma (`MO6gf4e44FLHSRbU29TMry`, pages **Desktop** and **Mobile**; the Wireframe page is the V1 inventory, not a style reference). Screens move to V2 one by one. Until a screen is redone it still uses the **V1 legacy block** of `styles/tokens.css` (the V1 description of this file is in git history, before the V2 commit). New code uses only V2 tokens. The full log of design decisions is in the shared notes `figma-v2-decisions.md`.
+> **V2 (December 2026).** The V2 is drawn in Figma (`MO6gf4e44FLHSRbU29TMry`, pages **Desktop** and **Mobile**; the Wireframe page is the V1 inventory, not a style reference). Every screen is now V2 and `styles/tokens.css` holds the V2 tokens only (the V1 block and this file's V1 description are in git history). The full log of design decisions is in the shared notes `figma-v2-decisions.md`.
 
 ## Overview
 
@@ -292,7 +292,7 @@ Flat at rest: surfaces separate by fill (page, white, creux) and by 1px rules.
 - **Verre** `--kd-verre` + `backdrop-filter: var(--kd-verre-flou)`: the mobile nav bar and the sign-in cards. Under `prefers-reduced-transparency: reduce`, an opaque white instead.
 - **Carte en verre sur un aplat** `--kd-verre-carte` + `--kd-verre-bord` (1px) + `--kd-verre-flou`: the sign-in cards on the yellow panel; the active one gets `--kd-ombre-flottante`, the others shrink to 92 % with their glass at 45 % (text stays opaque).
 - **En-tête collant** `--kd-entete-collant` + `--kd-entete-flou`.
-- **Voile** `--kd-voile-v2` (encre 45%): behind sheets and dialogs.
+- **Voile** `--kd-voile` (encre 45%): behind sheets and dialogs.
 
 ### Named Rules
 **The Flat Page Rule.** Nothing that belongs to the page (cards, meals, aisles, tiles) gets a shadow. Shadow and glass mean « this floats ».
@@ -307,7 +307,7 @@ Hand-drawn **Icône doodle v2** (Figma, page Mobile, component set 157:1921), 24
 
 ## Motion
 
-Unchanged from V1: motion explains a state change, it never decorates. Tokens `--kd-ease-out`, `--kd-ease-in`, `--kd-ease-in-out` (hand-overs), `--kd-dur-feedback` 150ms, `--kd-dur-state` 250ms, `--kd-dur-overlay` 300ms (sheets, popovers), `--kd-dur-enter` 450ms, `--kd-dur-focal` 600ms, `--kd-dur-pulse` 1400ms, `--kd-dur-wiggle` 500ms, `--kd-dur-relais` 700ms. Every animation has a `prefers-reduced-motion` alternative (the duration tokens drop to 0). New in V2: the sign-in card carousel (every 4 s the highlight hands over in 700ms: inactive cards sit at 92 % with their glass at 45 %; the active one grows to 100 %, lifts 8px, gets the floating shadow, and its mascot grows 12 % with a −4° tilt; slow auto-scroll, paused on touch and while a field has focus; none under reduced motion, manual scroll instead) and the Mon Kaddy « Au menu » day slider.
+Motion explains a state change, it never decorates. Tokens `--kd-ease-out`, `--kd-ease-in`, `--kd-ease-in-out` (hand-overs), `--kd-dur-feedback` 150ms, `--kd-dur-state` 250ms, `--kd-dur-overlay` 300ms (sheets, popovers), `--kd-dur-enter` 450ms, `--kd-dur-focal` 600ms, `--kd-dur-pulse` 1400ms, `--kd-dur-wiggle` 500ms, `--kd-dur-relais` 700ms. Every animation has a `prefers-reduced-motion` alternative (the duration tokens drop to 0). New in V2: the sign-in card carousel (every 4 s the highlight hands over in 700ms: inactive cards sit at 92 % with their glass at 45 %; the active one grows to 100 %, lifts 8px, gets the floating shadow, and its mascot grows 12 % with a −4° tilt; slow auto-scroll, paused on touch and while a field has focus; none under reduced motion, manual scroll instead) and the Mon Kaddy « Au menu » day slider.
 
 ## Components
 
@@ -343,7 +343,7 @@ Unchanged from V1: motion explains a state change, it never decorates. Tokens `-
 - White, 1px `filet`, radius `l`, `--kd-ombre-popover`, 4px inner padding. Rows `texte-s`, `--kd-target-compact` (32px) high, hover `fond-creux`. Dropdowns of search show a mono étiquette context (« LUNDI 19 · SOIR »), results with a thumbnail and plate dots, the first one preselected (Enter adds), and a mono keyboard hint line.
 
 ### Bottom sheet (mobile)
-- Page background (`fond-page`), radius `xl` on top, grab handle, mono étiquette context, title, round « Fermer », over `--kd-voile-v2`, at most 88 % of the height; slides up with `--kd-dur-overlay` (fade only under reduced motion). Component: `Modal` with `sheet` (a narrow centred card on a desktop).
+- Page background (`fond-page`), radius `xl` on top, grab handle, mono étiquette context, title, round « Fermer », over `--kd-voile`, at most 88 % of the height; slides up with `--kd-dur-overlay` (fade only under reduced motion). Component: `Modal` with `sheet` (a narrow centred card on a desktop).
 
 ### Menu
 - **Desktop agenda:** 7 day columns × midi / soir separated by 1px `filet` rules; today's column on `brume` with its date on a yellow pill. A hovered or focused meal turns `fond-creux` and shows « + Ajouter un plat » (doux S), the split « + Ajouter | ⌄ » on an empty meal, and a floating bar (Valider · Recette · « … »). On a touch screen without hover they stay visible.
@@ -357,6 +357,13 @@ Unchanged from V1: motion explains a state change, it never decorates. Tokens `-
 - **Au menu:** desktop, a `brume` side panel (radius `xl`, sticky); phone, a lavande « Au menu cette semaine » card opening a bottom sheet. Same content: mascot, « Au menu », ‹ day › with « aujourd’hui · 2 repas » in mono, white meal cards (thumbs, plate dots, « sans recette · ne compte pas »), 7 dots (current = 20px violet pill).
 - **Shopping mode (`/kaddy/courses`, no nav bar):** desktop, a left column (title, « n / N » + violet progress bar, aisle list with « n/N » and the aisle in view highlighted, « Ajouter un produit » at the bottom) and the aisle blocks with a sticky « Terminer les courses » button; phone, a sticky blurred header (title, « n sur N · encore M », + and ×, aisle chips following the scroll) and a bottom bar. A checkbox per row (radius `s`, ticked = violet casquette with violet border); a ticked row stays in place, struck through in encre discrète. An item back to top up is an ordinary unticked row showing only what is left (« encore 200 g · déjà 300 g »).
 - **Recap:** a `jaune-cta` banner (« n / N », « Tout est dans le caddie ! » or « Encore N à prendre », the caddie mascot on desktop), the list in three columns (one on a phone), unticked rows first, five per aisle then « … et N autres »; « Retour aux courses » and « C’est bon, terminer ».
+
+### Ordre des rayons
+- `/reglages/rayons`: « ‹ Mon Kaddy » in mono, title, one sentence; numbered rows (white, 1px `filet`, radius `m`): grip, mono « 01 », the aisle illustration in a 32px circle of its colour, name, round ↑ ↓ buttons (44px). The dragged row floats (violet border, `ombre-flottante`); a moved row flashes `lavande`.
+- « Comment ça marche » card (`brume`, radius `xl`, sticky on desktop, under the list on a phone) with its illustration (`titre-ordre-des-rayons.webp`, rising above the card on desktop), three « · » lines and a secondary « Revenir à l’ordre par défaut ».
+
+### Aisle colours
+- Each aisle keeps a pastel background and a dot (`--kd-aisle-<id>`, `--kd-aisle-<id>-dot`): aisle headers, aisle circles, product dots.
 
 ### Recipes grid
 - Cards: picture 4:3 radius `l` with a white mono time pill (and an `orange-doux` « à compléter » pill), then type in mono (desktop) and plate dots, title `texte-l-fort` (`texte-fort` on a phone), « cuisinée il y a 9 sem. » in mono. Without a photo the picture is the aisle illustration on the aisle colour (`RecipeImage`).

@@ -2,7 +2,7 @@
 
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@/components/icons/Icon";
-import { Highlight } from "@/components/ProductInput";
+import { Highlight } from "@/components/Highlight";
 import { AISLE_BY_ID, aisleDot, knownAisle } from "@/lib/aisles";
 import type { Catalog } from "@/lib/catalog";
 import { aisleOf, type HouseholdIngredients } from "@/lib/ingredients";

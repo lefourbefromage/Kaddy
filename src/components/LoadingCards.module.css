@@ -1,27 +1,26 @@
 .wrap {
   display: flex;
   flex-direction: column;
-  gap: var(--kd-v1-space-3);
+  gap: var(--kd-space-12);
 }
 
 .label {
   display: flex;
   align-items: center;
-  gap: var(--kd-v1-space-2);
+  gap: var(--kd-space-8);
   margin: 0;
-  padding: 6px var(--kd-v1-space-1) 0;
-  font: var(--kd-text-body-small);
-  font-weight: 600;
-  color: var(--kd-text-muted);
+  padding: var(--kd-space-4) var(--kd-space-4) 0;
+  font: var(--kd-texte-s);
+  color: var(--kd-encre-douce);
 }
 
 .spinner {
   flex: none;
   width: 16px;
   height: 16px;
-  border: 2.5px solid var(--kd-track);
-  border-top-color: var(--kd-v1-violet);
-  border-radius: var(--kd-radius-pill);
+  border: 2.5px solid var(--kd-filet);
+  border-top-color: var(--kd-violet);
+  border-radius: var(--kd-radius-pilule);
   animation: spin var(--kd-dur-pulse) linear infinite;
 }
 
@@ -29,23 +28,24 @@
   display: grid;
   place-items: center;
   min-height: 100dvh;
-  padding: var(--kd-v1-space-4);
-  background: var(--kd-paper);
+  padding: var(--kd-space-16);
+  background: var(--kd-fond-page);
 }
 
 .cards {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--kd-space-12);
 }
 
 .card {
   display: flex;
   flex-direction: column;
-  gap: var(--kd-v1-space-2);
-  padding: var(--kd-v1-space-4);
-  border-radius: var(--kd-radius-lg);
-  background: var(--kd-surface);
+  gap: var(--kd-space-8);
+  padding: var(--kd-space-16);
+  border: 1px solid var(--kd-filet);
+  border-radius: var(--kd-radius-l);
+  background: var(--kd-blanc);
   animation: pulse var(--kd-dur-pulse) ease-in-out infinite both;
 }
 
@@ -53,8 +53,8 @@
 .lineSub {
   display: block;
   height: 14px;
-  border-radius: var(--kd-radius-pill);
-  background: var(--kd-track);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-filet);
 }
 
 .lineTitle {
@@ -79,7 +79,7 @@
   .cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: var(--kd-v1-space-4);
+    gap: var(--kd-space-16);
   }
 
   .card {

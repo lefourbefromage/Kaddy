@@ -13,7 +13,7 @@
   transition: background-color var(--kd-dur-feedback) var(--kd-ease-out), border-color var(--kd-dur-feedback) var(--kd-ease-out);
 }
 .bouton:disabled { cursor: not-allowed; opacity: var(--kd-opacity-done); }
-.bouton:focus-visible { outline: var(--kd-focus-v2); outline-offset: 3px; }
+.bouton:focus-visible { outline: var(--kd-focus); outline-offset: 3px; }
 .icone, .iconeFin { flex: none; }
 
 /* Sizes */

@@ -7,8 +7,7 @@ import type { HouseholdIngredients } from "@/lib/ingredients";
 import { searchProducts } from "@/lib/list";
 import { fold } from "@/lib/normalize";
 import { useDropdownSpace } from "@/lib/useDropdownSpace";
-import { Highlight } from "@/components/ProductInput";
-import listStyles from "@/components/ProductInput.module.css";
+import { Highlight } from "@/components/Highlight";
 import styles from "./IngredientNameInput.module.css";
 
 /**
@@ -79,7 +78,7 @@ export function IngredientNameInput({
   }
 
   return (
-    <div ref={wrapRef} className={listStyles.wrap}>
+    <div ref={wrapRef} className={styles.wrap}>
       <input
         id={id}
         type="text"
@@ -107,7 +106,7 @@ export function IngredientNameInput({
           id={`${id}-list`}
           role="listbox"
           aria-label="Suggestions"
-          className={`${listStyles.list} ${styles.suggestions}`}
+          className={styles.list}
         >
           {options.map((o, i) => (
             <li
@@ -115,21 +114,21 @@ export function IngredientNameInput({
               id={`${id}-opt-${i}`}
               role="option"
               aria-selected={i === current}
-              className={listStyles.option}
+              className={styles.option}
               onMouseDown={(e) => e.preventDefault()}
               onMouseEnter={() => setActive(i)}
               onClick={() => pick(o.name)}
             >
               <span
-                className={listStyles.dot}
+                className={styles.dot}
                 style={{ background: o.aisleId ? aisleDot(o.aisleId) : "transparent" }}
                 aria-hidden="true"
               />
-              <span className={listStyles.name}>
+              <span className={styles.name}>
                 <Highlight text={o.name} query={value} />
-                {fold(o.matched) !== fold(o.name) && <span className={listStyles.alias}> ({o.matched})</span>}
+                {fold(o.matched) !== fold(o.name) && <span className={styles.alias}> ({o.matched})</span>}
               </span>
-              {o.aisleId && <span className={listStyles.aisle}>{AISLE_BY_ID.get(o.aisleId)?.label}</span>}
+              {o.aisleId && <span className={styles.aisle}>{AISLE_BY_ID.get(o.aisleId)?.label}</span>}
             </li>
           ))}
         </ul>

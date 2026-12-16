@@ -326,7 +326,7 @@ button.cardOpen:focus-visible {
 }
 
 button.cardOpen:focus-visible::after {
-  outline: var(--kd-focus-v2);
+  outline: var(--kd-focus);
   outline-offset: 2px;
 }
 

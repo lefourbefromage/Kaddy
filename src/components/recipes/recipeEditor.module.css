@@ -241,7 +241,7 @@
 }
 
 .segment input:focus-visible + span {
-  outline: var(--kd-focus-v2);
+  outline: var(--kd-focus);
   outline-offset: 1px;
 }
 
