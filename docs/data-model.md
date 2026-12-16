@@ -103,7 +103,7 @@ households/{hid}/weeks/{weekId}/checks/{itemKey}     // Mon Kaddy ticks: ONE doc
 Two people in the shop tick **different items at the same time**. With one document per item there is no write conflict, and every phone receives the change in under a second (`onSnapshot` on `checks`). A single document holding a map would force transactions.
 
 ### Mon Kaddy computation (client side)
-1. For every dish with a recipe in the week's `meal` slots, take the recipe's ingredients scaled by `people / recipe.servings`, where `people` = the meal's `servings` (or `household.defaultServings`) **plus** the `servings` of every leftover whose `of` points at this meal and whose `recipeId` is this dish. A **leftover** adds nothing by itself. A recipe planned in two meals counts twice, each with its own scaling.
+1. For every dish with a recipe in the week's `meal` slots, take the recipe's ingredients scaled by `people / recipe.servings`, where `people` = the meal's `servings` (or `household.defaultServings`) **plus** the `servings` of every leftover whose `of` points at this meal and whose `recipeId` is this dish (for Sunday meals, this includes the next week's Monday leftovers). A **leftover** adds nothing by itself. A recipe planned in two meals counts twice, each with its own scaling.
 2. Apply `itemOverrides` to the merged items (step 3), then add `extras`.
 3. Merge by `key + unit`, summing quantities, and keep the sources for the "2 Gnocchi + 3 One pot" label.
 4. Find each item's aisle, in this order:
@@ -151,7 +151,7 @@ See the `firestore.rules` file at the root. Summary:
 - Every document under `households/{hid}` can only be read or written by a user whose `token.householdId == hid`.
 - The household document itself can only be updated for `aisleOrder`, `defaultServings` (V2) and `updatedAt`. Creating and deleting it is reserved to the admin script (the Admin SDK bypasses the rules).
 
-## Migration V1 → V2 (proposed, not written)
+## Migration V1 → V2 (decided 16/12/2026, not written)
 
 Script `scripts/migrate-v2.mjs` (Admin SDK, same pattern as `migrate-aisles.mjs`): `--dry` prints what would change per household, without `--dry` it writes in batches. Idempotent: a document already in V2 shape is skipped, so it can run twice.
 
@@ -167,13 +167,13 @@ Script `scripts/migrate-v2.mjs` (Admin SDK, same pattern as `migrate-aisles.mjs`
 | `households/{hid}` | `defaultServings: 4` |
 | `recipes/*` | `type: "plat"`, `servings: 4`, `timeMinutes: null`, `photo: null`, `plateTags: null`; each ingredient gets an `id` and `group: null`; units converted: `kg` → `g` (× 1000), `l` → `cl` (× 100), `CC` → `càc`, `CS` → `càs`; a quantity with no unit → `pièce`. Steps unchanged (no mention yet). |
 | `weeks/*` slots | `{kind: "recipe", recipeId}` → `{kind: "meal", dishes: [{recipeId}]}`; `{kind: "simple", name}` → `{kind: "meal", dishes: [{name}]}`; `done` kept. Leftovers keep their shape and get `servings: 0`, so past weeks keep the V1 totals (a V1 leftover added nothing). New leftovers default to `servings: 2`. |
-| `weeks/*.listOverrides` | Current and future weeks only: each `"<recipeId>:<key>"` entry is rewritten as an `itemOverrides["<key>__<unit>"]` entry (unit converted); `removed` is kept only if every recipe asking for that item removed it. Then `listOverrides` is deleted (past weeks too). |
+| `weeks/*.listOverrides` | Deleted in every week, the current one included (the list starts clean; `itemOverrides` starts empty). |
 | `weeks/*/extras/*` | units converted as above. |
 | `weeks/*/checks/*` | current week only: a check whose `itemKey` holds a converted unit is moved to the new key (`farine__kg` → `farine__g`, `qty` × 1000). Older weeks untouched. |
 | `catalog/*` | none (`defaultUnit` is always null in `data/products.json`). |
 
-**Decisions to confirm before writing it**
-- Default `type` of existing recipes: `plat` for all, then corrected by hand?
-- Recipe `servings` at migration: 4 (the household default) for every recipe?
-- Leftovers of past weeks: `servings: 0` (totals unchanged) as proposed?
-- `listOverrides` of the current week: converted as above, or simply dropped (easier, the list is redone at the next shop)?
+**Decisions (16/12/2026)**
+- Every existing recipe becomes a `plat`.
+- Every existing recipe is written for 4 people (`servings: 4`); Vincent checks each recipe by hand afterwards.
+- Migrated leftovers get `servings: 0`. A leftover can cross the week boundary: a Monday leftover of last Sunday (`of: "2026-W42/sun.dinner"`) adds its people to that Sunday meal, so it changes the **previous** week's quantities, not the current one's. Mon Kaddy computes each week from its own meals plus the leftovers of the next Monday that point back at it.
+- `listOverrides` is deleted everywhere, current week included.

@@ -16,6 +16,7 @@ colors:
   violet-casquette: "#9C90FC"
   lavande: "#E4DFFE"
   brume: "#F4F1FD"
+  lavande-verre: "rgba(228, 223, 254, .7)"
   orange: "#E05A29"
   orange-texte: "#A8381A"
   orange-doux: "#FADCCD"
@@ -182,7 +183,7 @@ Each colour is a Figma variable (collection « Couleurs ») and a `--kd-…` tok
 ### Violet: action and state
 - **Violet** `--kd-violet` #5442D0: focus ring, ticked box, today, links (« + Créer une recette »), @mentions in a recipe, active nav label and sidebar row, the active pagination dot.
 - **Casquette** `--kd-violet-casquette` #9C90FC: the mascot's colour; fills only (the « cuisiné » tick disc, the légumineuses dot, the sign-in scribble). Never text.
-- **Lavande** `--kd-lavande` #E4DFFE: soft button, active sidebar row, active nav tab, selected chip, « Au menu cette semaine » card.
+- **Lavande** `--kd-lavande` #E4DFFE: soft button, active sidebar row, selected chip, « Au menu cette semaine » card. On glass (active mobile nav tab): `--kd-lavande-verre`, lavande at 70 %.
 - **Brume** `--kd-brume` #F4F1FD: faint wash (a meal ticked « cuisiné », an ingredient group in the editor).
 
 ### Orange: rare
@@ -333,7 +334,7 @@ Unchanged from V1: motion explains a state change, it never decorates. Tokens `-
 
 ### Navigation
 - **Desktop sidebar** (component « Barre latérale · Kaddy », 62:1518): page background, 1px rule on the right. Open (244px): logo (mascot head + « kaddy » wordmark) and a collapse button; 3 rows Menu, Recettes (count), Mon Kaddy (count); at the bottom the mascot illustration with « Ce soir : … », then the household (ink avatar, name, ⌄ menu) above a rule. Closed (68px): logo, expand button, the 3 icons, the avatar. Active row: lavande fill, radius `m`, violet text, Full icon.
-- **Mobile nav bar** (component « Barre de navigation », 137:1150): floating glass pill 310px wide, centred above the bottom edge, 3 tabs (icon + `texte-xxs` label). Active tab: lavande pill, violet label, Full icon (*to confirm: the decisions log once set an encre fill with a lavande label; the Figma component now shows lavande*). Inactive: encre, Line icon.
+- **Mobile nav bar** (component « Barre de navigation », 137:1150): floating glass pill 310px wide, centred above the bottom edge, 3 tabs (icon + `texte-xxs` label). Active tab: translucent lavande pill (`--kd-lavande-verre`, lavande at 70 %), violet label and Full icon: 4.7:1 in the worst case (black content behind the glass), so it stays at 70 % minimum. Inactive: encre, Line icon (7.8:1 or more on the glass).
 
 ### Popovers and action menus
 - White, 1px `filet`, radius `l`, `--kd-ombre-popover`, 4px inner padding. Rows `texte-s`, `--kd-target-compact` (32px) high, hover `fond-creux`. Dropdowns of search show a mono étiquette context (« LUNDI 19 · SOIR »), results with a thumbnail and plate dots, the first one preselected (Enter adds), and a mono keyboard hint line.

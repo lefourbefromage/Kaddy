@@ -33,6 +33,7 @@
   --kd-violet-casquette: #9C90FC; /* mascot colour, backgrounds and fills only, never text */
   --kd-lavande: #E4DFFE;        /* soft button, active nav label, selected chip */
   --kd-brume: #F4F1FD;          /* faint violet wash: "cuisiné" card, ingredient group */
+  --kd-lavande-verre: rgba(228, 223, 254, .7); /* active tab on glass; violet on it ≥ 4.7:1, never below 70 % */
 
   /* ---- Orange: rare ---- */
   --kd-orange: #E05A29;         /* icons and large text only */
