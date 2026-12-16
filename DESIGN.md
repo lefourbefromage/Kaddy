@@ -357,7 +357,12 @@ Unchanged from V1: motion explains a state change, it never decorates. Tokens `-
 - **Shopping mode:** progress, same aisle blocks, a checkbox per row (radius `xs`, ticked = violet). An item back to top up is an ordinary unticked row showing only what is left (« 200 g »).
 - **Recap:** the whole list ticked, to untick what was ticked by mistake.
 
+### Recipes grid
+- Cards: picture 4:3 radius `l` with a white mono time pill (and an `orange-doux` « à compléter » pill), then type in mono (desktop) and plate dots, title `texte-l-fort` (`texte-fort` on a phone), « cuisinée il y a 9 sem. » in mono. Until photos exist (step 6) the picture is the aisle illustration on the aisle colour (`RecipeImage`).
+- Desktop filters: type chips (pressed = encre), « Dans l'assiette ⌄ » and « Temps ⌄ » dropdowns, « À compléter · N » in `orange-doux`, sort as a mono « Tri : … » select. Phone: search + « Aléatoire », plate-group chips scrolling sideways, a mono « N RECETTES » counter, two columns.
+
 ### Recipe page
+- Its own route (`/recettes/[id]`). Desktop: « ‹ Recettes » + Modifier / « … » (Supprimer, confirmed), photo radius `xl` beside type, title `titre-l`, a facts box (temps · personnes · dernière fois, values `mono-l`), plate tags, source link, « Ajouter au menu » (primary L, then « Pour quel repas ? » with a week selector, taking the chosen people). Phone: full-bleed photo with round back / share / « … », no top row and no nav bar, Ingrédients / Préparation segmented tabs, « Pour − N pers. + », a fixed bottom bar with « Ajouter au menu ».
 - Ingredients with mono quantities; group subtitles as violet étiquettes (« POUR LA SAUCE »), ungrouped ingredients first. In the steps, a cited ingredient shows as « courgettes (2) » in violet (name Figtree SemiBold, quantity mono), recomputed for the chosen number of people.
 
 ## Contrast decisions (16/12/2026)

@@ -50,7 +50,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <KaddyProvider>
-      <div className={styles.shell} data-sidebar={closed ? "fermee" : "ouverte"}>
+      <div
+        className={styles.shell}
+        data-sidebar={closed ? "fermee" : "ouverte"}
+        // A recipe page fills the phone screen: no top row, no nav bar (its own back button and bottom bar).
+        data-plein={/^\/recettes\/[^/]+$/.test(pathname) || undefined}
+      >
         <a href="#contenu" className={styles.skip}>
           Aller au contenu
         </a>

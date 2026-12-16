@@ -202,10 +202,18 @@ export function moveSlot(householdId: string, weekId: string, week: Week | undef
  * Adds a dish to a slot: appended to the meal already there, or a new meal (a leftover there is
  * replaced). Not awaited by the UI.
  */
-export function addDish(householdId: string, weekId: string, week: Week | undefined, ref: SlotRef, dish: Dish) {
+export function addDish(
+  householdId: string,
+  weekId: string,
+  week: Week | undefined,
+  ref: SlotRef,
+  dish: Dish,
+  /** People of a new meal (the recipe page's « N pers. »); a meal already there keeps its own. */
+  servings?: number,
+) {
   const slot = getSlot(week, ref);
   if (slot?.kind === "meal") return setSlot(householdId, weekId, ref, { ...slot, dishes: [...slot.dishes, dish] });
-  return setSlot(householdId, weekId, ref, { kind: "meal", dishes: [dish] });
+  return setSlot(householdId, weekId, ref, { kind: "meal", dishes: [dish], ...(servings ? { servings } : {}) });
 }
 
 /** Removes one dish of a meal; the last one empties the slot (its leftovers stay, pointing at nothing). */

@@ -37,10 +37,13 @@ export function SlotPicker({
   describe,
   onPick,
   onClose,
+  weekNav,
 }: {
   etiquette: string;
   title: string;
   weekId: string;
+  /** Recipe page: the week can be changed (« ‹ Cette semaine › »). */
+  weekNav?: { label: string; onPrev: () => void; onNext: () => void };
   /** Déplacer: the meal being moved (left out of the list). */
   from?: SlotRef;
   /** What picking this meal does ("Libre", "Échanger avec …"), or null when it can't be picked. */
@@ -52,6 +55,19 @@ export function SlotPicker({
   return (
     <Modal labelledBy={`${uid}-t`} onClose={onClose} sheet>
       <SheetHead id={`${uid}-t`} etiquette={etiquette} title={title} onClose={onClose} />
+      {weekNav && (
+        <div className={`${styles.weekNav} ${styles.slotPickerWeek}`} role="group" aria-label="Semaine">
+          <button type="button" className={`${styles.weekArrow} kd-hit`} aria-label="Semaine précédente" onClick={weekNav.onPrev}>
+            <Icon name="chevron_gauche" size={18} />
+          </button>
+          <span className={styles.weekLabel} aria-live="polite">
+            {weekNav.label}
+          </span>
+          <button type="button" className={`${styles.weekArrow} kd-hit`} aria-label="Semaine suivante" onClick={weekNav.onNext}>
+            <Icon name="chevron_droite" size={18} />
+          </button>
+        </div>
+      )}
       <div className={styles.slotPicker}>
         {DAYS.map((day) => (
           <section key={day} aria-label={capitalize(DAY_LABELS[day])} className={styles.slotPickerDay}>

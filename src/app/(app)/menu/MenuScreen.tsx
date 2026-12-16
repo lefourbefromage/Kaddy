@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useHousehold, useHouseholdId } from "@/components/HouseholdProvider";
 import { Icon } from "@/components/icons/Icon";
-import { RecipeForm, type FormMode } from "@/components/recipes/RecipeForm";
-import { RecipeSheet } from "@/components/recipes/RecipeSheet";
+import { RecipeForm } from "@/components/recipes/RecipeForm";
 import { useCatalog } from "@/lib/catalog";
 import { GROUPS, type GroupId } from "@/lib/foodGroups";
 import { aisleOf, useHouseholdIngredients } from "@/lib/ingredients";
@@ -64,6 +64,7 @@ const PANEL_KEY = "kaddy.menu.recettes";
 
 export function MenuScreen() {
   const householdId = useHouseholdId();
+  const router = useRouter();
   const household = useHousehold();
   const defaultServings = (household.status === "signedIn" && household.household?.defaultServings) || DEFAULT_SERVINGS;
   const recipes = useRecipes(householdId);
@@ -82,8 +83,6 @@ export function MenuScreen() {
   const [placing, setPlacing] = useState<Dish | null>(null); // a recipe chosen without a meal
   const [moving, setMoving] = useState<SlotRef | null>(null);
   const [createFor, setCreateFor] = useState<SlotRef | null>(null);
-  const [sheetId, setSheetId] = useState<string | null>(null);
-  const [form, setForm] = useState<{ mode: FormMode; recipe: Recipe } | null>(null);
   const [announce, setAnnounce] = useState("");
 
   useEffect(() => {
@@ -125,7 +124,7 @@ export function MenuScreen() {
     say(`Reste de ${s.title} ajouté`);
   };
   const actionsFor = (ref: SlotRef): CellActions => ({
-    onOpenRecipe: (id) => setSheetId(id),
+    onOpenRecipe: (id) => router.push(`/recettes/${id}`),
     onToggleDone: () => setSlotDone(householdId, weekId, ref, !getSlot(week, ref)?.done),
     onAskMove: () => setMoving(ref),
     onAdd: () => (desktop ? setPicker(slotKey(ref)) : setChoose({ ref })),
@@ -341,7 +340,6 @@ export function MenuScreen() {
     );
   };
 
-  const opened = sheetId ? recipesById.get(sheetId) : undefined;
   const chooseRef = choose?.ref ?? null;
 
   return (
@@ -475,7 +473,7 @@ export function MenuScreen() {
           <CeSoir
             title={tonight ? slotTitle(tonight, titleOf) : null}
             groups={tonightGroups}
-            onRecipe={tonightRecipe ? () => setSheetId(tonightRecipe) : undefined}
+            onRecipe={tonightRecipe ? () => router.push(`/recettes/${tonightRecipe}`) : undefined}
             onAdd={() => {
               goToWeek(thisWeek);
               if (desktop) setPicker(slotKey(tonightRef));
@@ -608,37 +606,19 @@ export function MenuScreen() {
         />
       )}
 
-      {opened && !form && (
-        <RecipeSheet
-          householdId={householdId}
-          recipe={opened}
-          art={artOf(opened)}
-          cookedCount={stats.get(opened.id)?.count ?? 0}
-          onClose={() => setSheetId(null)}
-          onEdit={() => setForm({ mode: "edit", recipe: opened })}
-          onDeleted={() => setSheetId(null)}
-        />
-      )}
-      {(form || createFor) && (
+      {createFor && (
         <RecipeForm
           householdId={householdId}
-          mode={form?.mode ?? "new"}
-          recipe={form?.recipe ?? null}
+          mode="new"
+          recipe={null}
           recipes={recipes ?? []}
           catalog={catalog}
-          onCancel={() => {
-            setForm(null);
-            setCreateFor(null);
-          }}
+          onCancel={() => setCreateFor(null)}
           onSaved={(id) => {
-            if (createFor) addTo(createFor, { recipeId: id });
-            setForm(null);
+            addTo(createFor, { recipeId: id });
             setCreateFor(null);
           }}
-          onDeleted={() => {
-            setForm(null);
-            setSheetId(null);
-          }}
+          onDeleted={() => setCreateFor(null)}
         />
       )}
     </div>

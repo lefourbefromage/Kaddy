@@ -1,0 +1,13 @@
+.frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.art {
+  width: 62%;
+  height: auto;
+  max-height: 82%;
+  object-fit: contain;
+}

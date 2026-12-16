@@ -1,355 +1,356 @@
 "use client";
 
-import { useMemo, useState, type KeyboardEvent } from "react";
-import Image from "next/image";
-import { PageHeader, TITLE_ILLUSTRATIONS } from "@/components/PageHeader";
-import { LoadingCards } from "@/components/LoadingCards";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useHouseholdId } from "@/components/HouseholdProvider";
+import { Icon } from "@/components/icons/Icon";
+import { LoadingCards } from "@/components/LoadingCards";
+import { RecipeForm } from "@/components/recipes/RecipeForm";
+import { RecipeImage } from "@/components/recipes/RecipeImage";
+import { Bouton } from "@/components/ui/Bouton";
 import { useCatalog } from "@/lib/catalog";
+import { GROUPS, type GroupId } from "@/lib/foodGroups";
 import { fold } from "@/lib/normalize";
-import { cookedLabel, deleteRecipe, sourceKind, useRecipes, type Recipe } from "@/lib/recipes";
+import { GROUP_SHORT, groupDot, groupVars, recipeGroups } from "@/lib/plate";
 import { recipeArt } from "@/lib/recipeArt";
-import { cookStats, firstFreeSlot, recipeDish, setSlot, useWeeks, whenLabel } from "@/lib/weeks";
-import { RecipeSheet } from "@/components/recipes/RecipeSheet";
-import { RecipeForm, type FormMode } from "@/components/recipes/RecipeForm";
+import { cookedShort, timeLabel } from "@/lib/recipeLabels";
+import { RECIPE_TYPE_LABELS, useRecipes, type Recipe, type RecipeType } from "@/lib/recipes";
+import { DESKTOP, useMediaQuery } from "@/lib/useMediaQuery";
+import { cookStats, useWeeks } from "@/lib/weeks";
 import styles from "./recettes.module.css";
 
-type Tab = "all" | "todo";
-type Sort = "recent" | "never" | "most";
-
-const SORTS: [Sort, string][] = [
-  ["recent", "Récentes"],
-  ["never", "Jamais cuisinées"],
-  ["most", "Les plus cuisinées"],
+type Sort = "forgotten" | "recent" | "most" | "title";
+const SORTS: Record<Sort, string> = {
+  forgotten: "pas cuisinées depuis longtemps",
+  recent: "ajoutées récemment",
+  most: "les plus cuisinées",
+  title: "ordre alphabétique",
+};
+const TYPE_CHIPS: [RecipeType, string][] = [
+  ["entree", "Entrées"],
+  ["plat", "Plats"],
+  ["dessert", "Desserts"],
 ];
+const TIMES = [15, 30, 60] as const;
 
 const created = (r: Recipe) => r.createdAt?.toMillis() ?? Number.MAX_SAFE_INTEGER; // just added: not yet stamped
 
+/** Deterministic shuffle for « Aléatoire » (mobile). */
+function shuffled<T>(list: T[], seed: number) {
+  const out = [...list];
+  let s = seed;
+  for (let i = out.length - 1; i > 0; i--) {
+    s = (s * 16807) % 2147483647;
+    const j = s % (i + 1);
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/** A dropdown of filter options (« Dans l'assiette », « Temps »): a button and a small panel. */
+function FilterMenu({ label, active, children }: { label: string; active: boolean; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", key);
+    };
+  }, [open]);
+  return (
+    <div className={styles.filterMenu} ref={ref}>
+      <button
+        type="button"
+        className={`${styles.chip} ${styles.chipMenu}`}
+        aria-expanded={open}
+        aria-pressed={active}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {label}
+        <Icon name="chevron_bas" size={16} />
+      </button>
+      {open && (
+        <div className={styles.filterPanel} role="group" aria-label={label}>
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function RecipesScreen() {
   const householdId = useHouseholdId();
+  const router = useRouter();
   const recipes = useRecipes(householdId);
   const catalog = useCatalog();
   const weeks = useWeeks(householdId);
+  const desktop = useMediaQuery(DESKTOP);
   const stats = useMemo(() => cookStats(weeks), [weeks]);
-  const cooked = (r: Recipe) => stats.get(r.id)?.count ?? 0;
+  const groups = useMemo(() => recipeGroups(recipes, catalog), [recipes, catalog]);
 
-  const [tab, setTab] = useState<Tab>("all");
-  const [sort, setSort] = useState<Sort>("recent");
   const [query, setQuery] = useState("");
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [form, setForm] = useState<{ mode: FormMode; recipe: Recipe | null } | null>(null);
-  // "À compléter" row asking "Supprimer ?" (one at a time).
-  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [type, setType] = useState<RecipeType | null>(null);
+  const [plate, setPlate] = useState<GroupId[]>([]);
+  const [maxTime, setMaxTime] = useState<number | null>(null);
+  const [todoOnly, setTodoOnly] = useState(false);
+  const [sort, setSort] = useState<Sort>("forgotten");
+  const [seed, setSeed] = useState(0);
+  const [creating, setCreating] = useState(false);
 
-  const complete = useMemo(() => (recipes ?? []).filter((r) => r.status === "complete"), [recipes]);
-  const todos = useMemo(
-    () => (recipes ?? []).filter((r) => r.status === "todo").sort((a, b) => created(b) - created(a)),
-    [recipes],
-  );
+  const all = recipes ?? [];
+  const todoCount = all.filter((r) => r.status === "todo").length;
 
   const list = useMemo(() => {
     const q = fold(query.trim());
-    const found = q ? complete.filter((r) => fold(r.title).includes(q)) : complete;
+    let out = (recipes ?? []).filter((r) => {
+      if (todoOnly && r.status !== "todo") return false;
+      if (type && r.type !== type) return false;
+      if (plate.length && !plate.some((g) => groups.get(r.id)?.includes(g))) return false;
+      if (maxTime && (r.timeMinutes == null || r.timeMinutes > maxTime)) return false;
+      return !q || fold(r.title).includes(q) || r.ingredients.some((i) => fold(i.name).includes(q));
+    });
     const byTitle = (a: Recipe, b: Recipe) => a.title.localeCompare(b.title, "fr", { sensitivity: "base" });
-    return [...found].sort((a, b) =>
+    const last = (r: Recipe) => stats.get(r.id)?.last ?? "";
+    out = out.sort((a, b) =>
       sort === "recent"
         ? created(b) - created(a)
-        : sort === "never"
-          ? (stats.get(a.id)?.count ?? 0) - (stats.get(b.id)?.count ?? 0) || byTitle(a, b)
-          : (stats.get(b.id)?.count ?? 0) - (stats.get(a.id)?.count ?? 0) || byTitle(a, b),
+        : sort === "most"
+          ? (stats.get(b.id)?.count ?? 0) - (stats.get(a.id)?.count ?? 0) || byTitle(a, b)
+          : sort === "title"
+            ? byTitle(a, b)
+            : // forgotten: oldest cooked first, never cooked last
+              (last(a) && last(b) ? last(a).localeCompare(last(b)) : last(a) ? -1 : last(b) ? 1 : 0) || byTitle(a, b),
     );
-  }, [complete, query, sort, stats]);
+    return seed ? shuffled(out, seed) : out;
+  }, [recipes, query, type, plate, maxTime, todoOnly, sort, stats, groups, seed]);
 
-  const opened = openId ? (recipes ?? []).find((r) => r.id === openId) ?? null : null;
-
-  // Tabs: arrow keys move between the two (WAI-ARIA tabs pattern).
-  const onTabKey = (e: KeyboardEvent) => {
-    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-    const next: Tab = tab === "all" ? "todo" : "all";
-    setTab(next);
-    document.getElementById(`onglet-${next}`)?.focus();
-  };
-
-  const subtitle =
-    recipes === null
-      ? "Chargement du carnet…"
-      : complete.length === 1
-        ? "1 recette dans ton carnet"
-        : `${complete.length} recettes dans ton carnet`;
+  const togglePlate = (g: GroupId) => setPlate((p) => (p.includes(g) ? p.filter((x) => x !== g) : [...p, g]));
+  const filtered = !!(type || plate.length || maxTime || todoOnly || query.trim());
 
   return (
-    <>
-      <PageHeader title="Recettes" subtitle={subtitle} illustration={TITLE_ILLUSTRATIONS.recettes}>
-        <button
-          type="button"
-          className={styles.newButton}
-          onClick={() => setForm({ mode: "new", recipe: null })}
-        >
-          Nouvelle recette
-          <span className={styles.plus} aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24">
-              <path d="M12 5v14M5 12h14" />
-            </svg>
-          </span>
-        </button>
-      </PageHeader>
-
-      <div className={styles.toolbar}>
-        <div role="tablist" aria-label="Catégories de recettes" className={styles.tabs} onKeyDown={onTabKey}>
-          <button
-            id="onglet-all"
-            type="button"
-            role="tab"
-            aria-selected={tab === "all"}
-            aria-controls="panneau-all"
-            tabIndex={tab === "all" ? 0 : -1}
-            className={styles.tab}
-            onClick={() => setTab("all")}
-          >
-            Recettes · {complete.length}
+    <div className={styles.screen}>
+      <header className={styles.header}>
+        <h1 className={styles.title}>
+          Recettes
+          {recipes && <span className={styles.titleCount}>{all.length}</span>}
+        </h1>
+        {desktop && (
+          <label className={styles.search}>
+            <Icon name="chercher" size={18} />
+            <span className={styles.srOnly}>Chercher une recette</span>
+            <input
+              type="search"
+              placeholder="Chercher une recette, un ingrédient…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
+        )}
+        {desktop ? (
+          <Bouton variante="primaire" icone="ajouter" onClick={() => setCreating(true)}>
+            Nouvelle recette
+          </Bouton>
+        ) : (
+          <button type="button" className={styles.newRound} aria-label="Nouvelle recette" onClick={() => setCreating(true)}>
+            <Icon name="ajouter" size={24} />
           </button>
+        )}
+      </header>
+
+      {!desktop && (
+        <div className={styles.searchRow}>
+          <label className={styles.search}>
+            <Icon name="chercher" size={18} />
+            <span className={styles.srOnly}>Chercher une recette</span>
+            <input type="search" placeholder="Chercher une recette…" value={query} onChange={(e) => setQuery(e.target.value)} />
+          </label>
           <button
-            id="onglet-todo"
             type="button"
-            role="tab"
-            aria-selected={tab === "todo"}
-            aria-controls="panneau-todo"
-            tabIndex={tab === "todo" ? 0 : -1}
-            className={styles.tab}
-            onClick={() => setTab("todo")}
+            className={styles.randomButton}
+            aria-label="Aléatoire : mélanger les recettes"
+            onClick={() => setSeed(Math.floor(Math.random() * 2147483646) + 1)}
           >
-            <span className={styles.bang} aria-hidden="true">
-              !
-            </span>
-            À compléter · {todos.length}
+            <Icon name="melanger" size={20} />
           </button>
         </div>
+      )}
 
-        {tab === "all" && (
+      <div className={styles.filters} role="group" aria-label="Filtrer les recettes">
+        <button
+          type="button"
+          className={`${styles.chip} ${styles.chipAll}`}
+          aria-pressed={!type && !plate.length && !todoOnly && !maxTime}
+          onClick={() => {
+            setType(null);
+            setPlate([]);
+            setMaxTime(null);
+            setTodoOnly(false);
+          }}
+        >
+          Toutes
+        </button>
+        {desktop ? (
           <>
-            <label className={styles.search}>
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="11" cy="11" r="6.5" />
-                <path d="M16 16l4.5 4.5" />
-              </svg>
-              <input
-                type="search"
-                aria-label="Chercher une recette"
-                placeholder="Chercher une recette…"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </label>
-            <div role="group" aria-label="Trier" className={styles.sorts}>
-              {SORTS.map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  aria-pressed={sort === key}
-                  className={`${styles.sort} kd-hit`}
-                  onClick={() => setSort(key)}
-                >
-                  {label}
-                </button>
+            {TYPE_CHIPS.map(([t, label]) => (
+              <button key={t} type="button" className={styles.chip} aria-pressed={type === t} onClick={() => setType(type === t ? null : t)}>
+                {label}
+              </button>
+            ))}
+            <span className={styles.filterRule} aria-hidden="true" />
+            <FilterMenu label={plate.length ? `Dans l’assiette · ${plate.length}` : "Dans l’assiette"} active={plate.length > 0}>
+              {GROUPS.map((g) => (
+                <label key={g.id} className={styles.filterOption}>
+                  <input type="checkbox" checked={plate.includes(g.id)} onChange={() => togglePlate(g.id)} />
+                  <span className={styles.filterDot} style={{ background: groupDot(g.id) }} />
+                  {GROUP_SHORT[g.id]}
+                </label>
               ))}
-            </div>
+            </FilterMenu>
+            <FilterMenu label={maxTime ? `≤ ${timeLabel(maxTime)}` : "Temps"} active={maxTime != null}>
+              {[null, ...TIMES].map((t) => (
+                <label key={t ?? "all"} className={styles.filterOption}>
+                  <input type="radio" name="temps" checked={maxTime === t} onChange={() => setMaxTime(t)} />
+                  {t ? `${timeLabel(t)} ou moins` : "Peu importe"}
+                </label>
+              ))}
+            </FilterMenu>
           </>
+        ) : (
+          GROUPS.map((g) => (
+            <button
+              key={g.id}
+              type="button"
+              className={`${styles.chip} ${styles.chipGroup}`}
+              style={groupVars(g.id)}
+              aria-pressed={plate.includes(g.id)}
+              onClick={() => togglePlate(g.id)}
+            >
+              {GROUP_SHORT[g.id]}
+            </button>
+          ))
+        )}
+        {todoCount > 0 && (
+          <button type="button" className={`${styles.chip} ${styles.chipTodo}`} aria-pressed={todoOnly} onClick={() => setTodoOnly((t) => !t)}>
+            <span className={styles.todoDot} aria-hidden="true" />À compléter · {todoCount}
+          </button>
+        )}
+        {desktop && (
+          <label className={styles.sort}>
+            <span>Tri :</span>
+            <select
+              value={sort}
+              onChange={(e) => {
+                setSort(e.target.value as Sort);
+                setSeed(0);
+              }}
+            >
+              {(Object.keys(SORTS) as Sort[]).map((k) => (
+                <option key={k} value={k}>
+                  {SORTS[k]}
+                </option>
+              ))}
+            </select>
+            <Icon name="chevron_bas" size={16} />
+          </label>
         )}
       </div>
 
+      {!desktop && recipes && (
+        <p className={styles.count} aria-live="polite">
+          {list.length} recette{list.length > 1 ? "s" : ""}
+        </p>
+      )}
+      {desktop && filtered && recipes && (
+        <p className={styles.srOnly} aria-live="polite">
+          {list.length} recette{list.length > 1 ? "s" : ""}
+        </p>
+      )}
+
       {recipes === null ? (
         <LoadingCards label="Chargement du carnet…" />
-      ) : tab === "all" ? (
-        <div id="panneau-all" role="tabpanel" aria-labelledby="onglet-all">
-          {recipes !== null && list.length > 0 && (
-            <ul className={styles.grid}>
-              {list.map((r) => {
-                const art = recipeArt(r, catalog);
-                const kind = sourceKind(r.sourceUrl);
-                return (
-                  <li key={r.id}>
-                    <button
-                      type="button"
-                      className={styles.card}
-                      data-recipe={r.id}
-                      onClick={() => setOpenId(r.id)}
-                      aria-label={`Ouvrir la recette ${r.title}`}
-                    >
-                      <span className={styles.thumb} style={{ background: art.background }}>
-                        <Image
-                          src={art.src}
-                          alt=""
-                          width={art.width}
-                          height={art.height}
-                          sizes="146px"
-                          className={styles.thumbImage}
-                        />
-                      </span>
-                      <span className={styles.cardBody}>
-                        <span className={styles.cardTitle}>{r.title}</span>
-                        <span className={styles.chips}>
-                          <span className={styles.chip}>{cookedLabel(cooked(r))}</span>
-                          {kind && (
-                            <span className={`${styles.chip} ${styles.chipSource}`}>
-                              <svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M7 4.5v15l13-7.5z" />
-                              </svg>
-                              {kind === "Site de recette" ? "Lien" : kind}
-                            </span>
-                          )}
-                        </span>
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          {recipes !== null && list.length === 0 && (
-            <div className={styles.empty}>
-              {complete.length === 0 ? (
-                <>
-                  <span className={styles.emptyTitle}>Ton carnet est encore vide.</span>
-                  <span>Ajoute ta première recette avec « Nouvelle recette ».</span>
-                </>
-              ) : (
-                <>
-                  <span className={styles.emptyTitle}>Aucune recette ne correspond.</span>
-                  <span>Essaie un autre mot, ou crée la recette.</span>
-                </>
-              )}
-            </div>
-          )}
-        </div>
+      ) : list.length ? (
+        <ul className={styles.grid}>
+          {list.map((r) => {
+            const g = groups.get(r.id) ?? [];
+            const time = timeLabel(r.timeMinutes);
+            return (
+              <li key={r.id}>
+                <Link href={`/recettes/${r.id}`} className={styles.card} data-recipe={r.id}>
+                  <span className={styles.cardImage}>
+                    <RecipeImage art={recipeArt(r, catalog)} sizes="(min-width: 900px) 260px, 45vw" className={styles.cardArt} />
+                    <span className={styles.badges}>
+                      {time && <span className={styles.badge}>{time}</span>}
+                      {r.status === "todo" && <span className={`${styles.badge} ${styles.badgeTodo}`}>à compléter</span>}
+                    </span>
+                  </span>
+                  {desktop && (
+                    <span className={styles.cardMeta}>
+                      <span>{RECIPE_TYPE_LABELS[r.type]}</span>
+                      <Dots groups={g} />
+                    </span>
+                  )}
+                  <span className={styles.cardTitle}>{r.title}</span>
+                  <span className={styles.cardWhen}>
+                    {!desktop && <Dots groups={g} />}
+                    {desktop ? cookedShort(stats, r.id) : cookedShort(stats, r.id).replace(/^cuisinée /, "")}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       ) : (
-        <div id="panneau-todo" role="tabpanel" aria-labelledby="onglet-todo" className={styles.todos}>
-          {todos.map((r) => (
-            <div key={r.id} className={styles.todo}>
-              <span className={styles.todoBang} aria-hidden="true">
-                !
-              </span>
-              <div className={styles.todoText}>
-                <span className={styles.todoTitle}>{r.title}</span>
-                <span>Aucun ingrédient</span>
-              </div>
-              {confirmId === r.id ? (
-                <span className={styles.todoActions} role="group" aria-label={`Supprimer ${r.title} ?`}>
-                  <button
-                    type="button"
-                    className={styles.todoDanger}
-                    onClick={() => {
-                      setConfirmId(null);
-                      deleteRecipe(householdId, r.id);
-                      document.getElementById("onglet-todo")?.focus();
-                    }}
-                  >
-                    Supprimer
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.todoKeep}
-                    id={`garder-${r.id}`}
-                    onClick={() => {
-                      setConfirmId(null);
-                      setTimeout(() => document.getElementById(`supprimer-${r.id}`)?.focus(), 0);
-                    }}
-                  >
-                    Garder
-                  </button>
-                </span>
-              ) : (
-                <span className={styles.todoActions}>
-                  <button
-                    type="button"
-                    className={styles.todoButton}
-                    onClick={() => setForm({ mode: "todo", recipe: r })}
-                    aria-label={`Compléter ${r.title}`}
-                  >
-                    Compléter
-                  </button>
-                  <button
-                    id={`supprimer-${r.id}`}
-                    type="button"
-                    className={styles.todoDelete}
-                    onClick={() => {
-                      setConfirmId(r.id);
-                      setTimeout(() => document.getElementById(`garder-${r.id}`)?.focus(), 0);
-                    }}
-                    aria-label={`Supprimer ${r.title}`}
-                    title="Supprimer"
-                  >
-                    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M4.5 7h15M10 4h4M6.5 7l.8 11.2A2 2 0 0 0 9.3 20h5.4a2 2 0 0 0 2-1.8L17.5 7M10 11v5M14 11v5" />
-                    </svg>
-                  </button>
-                </span>
-              )}
-            </div>
-          ))}
-          {recipes !== null && todos.length === 0 && (
-            <div className={styles.empty}>
-              <span className={styles.emptyTitle}>Rien à compléter.</span>
-              <span>Toutes tes recettes ont leurs ingrédients.</span>
-            </div>
+        <div className={styles.empty}>
+          {all.length === 0 ? (
+            <>
+              <p className={styles.emptyTitle}>Ton carnet est encore vide.</p>
+              <p>Ajoute ta première recette avec « Nouvelle recette ».</p>
+            </>
+          ) : (
+            <>
+              <p className={styles.emptyTitle}>Aucune recette ne correspond.</p>
+              <p>Essaie un autre mot ou enlève un filtre.</p>
+            </>
           )}
         </div>
       )}
 
-      {opened && !form && (
-        <RecipeSheet
-          householdId={householdId}
-          recipe={opened}
-          art={recipeArt(opened, catalog)}
-          cookedCount={cooked(opened)}
-          onPlan={
-            weeks
-              ? () => {
-                  const { weekId, ref } = firstFreeSlot(weeks);
-                  setSlot(householdId, weekId, ref, recipeDish(opened.id));
-                  return whenLabel(weekId, ref);
-                }
-              : undefined
-          }
-          onClose={() => {
-            // The opener may be gone (sheet opened after saving): land on the recipe's card.
-            const id = openId;
-            setOpenId(null);
-            setTimeout(() => {
-              if (document.activeElement === document.body) {
-                document.querySelector<HTMLElement>(`[data-recipe="${id}"]`)?.focus();
-              }
-            }, 0);
-          }}
-          onEdit={() => setForm({ mode: "edit", recipe: opened })}
-          onDeleted={() => setOpenId(null)}
-        />
-      )}
-
-      {form && (
+      {creating && (
         <RecipeForm
           householdId={householdId}
-          mode={form.mode}
-          recipe={form.recipe}
-          recipes={recipes ?? []}
+          mode="new"
+          recipe={null}
+          recipes={all}
           catalog={catalog}
-          onCancel={() => setForm(null)}
+          onCancel={() => setCreating(false)}
           onSaved={(id) => {
-            const moreTodos = form.mode === "todo" && todos.some((r) => r.id !== id);
-            setForm(null);
-            if (moreTodos) {
-              // Still recipes to fill in: stay on "À compléter", focus back on its tab (the row is gone).
-              setTimeout(() => document.getElementById("onglet-todo")?.focus(), 0);
-              return;
-            }
-            setTab("all");
-            setOpenId(id);
+            setCreating(false);
+            router.push(`/recettes/${id}`);
           }}
-          onDeleted={() => {
-            setForm(null);
-            setOpenId(null);
-          }}
+          onDeleted={() => setCreating(false)}
         />
       )}
-    </>
+    </div>
+  );
+}
+
+function Dots({ groups }: { groups: GroupId[] }) {
+  if (!groups.length) return null;
+  return (
+    <span className={styles.dots} role="img" aria-label={groups.map((g) => GROUP_SHORT[g].toLowerCase()).join(", ")}>
+      {groups.map((g) => (
+        <span key={g} style={{ background: groupDot(g) }} />
+      ))}
+    </span>
   );
 }

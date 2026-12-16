@@ -1050,6 +1050,11 @@ button.cardOpen:focus-visible::after {
   padding: 0 var(--kd-space-16) var(--kd-space-24);
 }
 
+.slotPickerWeek {
+  justify-content: space-between;
+  margin: 0 var(--kd-space-16) var(--kd-space-16);
+}
+
 .slotPickerDay {
   display: grid;
   grid-template-columns: 56px 1fr;

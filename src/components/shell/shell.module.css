@@ -577,6 +577,17 @@
   }
 }
 
+@media (max-width: 899px) {
+  .shell[data-plein] .mobileTop,
+  .shell[data-plein] .mobileNav {
+    display: none;
+  }
+
+  .shell[data-plein] .content {
+    padding-bottom: var(--kd-space-16);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .householdMenu,
   .sheet[open] {
