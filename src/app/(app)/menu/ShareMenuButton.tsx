@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "@/components/icons/Icon";
 import { drawMenuImage, shareMenuImage, type ShareOutcome, type ShareWeek } from "./menuImage";
 import styles from "./menu.module.css";
 
@@ -11,7 +12,18 @@ const FEEDBACK: Partial<Record<ShareOutcome | "error", { short: string; spoken: 
 };
 
 /** "Partager": the displayed week as a picture, sent through the share sheet or the clipboard. */
-export function ShareMenuButton({ week, filename, ready }: { week: ShareWeek; filename: string; ready: boolean }) {
+export function ShareMenuButton({
+  week,
+  filename,
+  ready,
+  compact = false,
+}: {
+  week: ShareWeek;
+  filename: string;
+  ready: boolean;
+  /** Mobile: round icon-only button (the feedback is still spoken). */
+  compact?: boolean;
+}) {
   const [feedback, setFeedback] = useState<ShareOutcome | "error" | null>(null);
   const [busy, setBusy] = useState(false);
   // Drawn ahead of the click: Safari only shares or copies while the tap is still "fresh".
@@ -54,13 +66,16 @@ export function ShareMenuButton({ week, filename, ready }: { week: ShareWeek; fi
   const message = feedback ? FEEDBACK[feedback] : undefined;
   return (
     <>
-      <button type="button" className={styles.shareButton} onClick={share} disabled={!ready || busy}>
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 15V3.5M7.5 8 12 3.5 16.5 8" />
-          <path d="M8 11H6.5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H16" />
-        </svg>
-        <span aria-hidden={message ? true : undefined}>{message?.short ?? "Partager"}</span>
-        {message && <span className={styles.srOnly}>Partager</span>}
+      <button
+        type="button"
+        className={compact ? styles.roundButton : styles.toolButton}
+        onClick={share}
+        disabled={!ready || busy}
+        aria-label={compact ? "Partager le menu" : undefined}
+      >
+        <Icon name="partager" size={compact ? 20 : 18} />
+        {!compact && <span aria-hidden={message ? true : undefined}>{message?.short ?? "Partager"}</span>}
+        {!compact && message && <span className={styles.srOnly}>Partager</span>}
       </button>
       <span role="status" aria-live="polite" className={styles.srOnly}>
         {message?.spoken}

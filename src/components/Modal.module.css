@@ -31,6 +31,41 @@
   background: var(--kd-surface);
 }
 
+/* V2 bottom sheet (Figma « Mobile · Menu · Choisir une recette » 163:1205) */
+@media (max-width: 899px) {
+  .sheetDialog {
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .sheetDialog::backdrop {
+    background: var(--kd-voile-v2);
+  }
+
+  .sheet {
+    min-height: 0;
+    max-height: 88dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--kd-fond-page);
+    border-radius: var(--kd-radius-xl) var(--kd-radius-xl) 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .sheet::before {
+    content: "";
+    display: block;
+    flex: none;
+    width: 40px;
+    height: 4px;
+    margin: var(--kd-space-12) auto var(--kd-space-4);
+    border-radius: var(--kd-radius-pilule);
+    background: var(--kd-filet-fort);
+  }
+}
+
 @keyframes sheet-up {
   from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: none; }

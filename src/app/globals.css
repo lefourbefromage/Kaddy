@@ -27,8 +27,8 @@ html:has(dialog[open]) {
 body {
   margin: 0;
   min-height: 100dvh;
-  background: var(--kd-paper);
-  color: var(--kd-ink);
+  background: var(--kd-fond-page); /* V2 page (the V1 screens left sit on it until redone) */
+  color: var(--kd-encre);
   font: var(--kd-text-body);
   -webkit-font-smoothing: antialiased;
 }

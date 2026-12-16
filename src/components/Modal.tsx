@@ -16,6 +16,7 @@ export function Modal({
   onSubmit,
   wide = false,
   narrow = false,
+  sheet = false,
   children,
 }: {
   labelledBy: string;
@@ -27,6 +28,8 @@ export function Modal({
   wide?: boolean;
   /** short pickers: a small card on desktop */
   narrow?: boolean;
+  /** V2 bottom sheet on a phone (handle, rounded top, at most 88 % of the height); narrow card on a desktop */
+  sheet?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -44,11 +47,11 @@ export function Modal({
     };
   }, []);
 
-  const panelClass = `${styles.panel} ${wide ? styles.wide : ""} ${narrow ? styles.narrow : ""}`;
+  const panelClass = `${styles.panel} ${wide ? styles.wide : ""} ${narrow || sheet ? styles.narrow : ""} ${sheet ? styles.sheet : ""}`;
   return (
     <dialog
       ref={ref}
-      className={styles.dialog}
+      className={`${styles.dialog} ${sheet ? styles.sheetDialog : ""}`}
       aria-labelledby={labelledBy}
       onCancel={(e) => {
         e.preventDefault(); // React owns the open state

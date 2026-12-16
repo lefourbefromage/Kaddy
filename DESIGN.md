@@ -104,6 +104,7 @@ typography:
   texte-xs: { fontFamily: "Figtree, system-ui, sans-serif", fontSize: "12px", fontWeight: 400, lineHeight: 1.3 }
   texte-xxs: { fontFamily: "Figtree, system-ui, sans-serif", fontSize: "11px", fontWeight: 500, lineHeight: 1.25 }
   chiffre: { fontFamily: "Figtree, system-ui, sans-serif", fontSize: "56px", fontWeight: 500, lineHeight: 1 }
+  mono-xl: { fontFamily: "'IBM Plex Mono', monospace", fontSize: "22px", fontWeight: 500, lineHeight: 1.2 }
   mono-l: { fontFamily: "'IBM Plex Mono', monospace", fontSize: "18px", fontWeight: 500, lineHeight: 1.2 }
   mono-m: { fontFamily: "'IBM Plex Mono', monospace", fontSize: "14px", fontWeight: 400, lineHeight: 1.3 }
   mono-s: { fontFamily: "'IBM Plex Mono', monospace", fontSize: "13px", fontWeight: 400, lineHeight: 1.3 }
@@ -342,7 +343,14 @@ Unchanged from V1: motion explains a state change, it never decorates. Tokens `-
 - White, 1px `filet`, radius `l`, `--kd-ombre-popover`, 4px inner padding. Rows `texte-s`, `--kd-target-compact` (32px) high, hover `fond-creux`. Dropdowns of search show a mono étiquette context (« LUNDI 19 · SOIR »), results with a thumbnail and plate dots, the first one preselected (Enter adds), and a mono keyboard hint line.
 
 ### Bottom sheet (mobile)
-- White, radius `xl` on top, grab handle, title, « Fermer », over `--kd-voile-v2`; slides up with `--kd-dur-overlay` (fade only under reduced motion).
+- Page background (`fond-page`), radius `xl` on top, grab handle, mono étiquette context, title, round « Fermer », over `--kd-voile-v2`, at most 88 % of the height; slides up with `--kd-dur-overlay` (fade only under reduced motion). Component: `Modal` with `sheet` (a narrow centred card on a desktop).
+
+### Menu
+- **Desktop agenda:** 7 day columns × midi / soir separated by 1px `filet` rules; today's column on `brume` with its date on a yellow pill. A hovered or focused meal turns `fond-creux` and shows « + Ajouter un plat » (doux S), the split « + Ajouter | ⌄ » on an empty meal, and a floating bar (Valider · Recette · « … »). On a touch screen without hover they stay visible.
+- **Meal cards:** one card per dish, 5px apart, sorted entrée → plat → dessert; the first is `texte-s-fort` with a dot of its first plate group, the next ones `texte-xs` encre douce. Ticked meal: `brume`, `violet-casquette` border, « ✓ cuisiné » mono tag. Leftover: `fond-creux`, « reste » mono tag with the loop icon, no photo. People pill (`brume`, violet mono) only when the meal differs from the household default, « 4 + 2 pers. » when leftovers add to it.
+- **Recettes panel** (desktop, toggled by « Recettes », remembered): search + « Aléatoire » (shuffles the filtered list on each press), plate-group chips (pressed = the group's background, border and text), rows dragged into a meal or clicked (then « Pour quel repas ? »).
+- **Mobile:** sticky header (week selector, magnifier, share, then the 7-day strip whose yellow day follows the scroll); one section per day, today on `brume`; « + Ajouter » dashed row opens the « Choisir une recette » sheet.
+- **Bilan + Ce soir** under the agenda: white card (headline in `titre-xs`, progress bar `violet-casquette`, three mono counters in `mono-xl`; « Dans l'assiette » bar and legend, a group under 2 portions in `orange-texte`), and the `brume` « Ce soir » card with the cooking mascot.
 
 ### Mon Kaddy
 - **List mode:** aisle blocks (white card, radius `l`, the aisle's pastel band as header with illustration 48px, `titre-rayon` and a counter pill); rows with name, source in `texte-xs` encre douce (or « hors menu » in violet) and a quantity stepper (round − / + on `fond-creux`, mono quantity). « Ingrédients à classer » last, `orange-doux` header, « Choisir un rayon » doux S button.

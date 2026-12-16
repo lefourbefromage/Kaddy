@@ -198,6 +198,36 @@ export function moveSlot(householdId: string, weekId: string, week: Week | undef
   return updateDoc(doc(weeksOf(householdId), weekId), fields).catch((e) => console.error("moveSlot", e));
 }
 
+/**
+ * Adds a dish to a slot: appended to the meal already there, or a new meal (a leftover there is
+ * replaced). Not awaited by the UI.
+ */
+export function addDish(householdId: string, weekId: string, week: Week | undefined, ref: SlotRef, dish: Dish) {
+  const slot = getSlot(week, ref);
+  if (slot?.kind === "meal") return setSlot(householdId, weekId, ref, { ...slot, dishes: [...slot.dishes, dish] });
+  return setSlot(householdId, weekId, ref, { kind: "meal", dishes: [dish] });
+}
+
+/** Removes one dish of a meal; the last one empties the slot (its leftovers stay, pointing at nothing). */
+export function removeDish(householdId: string, weekId: string, week: Week | undefined, ref: SlotRef, index: number) {
+  const slot = getSlot(week, ref);
+  if (slot?.kind !== "meal") return;
+  const dishes = slot.dishes.filter((_, i) => i !== index);
+  if (!dishes.length) return clearSlot(householdId, weekId, ref);
+  return updateDoc(doc(weeksOf(householdId), weekId), {
+    [`${slotPath(ref)}.dishes`]: dishes,
+    updatedAt: serverTimestamp(),
+  }).catch((e) => console.error("removeDish", e));
+}
+
+/** People of a meal or a leftover; null (a meal back to the household default) removes the field. */
+export function setSlotServings(householdId: string, weekId: string, ref: SlotRef, servings: number | null) {
+  return updateDoc(doc(weeksOf(householdId), weekId), {
+    [`${slotPath(ref)}.servings`]: servings ?? deleteField(),
+    updatedAt: serverTimestamp(),
+  }).catch((e) => console.error("setSlotServings", e));
+}
+
 /** Mon Kaddy list edit of this week (null removes it). setDoc: the week may not exist yet. */
 export function setItemOverride(householdId: string, weekId: string, itemKey: string, value: ItemOverride | null) {
   const ref = doc(weeksOf(householdId), weekId);

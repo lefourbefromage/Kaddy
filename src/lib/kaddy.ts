@@ -42,7 +42,7 @@ const UNCLASSIFIED = "autres";
  * Leftover people per dish of a meal: the week's leftovers that point at `slot`, plus next
  * Monday's leftovers that point back at it (a Sunday meal). Key: `${slotKey}|${recipeId}`.
  */
-function leftoverPeople(week: Week | undefined, nextMonday: Week | undefined) {
+export function leftoverPeople(week: Week | undefined, nextMonday: Week | undefined) {
   const people = new Map<string, number>();
   const count = (of: string, recipeId: string, servings: number) => {
     const k = `${of}|${recipeId}`;
