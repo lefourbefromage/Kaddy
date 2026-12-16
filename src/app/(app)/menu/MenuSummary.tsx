@@ -165,7 +165,7 @@ export function MenuSummary({ data }: { data: SummaryData }) {
           <span className={styles.statRow}>
             <span className={`kd-numeral ${styles.statNumber}`}>{data.toClassify}</span>
             {data.toClassify > 0 && (
-              <Link href="/liste" className={styles.statLink}>
+              <Link href="/kaddy" className={styles.statLink}>
                 Les classer
               </Link>
             )}

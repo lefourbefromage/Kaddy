@@ -4,7 +4,18 @@ import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type Keybo
 import { Modal } from "@/components/Modal";
 import { areClose, fold, titleWords } from "@/lib/normalize";
 import type { Recipe } from "@/lib/recipes";
-import { parseSlotKey, slotKey, slotLabel, type Slot, type SlotRef } from "@/lib/weeks";
+import {
+  DEFAULT_LEFTOVER_SERVINGS,
+  namedDish,
+  parseSlotKey,
+  recipeDish,
+  recipeIdsOf,
+  slotKey,
+  slotLabel,
+  slotTitle,
+  type Slot,
+  type SlotRef,
+} from "@/lib/weeks";
 import { useDropdownSpace } from "@/lib/useDropdownSpace";
 import { startDragGhost } from "./dragGhost";
 import styles from "./menu.module.css";
@@ -14,6 +25,13 @@ export type Choice =
   | { kind: "create"; title: string }
   | { kind: "simple"; name: string }
   | { kind: "leftover"; recipeId: string; of: string };
+
+/** The slot a menu choice writes (a new recipe is created first, by the caller). */
+export function slotOfChoice(choice: Exclude<Choice, { kind: "create" }>): Slot {
+  if (choice.kind === "recipe") return recipeDish(choice.recipeId);
+  if (choice.kind === "simple") return namedDish(choice.name);
+  return { ...choice, servings: DEFAULT_LEFTOVER_SERVINGS };
+}
 
 type Option = { id: string; label: string; hint?: string; choice: Choice };
 
@@ -339,9 +357,10 @@ function FilledSlot({
   onMove,
   onAskMove,
 }: Props & { slot: Slot }) {
-  const recipe = slot.kind === "simple" ? undefined : recipesById.get(slot.recipeId);
-  const name = slot.kind === "simple" ? slot.name : (recipe?.title ?? "Recette supprimée");
-  const sub = slot.kind === "simple" ? "Repas simple" : null;
+  const recipeIds = slot.kind === "leftover" ? [slot.recipeId] : recipeIdsOf(slot);
+  const recipe = recipeIds.length ? recipesById.get(recipeIds[0]) : undefined;
+  const name = slotTitle(slot, (id) => recipesById.get(id)?.title);
+  const sub = slot.kind === "meal" && !recipeIds.length ? "Repas simple" : null;
   // A ticked meal was eaten: it stays put (no drag, no drop, no "…"); untick it to change it.
   const draggable = useFinePointer() && !slot.done;
   const [dragging, setDragging] = useState(false);
@@ -395,7 +414,7 @@ function FilledSlot({
             {slot.done ? <path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /> : <path d="M5 12.5l4.5 4.5L19 7.5" />}
           </svg>
         </button>
-        {slot.kind === "recipe" && recipe && (
+        {slot.kind === "meal" && recipe && (
           <button
             type="button"
             className={`${styles.eye} kd-hit`}

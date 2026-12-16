@@ -25,7 +25,8 @@ import styles from "./recipeDialogs.module.css";
 
 export type FormMode = "new" | "edit" | "todo";
 
-type Row = { id: number; name: string; qty: string; unit: Unit | null };
+// ingId / group: the stored ingredient's, kept on save (mentions point at ingId)
+type Row = { id: number; ingId?: string; group?: string | null; name: string; qty: string; unit: Unit | null };
 type Step = { id: number; text: string };
 
 const LABELS: Record<FormMode, { title: string; save: string }> = {
@@ -68,7 +69,7 @@ export function RecipeForm({
   const [title, setTitle] = useState(recipe?.title ?? "");
   const [url, setUrl] = useState(recipe?.sourceUrl ?? "");
   const [rows, setRows] = useState<Row[]>(() => {
-    const existing = recipe?.ingredients.map((i) => ({ id: newId(), name: i.name, qty: qtyText(i.qty), unit: i.unit }));
+    const existing = recipe?.ingredients.map((i) => ({ id: newId(), ingId: i.id, group: i.group, name: i.name, qty: qtyText(i.qty), unit: i.unit }));
     return existing?.length ? existing : [{ id: newId(), name: "", qty: "", unit: null }];
   });
   const [steps, setSteps] = useState<Step[]>(() => {
@@ -115,7 +116,7 @@ export function RecipeForm({
   const kind = sourceKind(cleanUrl);
   const filledRows = rows.filter((r) => r.name.trim());
   const art = filledRows.length
-    ? recipeArt({ id: recipe?.id ?? "nouvelle", ingredients: filledRows.map((r) => ({ name: r.name, key: keyOf(r.name), qty: null, unit: null })) }, catalog)
+    ? recipeArt({ id: recipe?.id ?? "nouvelle", ingredients: filledRows.map((r) => ({ id: "", group: null, name: r.name, key: keyOf(r.name), qty: null, unit: null })) }, catalog)
     : TODO_ART;
 
   const patchRow = (id: number, patch: Partial<Row>) =>
@@ -137,7 +138,7 @@ export function RecipeForm({
     const input = {
       title,
       sourceUrl: cleanUrl,
-      ingredients: rows.map((r) => ({ name: r.name, qty: parseQty(r.qty), unit: r.unit })),
+      ingredients: rows.map((r) => ({ id: r.ingId, group: r.group ?? null, name: r.name, qty: parseQty(r.qty), unit: r.unit })),
       steps: steps.map((s) => s.text),
       dismissedDuplicates: dismissed,
     };

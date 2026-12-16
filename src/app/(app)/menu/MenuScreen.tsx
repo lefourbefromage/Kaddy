@@ -35,6 +35,10 @@ import {
   slotLabel,
   todayIso,
   useWeeks,
+  recipeDish,
+  recipeIdsOf,
+  slotRecipeIds,
+  slotTitle,
   weekIdOf,
   weekRange,
   weekTitle,
@@ -45,7 +49,7 @@ import {
 import { ForgottenRecipes, MenuSummary, type SummaryData } from "./MenuSummary";
 import type { ShareMeal, ShareWeek } from "./menuImage";
 import { ShareMenuButton } from "./ShareMenuButton";
-import { MoveDialog, SlotCard, type Choice, type LeftoverSource } from "./SlotCard";
+import { MoveDialog, SlotCard, slotOfChoice, type Choice, type LeftoverSource } from "./SlotCard";
 import styles from "./menu.module.css";
 
 const SHORT: Record<Day, string> = { mon: "Lun", tue: "Mar", wed: "Mer", thu: "Jeu", fri: "Ven", sat: "Sam", sun: "Dim" };
@@ -91,15 +95,15 @@ export function MenuScreen() {
         steps: [],
         dismissedDuplicates: [],
       });
-      setSlot(householdId, weekId, ref, { kind: "recipe", recipeId: id });
+      setSlot(householdId, weekId, ref, recipeDish(id));
     } else {
-      setSlot(householdId, weekId, ref, choice);
+      setSlot(householdId, weekId, ref, slotOfChoice(choice));
     }
   }
 
   function plan(recipeId: string) {
     const target = firstFreeSlot(weeks ?? new Map());
-    setSlot(householdId, target.weekId, target.ref, { kind: "recipe", recipeId });
+    setSlot(householdId, target.weekId, target.ref, recipeDish(recipeId));
     return whenLabel(target.weekId, target.ref);
   }
 
@@ -109,9 +113,10 @@ export function MenuScreen() {
     for (const day of DAYS) {
       const groups = new Set<GroupId>();
       for (const meal of ["lunch", "dinner"] as const) {
-        const slot = getSlot(week, { day, meal });
-        const recipe = slot && slot.kind !== "simple" ? recipesById.get(slot.recipeId) : undefined;
-        if (recipe) dishGroups(recipe.ingredients, catalog).forEach((g) => groups.add(g));
+        for (const id of slotRecipeIds(getSlot(week, { day, meal }))) {
+          const recipe = recipesById.get(id);
+          if (recipe) dishGroups(recipe.ingredients, catalog).forEach((g) => groups.add(g));
+        }
       }
       out.set(day, groups);
     }
@@ -133,17 +138,19 @@ export function MenuScreen() {
         leftovers++;
         continue;
       }
-      if (slot.kind === "simple") {
-        meals.add(`simple:${slot.name.toLowerCase()}`);
-        continue;
-      }
-      meals.add(slot.recipeId);
-      const recipe = recipesById.get(slot.recipeId);
-      if (!recipe) continue;
-      dishes++;
-      dishGroups(recipe.ingredients, catalog).forEach((g) => groupCounts[g]++);
-      if (catalog && ownIngredients) {
-        for (const ing of recipe.ingredients) if (!aisleOf(ing.key, ownIngredients, catalog)) unknown.add(ing.key);
+      for (const dish of slot.dishes) {
+        if ("name" in dish) {
+          meals.add(`simple:${dish.name.toLowerCase()}`);
+          continue;
+        }
+        meals.add(dish.recipeId);
+        const recipe = recipesById.get(dish.recipeId);
+        if (!recipe) continue;
+        dishes++;
+        dishGroups(recipe.ingredients, catalog).forEach((g) => groupCounts[g]++);
+        if (catalog && ownIngredients) {
+          for (const ing of recipe.ingredients) if (!aisleOf(ing.key, ownIngredients, catalog)) unknown.add(ing.key);
+        }
       }
     }
     const start = mondayOf(weekId).getTime() - 12 * 36e5; // Monday 00:00
@@ -160,8 +167,7 @@ export function MenuScreen() {
     const meal = (ref: SlotRef): ShareMeal => {
       const slot = getSlot(week, ref);
       if (!slot) return { kind: "empty" };
-      if (slot.kind === "simple") return { kind: "dish", name: slot.name };
-      const name = recipesById.get(slot.recipeId)?.title ?? "Recette supprimée";
+      const name = slotTitle(slot, (id) => recipesById.get(id)?.title);
       return { kind: slot.kind === "leftover" ? "leftover" : "dish", name };
     };
     return {
@@ -179,7 +185,7 @@ export function MenuScreen() {
 
   const forgotten = useMemo(() => {
     const plannedHere = new Set(
-      ALL_SLOTS.map((ref) => getSlot(week, ref)).flatMap((s) => (s && s.kind !== "simple" ? [s.recipeId] : [])),
+      ALL_SLOTS.flatMap((ref) => slotRecipeIds(getSlot(week, ref))),
     );
     const limit = isoDaysAgo(FORGOTTEN_AFTER_DAYS);
     const candidates = (recipes ?? []).filter((r) => r.status === "complete" && !plannedHere.has(r.id));
@@ -199,9 +205,10 @@ export function MenuScreen() {
   // The dishes earlier in the week, most recent first; on Monday, last week's Sunday too.
   const leftoverSourcesFor = (ref: SlotRef): LeftoverSource[] => {
     const source = (w: typeof week, r: SlotRef, key: string, when: string): LeftoverSource[] => {
-      const s = getSlot(w, r);
-      const recipe = s?.kind === "recipe" ? recipesById.get(s.recipeId) : undefined;
-      return recipe ? [{ recipeId: recipe.id, title: recipe.title, key, when }] : [];
+      return recipeIdsOf(getSlot(w, r)).flatMap((id) => {
+        const recipe = recipesById.get(id);
+        return recipe ? [{ recipeId: recipe.id, title: recipe.title, key, when }] : [];
+      });
     };
     const thisWeekSources = ALL_SLOTS.filter((r) => slotIndex(r) < slotIndex(ref))
       .reverse()
@@ -403,7 +410,7 @@ export function MenuScreen() {
           from={moving}
           options={ALL_SLOTS.map((ref) => {
             const s = getSlot(week, ref);
-            const dish = !s ? null : s.kind === "simple" ? s.name : (recipesById.get(s.recipeId)?.title ?? "Recette supprimée");
+            const dish = s ? slotTitle(s, (id) => recipesById.get(id)?.title) : null;
             return { ref, dish, done: !!s?.done };
           })}
           onClose={() => setMoving(null)}

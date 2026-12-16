@@ -11,7 +11,7 @@ import { KaddyProvider, useKaddy } from "../KaddyProvider";
 import { Icon } from "@/components/icons/Icon";
 import { signOutHousehold } from "@/lib/auth";
 import { useRecipes } from "@/lib/recipes";
-import { DAYS, getSlot, useWeeks, weekIdOf } from "@/lib/weeks";
+import { DAYS, getSlot, slotTitle, useWeeks, weekIdOf } from "@/lib/weeks";
 import { NAV_LINKS, isActive } from "./nav";
 import { IconAisles, IconSignOut } from "./icons";
 import styles from "./shell.module.css";
@@ -164,8 +164,7 @@ function Tonight() {
   const now = new Date();
   const day = DAYS[(now.getDay() + 6) % 7];
   const slot = weeks ? getSlot(weeks.get(weekIdOf(now)), { day, meal: "dinner" }) : undefined;
-  const dish =
-    slot?.kind === "simple" ? slot.name : slot ? recipes?.find((r) => r.id === slot.recipeId)?.title : undefined;
+  const dish = slot ? slotTitle(slot, (id) => recipes?.find((r) => r.id === id)?.title) : undefined;
 
   return (
     <figure className={styles.tonight}>

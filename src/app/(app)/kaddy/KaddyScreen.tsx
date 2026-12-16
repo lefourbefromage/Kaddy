@@ -268,7 +268,7 @@ function AisleSection({
           </h2>
           {aisle.unclassified && (
             <span className={styles.aisleHint}>
-              Rayon à choisir dans <Link href="/liste">Liste de courses</Link>
+              Rayon à choisir
             </span>
           )}
         </div>

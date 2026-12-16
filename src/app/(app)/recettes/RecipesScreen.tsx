@@ -9,7 +9,7 @@ import { useCatalog } from "@/lib/catalog";
 import { fold } from "@/lib/normalize";
 import { cookedLabel, deleteRecipe, sourceKind, useRecipes, type Recipe } from "@/lib/recipes";
 import { recipeArt } from "@/lib/recipeArt";
-import { cookStats, firstFreeSlot, setSlot, useWeeks, whenLabel } from "@/lib/weeks";
+import { cookStats, firstFreeSlot, recipeDish, setSlot, useWeeks, whenLabel } from "@/lib/weeks";
 import { RecipeSheet } from "@/components/recipes/RecipeSheet";
 import { RecipeForm, type FormMode } from "@/components/recipes/RecipeForm";
 import styles from "./recettes.module.css";
@@ -305,7 +305,7 @@ export function RecipesScreen() {
             weeks
               ? () => {
                   const { weekId, ref } = firstFreeSlot(weeks);
-                  setSlot(householdId, weekId, ref, { kind: "recipe", recipeId: opened.id });
+                  setSlot(householdId, weekId, ref, recipeDish(opened.id));
                   return whenLabel(weekId, ref);
                 }
               : undefined
