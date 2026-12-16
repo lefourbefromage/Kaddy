@@ -251,17 +251,24 @@ export function ShoppingScreen() {
 
   const addDialog = adding && (
     <Modal labelledBy="ajout-titre" onClose={() => setAdding(false)} sheet>
-      <h2 id="ajout-titre" className={styles.sheetTitle}>
-        Ajouter un produit
-      </h2>
-      <AddProduct
-        householdId={householdId}
-        weekId={weekId}
-        catalog={catalog}
-        own={own}
-        placeholder="« 2 pots de crème », « papier toilette »…"
-        onAdded={() => setAdding(false)}
-      />
+      <div className={styles.addSheet}>
+        <div className={styles.addSheetHead}>
+          <h2 id="ajout-titre" className={styles.addSheetTitle}>
+            Ajouter un produit
+          </h2>
+          <button type="button" className={styles.addSheetClose} aria-label="Fermer" onClick={() => setAdding(false)}>
+            <Icon name="fermer" size={18} />
+          </button>
+        </div>
+        <AddProduct
+          householdId={householdId}
+          weekId={weekId}
+          catalog={catalog}
+          own={own}
+          placeholder="« 2 pots de crème », « papier toilette »…"
+          onAdded={() => setAdding(false)}
+        />
+      </div>
     </Modal>
   );
 

@@ -99,6 +99,7 @@ export function AddProduct({
       <input
         ref={input}
         id={`${uid}-input`}
+        data-autofocus
         type="text"
         role="combobox"
         aria-expanded={expanded}

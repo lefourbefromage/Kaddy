@@ -917,6 +917,12 @@ button.cardOpen:focus-visible::after {
   border-top: 1px solid var(--kd-filet);
 }
 
+/* in the sheet the rows are a ruled list: square corners, so the rules meet the edges */
+.recipesSheet .recipeRow,
+.recipesSheet .recipeButton {
+  border-radius: 0;
+}
+
 .recipeRow[draggable="true"] {
   cursor: grab;
 }
@@ -1390,8 +1396,22 @@ button.cardOpen:focus-visible::after {
   transition: background var(--kd-dur-state) var(--kd-ease-out);
 }
 
+/* today keeps its brume wash and violet date while another day is in view (yellow wins when it is) */
+.dayChipToday {
+  background: var(--kd-brume);
+  color: var(--kd-violet);
+}
+
+.dayChipToday .dayChipName {
+  color: var(--kd-violet);
+}
+
 .dayChipOn {
   background: var(--kd-jaune-cta);
+}
+
+.dayChipOn.dayChipToday {
+  color: var(--kd-encre);
 }
 
 .dayChipName {

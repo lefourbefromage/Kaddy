@@ -178,7 +178,7 @@ export function AddPicker({
                   {o.kind === "leftover" && (
                     <>
                       <span className={styles.pickerIcon}>
-                        <Icon name="reste" size={18} />
+                        <Icon name="reste" variant="full" size={18} />
                       </span>
                       <span className={styles.pickerText}>
                         <span className={styles.pickerTitle}>Reste : {o.source.title}</span>

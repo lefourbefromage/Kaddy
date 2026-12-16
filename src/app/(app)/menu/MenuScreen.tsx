@@ -379,7 +379,7 @@ export function MenuScreen() {
                   <button
                     key={day}
                     type="button"
-                    className={`${styles.dayChip} ${visibleDay === day ? styles.dayChipOn : ""}`}
+                    className={`${styles.dayChip} ${isToday ? styles.dayChipToday : ""} ${visibleDay === day ? styles.dayChipOn : ""}`}
                     aria-current={visibleDay === day ? "true" : undefined}
                     aria-label={`${capitalize(DAY_LABELS[day])} ${dayMonth.format(date)}${isToday ? ", aujourd’hui" : ""}`}
                     onClick={() => goToDay(day)}
@@ -524,7 +524,7 @@ export function MenuScreen() {
                         }}
                       >
                         <span className={styles.leftoverIcon}>
-                          <Icon name="reste" size={18} />
+                          <Icon name="reste" variant="full" size={18} />
                         </span>
                         <span className={styles.recipeText}>
                           <span className={styles.recipeTitle}>Reste : {s.title}</span>

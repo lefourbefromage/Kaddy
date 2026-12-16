@@ -632,9 +632,44 @@
   cursor: pointer;
 }
 
-.sheetTitle {
-  margin: 0 0 var(--kd-space-16);
+/* « Ajouter un produit » sheet of the shopping mode: padded like the other sheets, title + Fermer */
+.addSheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-16);
+  padding: var(--kd-space-8) var(--kd-space-16) var(--kd-space-24);
+}
+
+.addSheetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kd-space-12);
+}
+
+.addSheetTitle {
+  margin: 0;
   font: var(--kd-titre-xs);
+}
+
+.addSheetClose {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--kd-target);
+  height: var(--kd-target);
+  border: 1px solid var(--kd-filet-fort);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-blanc);
+  color: var(--kd-encre);
+  cursor: pointer;
+}
+
+/* desktop: the Modal card already pads its content */
+@media (min-width: 900px) {
+  .addSheet {
+    padding: 0;
+  }
 }
 
 /* ---- Shopping mode ---- */

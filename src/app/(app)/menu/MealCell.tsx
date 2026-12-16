@@ -311,7 +311,7 @@ export function MealCell(props: Props) {
       <div className={`${styles.cell} ${over ? styles.cellOver : ""}`} {...dropProps}>
         <div className={`${styles.card} ${styles.cardLeftover} ${done ? styles.cardDone : ""}`} {...dragProps(name)}>
           <span className={styles.tag}>
-            <Icon name={done ? "coche" : "reste"} size={12} />
+            <Icon name={done ? "coche" : "reste"} variant="full" size={12} />
             {done ? "cuisiné" : "reste"}
           </span>
           <CardBody mobile={mobile} name={name} groups={g} recipeId={recipe?.id} onOpen={props.onOpenRecipe} strong />
