@@ -1,48 +1,185 @@
 import {
+  applyActionCode,
   browserLocalPersistence,
   browserSessionPersistence,
+  checkActionCode,
+  confirmPasswordReset,
+  createUserWithEmailAndPassword,
+  deleteUser,
+  sendEmailVerification,
+  sendPasswordResetEmail,
   setPersistence,
   signInWithEmailAndPassword,
   signOut,
+  updateProfile,
+  verifyPasswordResetCode,
 } from "firebase/auth";
 import { FirebaseError } from "firebase/app";
 import { clearIndexedDbPersistence, terminate } from "firebase/firestore";
 import { auth, db } from "./firebase";
-import { householdEmail, slugify } from "./household";
 
-export type SignInError = "bad" | "tooMany" | "network" | "unknown";
+// Personal email/password accounts (PRODUCT.md, « Accounts and households »; docs/data-model.md).
 
-/** Signs the household in. Resolves to null on success, or the error kind. */
-export async function signInHousehold(
-  name: string,
-  password: string,
-  remember: boolean,
-): Promise<SignInError | null> {
-  const householdId = slugify(name);
-  if (!householdId) return "bad";
+/** 10 characters minimum, checked here: Firebase alone only asks for 6. */
+export const PASSWORD_MIN = 10;
+
+export type AuthError =
+  | "bad" // wrong email or password (one message for both: email enumeration protection)
+  | "emailInUse"
+  | "invalidEmail"
+  | "weakPassword"
+  | "expired" // an email link that is expired, already used or malformed
+  | "tooMany"
+  | "network"
+  | "unknown";
+
+function errorKind(e: unknown): AuthError {
+  const code = e instanceof FirebaseError ? e.code : "";
+  switch (code) {
+    case "auth/invalid-credential":
+    case "auth/invalid-login-credentials":
+    case "auth/user-not-found":
+    case "auth/wrong-password":
+    case "auth/user-disabled":
+      return "bad";
+    case "auth/email-already-in-use":
+      return "emailInUse";
+    case "auth/invalid-email":
+    case "auth/missing-email":
+      return "invalidEmail";
+    case "auth/weak-password":
+    case "auth/password-does-not-meet-requirements":
+      return "weakPassword";
+    case "auth/expired-action-code":
+    case "auth/invalid-action-code":
+      return "expired";
+    case "auth/too-many-requests":
+      return "tooMany";
+    case "auth/network-request-failed":
+      return "network";
+    default:
+      return "unknown";
+  }
+}
+
+/** Where the links of the emails lead back to (the page that opens them is /auth/action). */
+const continueTo = (path: string) => ({ url: `${window.location.origin}${path}` });
+
+/** Signs in. Resolves to null on success, or the error kind. */
+export async function signIn(email: string, password: string, remember: boolean): Promise<AuthError | null> {
   try {
     // "Rester connecté": survives closing the browser, otherwise this tab only.
     await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
-    await signInWithEmailAndPassword(auth, householdEmail(householdId), password);
+    await signInWithEmailAndPassword(auth, email.trim(), password);
     return null;
   } catch (e) {
-    const code = e instanceof FirebaseError ? e.code : "";
-    if (code === "auth/too-many-requests") return "tooMany";
-    if (code === "auth/network-request-failed") return "network";
-    if (
-      code === "auth/invalid-credential" ||
-      code === "auth/invalid-email" ||
-      code === "auth/user-not-found" ||
-      code === "auth/wrong-password"
-    ) {
-      return "bad";
-    }
-    return "unknown";
+    const kind = errorKind(e);
+    return kind === "invalidEmail" ? "bad" : kind;
+  }
+}
+
+/** Creates the account, stores the first name and sends the verification link (not awaited for the result). */
+export async function signUp(firstName: string, email: string, password: string): Promise<AuthError | null> {
+  if (password.length < PASSWORD_MIN) return "weakPassword";
+  try {
+    await setPersistence(auth, browserLocalPersistence);
+    const { user } = await createUserWithEmailAndPassword(auth, email.trim(), password);
+    await updateProfile(user, { displayName: firstName.trim() });
+    // The account works without it: a failed send is offered again on /verifier-email.
+    sendEmailVerification(user, continueTo("/")).catch((e) => console.error("sendEmailVerification", e));
+    return null;
+  } catch (e) {
+    return errorKind(e);
+  }
+}
+
+/** Sends the verification link again to the signed-in account. */
+export async function resendVerification(): Promise<AuthError | null> {
+  const user = auth.currentUser;
+  if (!user) return "unknown";
+  try {
+    await sendEmailVerification(user, continueTo("/"));
+    return null;
+  } catch (e) {
+    return errorKind(e);
+  }
+}
+
+/**
+ * Deletes the account that was just created (wrong address typed at sign-up). Firebase only
+ * allows it right after signing in, which is the case on /verifier-email.
+ */
+export async function discardNewAccount(): Promise<AuthError | null> {
+  const user = auth.currentUser;
+  if (!user) return null;
+  try {
+    await deleteUser(user);
+    return null;
+  } catch (e) {
+    return errorKind(e);
+  }
+}
+
+/**
+ * Sends the reset link. Resolves to null whether or not an account exists for this address
+ * (Firebase answers the same with email enumeration protection on).
+ */
+export async function sendResetLink(email: string): Promise<AuthError | null> {
+  try {
+    await sendPasswordResetEmail(auth, email.trim(), continueTo(`/connexion?email=${encodeURIComponent(email.trim())}`));
+    return null;
+  } catch (e) {
+    const kind = errorKind(e);
+    return kind === "bad" ? null : kind;
+  }
+}
+
+// ---- Links of the emails, opened on /auth/action ----
+
+/** Confirms the email address. */
+export async function confirmEmail(oobCode: string): Promise<AuthError | null> {
+  try {
+    await applyActionCode(auth, oobCode);
+    // The open session still has emailVerified = false until its user is reloaded.
+    await auth.currentUser?.reload().catch(() => {});
+    return null;
+  } catch (e) {
+    return errorKind(e);
+  }
+}
+
+/** Checks a reset link: resolves to the account's email, or the error kind. */
+export async function checkResetLink(oobCode: string): Promise<{ email: string } | { error: AuthError }> {
+  try {
+    return { email: await verifyPasswordResetCode(auth, oobCode) };
+  } catch (e) {
+    return { error: errorKind(e) };
+  }
+}
+
+export async function setNewPassword(oobCode: string, password: string): Promise<AuthError | null> {
+  if (password.length < PASSWORD_MIN) return "weakPassword";
+  try {
+    await confirmPasswordReset(auth, oobCode, password);
+    return null;
+  } catch (e) {
+    return errorKind(e);
+  }
+}
+
+/** Undoes an email change (the link sent to the former address). Resolves to the restored address. */
+export async function restoreEmail(oobCode: string): Promise<{ email: string } | { error: AuthError }> {
+  try {
+    const info = await checkActionCode(auth, oobCode);
+    await applyActionCode(auth, oobCode);
+    return { email: info.data.email ?? "" };
+  } catch (e) {
+    return { error: errorKind(e) };
   }
 }
 
 /** Signs out and leaves nothing of the household on this device, the offline copy included. */
-export async function signOutHousehold() {
+export async function signOutAccount() {
   await signOut(auth);
   await terminate(db);
   // Refused while another tab still has the database open: that tab keeps its copy.

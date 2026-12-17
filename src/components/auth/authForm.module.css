@@ -1,0 +1,324 @@
+/* Form parts of the sign-in pages (Figma components « Auth · Champ » and « Auth · Bouton »). */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-16);
+  margin-top: var(--kd-space-16);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-8);
+}
+
+.label {
+  font: var(--kd-texte-m-fort);
+}
+
+.input {
+  display: flex;
+  align-items: center;
+  height: var(--kd-bouton-l);
+  border: 2px solid transparent;
+  border-radius: var(--kd-radius-m);
+  background: var(--kd-fond-creux);
+  transition: border-color var(--kd-dur-feedback) var(--kd-ease-out);
+}
+
+.input:focus-within {
+  border-color: var(--kd-violet);
+}
+
+.input[data-invalid] {
+  border-color: var(--kd-orange-texte);
+}
+
+.input input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 var(--kd-space-16);
+  border: 0;
+  background: transparent;
+  color: var(--kd-encre);
+  font: var(--kd-mono-champ);
+  outline: none;
+}
+
+.input input::placeholder {
+  color: var(--kd-encre-discrete);
+}
+
+/* The ring is on the box (focus-within), not on the bare input */
+.input input:focus-visible {
+  outline: none;
+}
+
+.eye {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--kd-target);
+  height: var(--kd-target);
+  margin-right: var(--kd-space-2);
+  border: 0;
+  border-radius: var(--kd-radius-pilule);
+  background: transparent;
+  color: var(--kd-encre);
+  cursor: pointer;
+}
+
+.eyeSlash {
+  position: absolute;
+  width: 24px;
+  height: 2px;
+  border-radius: var(--kd-radius-pilule);
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+.remember {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-12);
+  min-height: var(--kd-target);
+  margin: calc(-1 * var(--kd-space-8)) 0;
+  font: var(--kd-texte-m);
+  cursor: pointer;
+}
+
+.rememberInput {
+  position: absolute;
+  opacity: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+.rememberBox {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--kd-filet-fort);
+  border-radius: var(--kd-radius-xs);
+  background: var(--kd-blanc);
+  color: transparent;
+}
+
+.rememberInput:checked + .rememberBox {
+  border-color: var(--kd-violet-casquette);
+  background: var(--kd-violet-casquette);
+  color: var(--kd-encre);
+}
+
+.rememberInput:focus-visible + .rememberBox {
+  outline: var(--kd-focus);
+  outline-offset: 2px;
+}
+
+.errorSlot:empty {
+  display: none;
+}
+
+.error {
+  margin: 0;
+  padding: var(--kd-space-12) var(--kd-space-16);
+  border-radius: var(--kd-radius-m);
+  background: var(--kd-orange-doux);
+  color: var(--kd-orange-texte);
+  font: var(--kd-texte-m-fort);
+  animation: shake var(--kd-dur-overlay) var(--kd-ease-out) both;
+}
+
+@keyframes shake {
+  0%, 100% { transform: none; }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+.submit {
+  width: 100%;
+}
+
+.hint {
+  color: var(--kd-encre-douce);
+  font: var(--kd-texte-xs);
+}
+
+.hint[data-invalid] {
+  color: var(--kd-orange-texte);
+}
+
+.note {
+  color: var(--kd-encre-douce);
+  font: var(--kd-texte-xs);
+}
+
+.text {
+  color: var(--kd-encre-douce);
+  font: var(--kd-texte);
+}
+
+/* An email address or a code quoted in a sentence */
+.value {
+  color: var(--kd-encre);
+  font: var(--kd-mono-m);
+  overflow-wrap: anywhere;
+}
+
+/* « Rester connecté » on the left, « Mot de passe oublié ? » on the right */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--kd-space-12);
+}
+
+.centred {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 var(--kd-space-4);
+  color: var(--kd-encre-douce);
+  font: var(--kd-texte-m);
+}
+
+/* Text link: violet (the Violet = Action Rule), 44px tall hit area */
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--kd-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--kd-violet);
+  font: var(--kd-texte-m-fort);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.link:disabled {
+  color: var(--kd-encre-discrete);
+  text-decoration: none;
+  cursor: default;
+}
+
+.link:focus-visible {
+  outline: var(--kd-focus);
+  outline-offset: 2px;
+  border-radius: var(--kd-radius-xs);
+}
+
+.linkCentred {
+  align-self: center;
+}
+
+/* « ── ou ── » */
+.separator {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-12);
+  color: var(--kd-encre-douce);
+  font: var(--kd-texte-s);
+}
+
+.separator::before,
+.separator::after {
+  content: "";
+  flex: 1;
+  height: 1.5px;
+  background: var(--kd-filet-fort);
+}
+
+/* « Tu as un code foyer ? » on the sign-up form */
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+  padding: var(--kd-space-16);
+  border: 1.5px solid var(--kd-filet);
+  border-radius: var(--kd-radius-l);
+  background: var(--kd-blanc);
+}
+
+.boxTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-8);
+  font: var(--kd-texte-fort);
+}
+
+/* Information message (brume), next to the orange error message */
+.info {
+  padding: var(--kd-space-12) var(--kd-space-16);
+  border-radius: var(--kd-radius-m);
+  background: var(--kd-brume);
+  color: var(--kd-encre);
+  font: var(--kd-texte-m-fort);
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .error {
+    animation: none;
+  }
+}
+
+/* « Créer mon foyer » / « Rejoindre un foyer » on /bienvenue: one big target per choice */
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-12);
+  padding: var(--kd-space-16) var(--kd-space-16) var(--kd-space-16) var(--kd-space-12);
+  border: 1.5px solid var(--kd-filet);
+  border-radius: var(--kd-radius-l);
+  background: var(--kd-blanc);
+  color: var(--kd-encre);
+  text-decoration: none;
+  transition: border-color var(--kd-dur-feedback) var(--kd-ease-out);
+}
+
+.choice:hover {
+  border-color: var(--kd-encre);
+}
+
+.choice:focus-visible {
+  outline: var(--kd-focus);
+  outline-offset: 2px;
+}
+
+.choiceArt {
+  flex: none;
+  width: 84px;
+  height: auto;
+}
+
+.choiceText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-4);
+}
+
+.choiceTitle {
+  font: var(--kd-titre-xs);
+  letter-spacing: var(--kd-tracking-titre);
+}

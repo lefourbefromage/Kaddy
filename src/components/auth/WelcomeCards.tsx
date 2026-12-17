@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import styles from "./connexion.module.css";
+import styles from "./AuthFrame.module.css";
 
 const CARDS = [
   { src: "/illustrations/connexion-planifier.webp", top: "Planifier", bottom: "le menu" },

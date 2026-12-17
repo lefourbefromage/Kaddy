@@ -9,7 +9,7 @@ import aisles from "../../../data/aisles.json";
 import { useHousehold, useHouseholdId } from "../HouseholdProvider";
 import { KaddyProvider, useKaddy } from "../KaddyProvider";
 import { Icon } from "@/components/icons/Icon";
-import { signOutHousehold } from "@/lib/auth";
+import { signOutAccount } from "@/lib/auth";
 import { useRecipes } from "@/lib/recipes";
 import { DAYS, getSlot, slotTitle, useWeeks, weekIdOf } from "@/lib/weeks";
 import { NAV_LINKS, isActive } from "./nav";
@@ -226,7 +226,7 @@ function HouseholdMenu({ pathname, name, compact }: { pathname: string; name: st
           <IconAisles size={16} />
           Ordre des rayons
         </Link>
-        <button type="button" className={styles.householdItem} onClick={() => signOutHousehold()}>
+        <button type="button" className={styles.householdItem} onClick={() => signOutAccount()}>
           <IconSignOut size={16} />
           Se déconnecter
         </button>
@@ -319,7 +319,7 @@ function MobileTopBar({ name, aislePreview }: { name: string; aislePreview: stri
               </span>
               <Icon name="chevron_droite" size={18} />
             </Link>
-            <button type="button" className={styles.sheetRow} onClick={() => signOutHousehold()}>
+            <button type="button" className={styles.sheetRow} onClick={() => signOutAccount()}>
               <IconSignOut size={20} />
               <span className={styles.sheetRowText}>Se déconnecter</span>
             </button>
