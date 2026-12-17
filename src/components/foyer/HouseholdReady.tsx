@@ -27,7 +27,7 @@ export function HouseholdReady({ created, justSignedUp = false }: { created: Cre
           </p>
         )}
         <Bouton href="/menu" variante="primaire" taille="L" className={styles.submit}>
-          Aller à mon menu
+          Aller sur Kaddy
         </Bouton>
       </div>
     </AuthFrame>
