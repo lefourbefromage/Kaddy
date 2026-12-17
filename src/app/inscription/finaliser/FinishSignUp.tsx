@@ -254,7 +254,9 @@ export function FinishSignUp() {
   const found = joining && preview && preview.code === stored ? preview.household : null;
   const codeInvalid = error === "code" || error === "badCode";
   const submitLabel = busy
-    ? "Un instant…"
+    ? joining
+      ? "On rejoint ton foyer…"
+      : "Création du foyer…"
     : joining
       ? found
         ? `Rejoindre ${found.name}`
@@ -295,7 +297,8 @@ export function FinishSignUp() {
           </>
         )}
 
-        {!accountDone && (
+        {/* Once the account is set, a retry (refused code…) only asks the household part. */}
+        {(!accountDone || busy) && (
           <>
             <AuthField
               label="Prénom ou surnom"
