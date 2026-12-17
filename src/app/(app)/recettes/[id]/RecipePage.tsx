@@ -424,7 +424,6 @@ export function RecipePage() {
           describe={(ref) => {
             const s = getSlot(weeks?.get(planWeek), ref);
             if (!s) return "libre";
-            if (s.kind === "leftover") return "remplace le reste";
             return `avec ${slotTitle(s, (rid) => recipes.find((r) => r.id === rid)?.title)}`;
           }}
           onPick={(ref) => {

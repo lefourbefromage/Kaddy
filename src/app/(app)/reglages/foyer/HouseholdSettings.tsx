@@ -4,12 +4,14 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { collection, onSnapshot, orderBy, query, type Timestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { renameHousehold } from "@/lib/household";
+import { renameHousehold, setDefaultServings } from "@/lib/household";
+import { DEFAULT_SERVINGS } from "@/lib/recipes";
 import { refreshMembership, removeMember, renewCode } from "@/lib/householdApi";
 import type { FoyerErrorCode } from "@/lib/foyerTypes";
 import { sendResetLink, signOutAccount } from "@/lib/auth";
 import { useHousehold, useHouseholdId } from "@/components/HouseholdProvider";
 import { InviteCode } from "@/components/foyer/InviteCode";
+import { Icon } from "@/components/icons/Icon";
 import { Bouton } from "@/components/ui/Bouton";
 import foyer from "@/components/foyer/foyer.module.css";
 import styles from "./foyer.module.css";
@@ -17,6 +19,8 @@ import styles from "./foyer.module.css";
 type Member = { id: string; displayName: string; role: "owner" | "member"; joinedAt?: Timestamp };
 
 const NAME_MAX = 40;
+const SERVINGS_MIN = 1;
+const SERVINGS_MAX = 20;
 
 const MESSAGES: Partial<Record<FoyerErrorCode, string>> = {
   notOwner: "Seul le créateur du foyer peut retirer un membre.",
@@ -87,6 +91,12 @@ export function HouseholdSettings() {
     setResetSent(!result);
   }
 
+  const servings = household?.defaultServings ?? DEFAULT_SERVINGS;
+  const changeServings = (n: number) => {
+    if (n < SERVINGS_MIN || n > SERVINGS_MAX || n === servings) return;
+    setDefaultServings(householdId, n);
+  };
+
   const lastMember = members?.length === 1;
 
   return (
@@ -116,6 +126,39 @@ export function HouseholdSettings() {
             }
           }}
         />
+      </section>
+
+      <section className={styles.section} aria-labelledby="personnes-titre">
+        <div className={styles.servingsRow}>
+          <span className={styles.servingsText}>
+            <span id="personnes-titre" className={styles.label}>
+              Personnes par repas
+            </span>
+            <span className={styles.note}>Par défaut pour chaque repas du menu et les quantités de la liste.</span>
+          </span>
+          <span className={styles.stepper} role="group" aria-labelledby="personnes-titre">
+            <button
+              type="button"
+              aria-label="Une personne de moins"
+              disabled={!household || servings <= SERVINGS_MIN}
+              onClick={() => changeServings(servings - 1)}
+            >
+              <Icon name="moins" size={18} />
+            </button>
+            <output aria-live="polite" aria-label={`${servings} personne${servings > 1 ? "s" : ""}`}>
+              {servings}
+            </output>
+            <button
+              type="button"
+              aria-label="Une personne de plus"
+              disabled={!household || servings >= SERVINGS_MAX}
+              onClick={() => changeServings(servings + 1)}
+            >
+              <Icon name="plus" size={18} />
+            </button>
+          </span>
+        </div>
+        <p className={styles.note}>Un repas peut toujours avoir son propre nombre, dans son menu « … ».</p>
       </section>
 
       <section className={styles.section} aria-labelledby="membres-titre">
