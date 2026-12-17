@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { AISLES, aisleColor, aisleDot } from "@/lib/aisles";
+import { AISLES, aisleDot } from "@/lib/aisles";
 import { useDropdownSpace } from "@/lib/useDropdownSpace";
 import styles from "./AislePicker.module.css";
 
@@ -43,9 +43,6 @@ export function AislePicker({ name, onPick }: { name: string; onPick: (aisleId: 
         aria-label={`Choisir un rayon pour ${name}`}
         onClick={() => setOpen((o) => !o)}
       >
-        <span className={styles.bang} aria-hidden="true">
-          !
-        </span>
         Choisir un rayon
       </button>
       {open && (
@@ -61,9 +58,7 @@ export function AislePicker({ name, onPick }: { name: string; onPick: (aisleId: 
                 onPick(a.id);
               }}
             >
-              <span className={styles.swatch} style={{ background: aisleColor(a.id) }} aria-hidden="true">
-                <span style={{ background: aisleDot(a.id) }} />
-              </span>
+              <span className={styles.swatch} style={{ background: aisleDot(a.id) }} aria-hidden="true" />
               {a.label}
             </button>
           ))}

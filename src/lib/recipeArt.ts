@@ -11,7 +11,7 @@ export const TODO_ART: Art = {
   src: "/illustrations/recette-a-completer.webp",
   width: 350,
   height: 260,
-  background: "var(--kd-lavender-mist)",
+  background: "var(--kd-brume)",
 };
 
 // No ingredient found in the catalogue: one of these aisles, picked from the id.

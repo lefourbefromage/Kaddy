@@ -6,9 +6,9 @@ import { db } from "./firebase";
 import { AISLES, fullOrder, knownAisle, type AisleArt } from "./aisles";
 import type { Catalog } from "./catalog";
 import { aisleOf, type HouseholdIngredients } from "./ingredients";
-import { overrideKey, type Extra } from "./list";
-import type { Recipe, Unit } from "./recipes";
-import { ALL_SLOTS, getSlot, type Week } from "./weeks";
+import type { Extra } from "./list";
+import { DEFAULT_SERVINGS, roundQty, type Recipe, type Unit } from "./recipes";
+import { ALL_SLOTS, getSlot, recipeIdsOf, shiftWeek, slotKey, type Week } from "./weeks";
 
 /* ---------- The shopping list of a week (docs/data-model.md, "Mon Kaddy computation") ---------- */
 
@@ -39,15 +39,43 @@ export const itemKeyOf = (key: string, unit: Unit | null) => `${key}__${unit ?? 
 const UNCLASSIFIED = "autres";
 
 /**
- * Recipes of the week's `recipe` slots (once per recipe, as in the Liste de courses; leftovers add
- * nothing), with the week's overrides, plus the Hors menu items, merged by key + unit.
+ * Leftover people per dish of a meal: the week's leftovers that point at `slot`, plus next
+ * Monday's leftovers that point back at it (a Sunday meal). Key: `${slotKey}|${recipeId}`.
+ */
+export function leftoverPeople(week: Week | undefined, nextMonday: Week | undefined) {
+  const people = new Map<string, number>();
+  const count = (of: string, recipeId: string, servings: number) => {
+    const k = `${of}|${recipeId}`;
+    people.set(k, (people.get(k) ?? 0) + (servings || 0));
+  };
+  for (const ref of ALL_SLOTS) {
+    const s = getSlot(week, ref);
+    if (s?.kind === "leftover" && !s.of.includes("/")) count(s.of, s.recipeId, s.servings);
+  }
+  if (week && nextMonday) {
+    for (const ref of ALL_SLOTS.filter((r) => r.day === "mon")) {
+      const s = getSlot(nextMonday, ref);
+      const prefix = `${week.id}/`;
+      if (s?.kind === "leftover" && s.of.startsWith(prefix)) count(s.of.slice(prefix.length), s.recipeId, s.servings);
+    }
+  }
+  return people;
+}
+
+/**
+ * The week's shopping list (docs/data-model.md, "Mon Kaddy computation"): every recipe dish of
+ * the meals, scaled by the meal's people (plus the leftovers it feeds) over the recipe's servings,
+ * merged by key + unit; then the week's list edits; then the Hors menu items.
+ * A recipe planned in two meals counts twice. `nextWeek` brings the Monday leftovers of Sunday.
  */
 export function kaddyItems(
   week: Week | undefined,
+  nextWeek: Week | undefined,
   recipesById: Map<string, Recipe>,
   extras: Extra[],
   own: HouseholdIngredients | null,
   catalog: Catalog | null,
+  defaultServings = DEFAULT_SERVINGS,
 ): KaddyItem[] {
   const items = new Map<string, KaddyItem>();
   const add = (
@@ -71,35 +99,52 @@ export function kaddyItems(
       sources: [],
     };
     if (qty != null) item.qty = (item.qty ?? 0) + qty;
-    item.sources.push({ id: sourceId, label: source, qty });
+    // A recipe planned twice is one source with both quantities added up.
+    const same = item.sources.find((s) => s.id === sourceId);
+    if (same) same.qty = same.qty != null && qty != null ? same.qty + qty : (same.qty ?? qty);
+    else item.sources.push({ id: sourceId, label: source, qty });
     items.set(itemKey, item);
   };
 
-  const planned = new Set<string>();
+  const leftovers = leftoverPeople(week, nextWeek);
   for (const ref of ALL_SLOTS) {
     const slot = getSlot(week, ref);
-    if (slot?.kind === "recipe") planned.add(slot.recipeId);
-  }
-  const overrides = week?.listOverrides ?? {};
-  for (const id of planned) {
-    const recipe = recipesById.get(id);
-    if (!recipe) continue;
-    for (const ing of recipe.ingredients) {
-      const o = overrides[overrideKey(recipe.id, ing.key)];
-      if (o?.removed) continue;
-      const qty = o && o.qty !== undefined ? o.qty : ing.qty;
-      const unit = o && o.unit !== undefined ? o.unit : ing.unit;
-      add(ing.key, ing.name, qty, unit, aisleOf(ing.key, own, catalog), `recipe:${recipe.id}`, recipe.title);
+    if (slot?.kind !== "meal") continue;
+    const mealPeople = slot.servings ?? defaultServings;
+    for (const id of recipeIdsOf(slot)) {
+      const recipe = recipesById.get(id);
+      if (!recipe) continue;
+      const people = mealPeople + (leftovers.get(`${slotKey(ref)}|${id}`) ?? 0);
+      const ratio = people / (recipe.servings || DEFAULT_SERVINGS);
+      for (const ing of recipe.ingredients) {
+        const qty = ing.qty == null ? null : ing.qty * ratio;
+        add(ing.key, ing.name, qty, ing.unit, aisleOf(ing.key, own, catalog), `recipe:${recipe.id}`, recipe.title);
+      }
     }
   }
+
+  const overrides = week?.itemOverrides ?? {};
+  for (const [itemKey, o] of Object.entries(overrides)) {
+    const item = items.get(itemKey);
+    if (!item) continue;
+    if (o.removed) items.delete(itemKey);
+    else if (o.qty !== undefined) item.qty = o.qty;
+  }
+  for (const item of items.values()) if (item.qty != null) item.qty = roundQty(item.qty, item.unit);
+
   for (const x of extras) add(x.key, x.name, x.qty, x.unit, knownAisle(x.aisleId) ?? aisleOf(x.key, own, catalog), `extra:${x.id}`, "Hors menu");
   return [...items.values()];
 }
 
+/** The week after `weekId`, for the Monday leftovers of its Sunday. */
+export const nextWeekOf = (weeks: Map<string, Week>, weekId: string) => weeks.get(shiftWeek(weekId, 1));
+
 /** "2 Gnocchi + 3 One pot" when several sources add up, "Hors menu" for an off-menu product. */
 export function sourceLine(item: KaddyItem) {
   if (item.sources.length === 1) return item.sources[0].label === "Hors menu" ? "Hors menu" : "";
-  return item.sources.map((s) => (s.qty != null ? `${number.format(s.qty)} ${s.label}` : s.label)).join(" + ");
+  return item.sources
+    .map((s) => (s.qty != null ? `${number.format(roundQty(s.qty, item.unit))} ${s.label}` : s.label))
+    .join(" + ");
 }
 const number = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
 

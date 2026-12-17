@@ -14,9 +14,14 @@ service cloud.firestore {
 
     match /households/{hid} {
       allow read: if isMember(hid);
-      // The household itself: only the aisle order can be changed from the app.
+      // The household itself: only the aisle order and the default number of people (V2)
+      // can be changed from the app.
       allow update: if isMember(hid)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['aisleOrder', 'updatedAt']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['aisleOrder', 'defaultServings', 'updatedAt'])
+        && (!('defaultServings' in request.resource.data)
+            || (request.resource.data.defaultServings is int
+                && request.resource.data.defaultServings >= 1
+                && request.resource.data.defaultServings <= 20));
       allow create, delete: if false; // reserved to scripts/create-household.mjs (Admin SDK)
 
       match /{document=**} {

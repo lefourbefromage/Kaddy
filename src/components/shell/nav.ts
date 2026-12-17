@@ -1,19 +1,17 @@
-import type { ComponentType } from "react";
-import { IconCart, IconList, IconMenu, IconRecipes } from "./icons";
+import type { DoodleName } from "@/components/icons/Icon";
 
-// The 4 pages, in navigation order (PRODUCT.md). `short` is the mobile tab label,
-// `also`: other sections shown under that tab (the aisle order belongs to Mon Kaddy).
+// The pages, in navigation order (PRODUCT.md). `also`: other sections shown under that entry
+// (the aisle order belongs to Mon Kaddy).
 export const NAV_LINKS: {
   href: string;
   label: string;
   short: string;
   also?: string[];
-  Icon: ComponentType<{ size?: number; strokeWidth?: number }>;
+  icon: DoodleName;
 }[] = [
-  { href: "/menu", label: "Menu", short: "Menu", Icon: IconMenu },
-  { href: "/liste", label: "Liste de courses", short: "Liste", Icon: IconList },
-  { href: "/recettes", label: "Recettes", short: "Recettes", Icon: IconRecipes },
-  { href: "/kaddy", label: "Mon Kaddy", short: "Mon Kaddy", also: ["/reglages"], Icon: IconCart },
+  { href: "/menu", label: "Menu", short: "Menu", icon: "menu" },
+  { href: "/recettes", label: "Recettes", short: "Recettes", icon: "recettes" },
+  { href: "/kaddy", label: "Mon Kaddy", short: "Mon Kaddy", also: ["/reglages"], icon: "kaddy" },
 ];
 
 const under = (pathname: string, href: string) =>

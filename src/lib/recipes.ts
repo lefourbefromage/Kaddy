@@ -13,11 +13,35 @@ import {
 } from "firebase/firestore";
 import { db } from "./firebase";
 import { areClose, keyOf, titleWords } from "./normalize";
+import type { GroupId } from "./foodGroups";
 
-export const UNITS = ["g", "kg", "ml", "cl", "l", "CC", "CS", "pincée", "pièce"] as const;
+/** Closed list of units (V2). V1 also had kg, l, CC and CS: converted by scripts/migrate-v2.mjs. */
+export const UNITS = ["g", "cl", "ml", "càc", "càs", "cm", "pincée", "pièce"] as const;
 export type Unit = (typeof UNITS)[number];
 
-export type Ingredient = { name: string; key: string; qty: number | null; unit: Unit | null };
+export const RECIPE_TYPES = ["entree", "plat", "dessert", "autre"] as const;
+export type RecipeType = (typeof RECIPE_TYPES)[number];
+export const RECIPE_TYPE_LABELS: Record<RecipeType, string> = {
+  entree: "Entrée",
+  plat: "Plat",
+  dessert: "Dessert",
+  autre: "Autre",
+};
+
+/** People a recipe is written for when nothing says otherwise (and every migrated V1 recipe). */
+export const DEFAULT_SERVINGS = 4;
+
+export type Ingredient = {
+  id: string; // short random id, stable across renames: the target of @mentions in the steps
+  name: string;
+  key: string;
+  qty: number | null;
+  unit: Unit | null;
+  group: string | null; // "Pour la marinade"; null = ungrouped (listed first)
+};
+
+/** A recipe photo (src/lib/photos.ts): its ~400 px thumbnail as a data URL; the full picture is in recipePhotos/{id}. */
+export type RecipePhoto = { thumb: string; width: number; height: number };
 
 export type Recipe = {
   id: string;
@@ -25,6 +49,11 @@ export type Recipe = {
   titleWords: string[];
   description: string;
   sourceUrl: string | null;
+  type: RecipeType;
+  photo: RecipePhoto | null;
+  timeMinutes: number | null;
+  servings: number; // people the quantities are written for
+  plateTags: GroupId[] | null; // "Dans l'assiette" set by hand; null = deduced from the ingredients
   ingredients: Ingredient[];
   steps: string[];
   status: "complete" | "todo";
@@ -33,14 +62,22 @@ export type Recipe = {
   updatedAt: Timestamp | null;
 };
 
-/** What the form edits; everything else is derived or kept. */
+/** What the form edits; everything else is derived or kept. An ingredient without id gets one. */
 export type RecipeInput = {
   title: string;
   sourceUrl: string | null;
-  ingredients: { name: string; qty: number | null; unit: Unit | null }[];
+  type?: RecipeType;
+  timeMinutes?: number | null;
+  servings?: number;
+  plateTags?: GroupId[] | null;
+  photo?: RecipePhoto | null;
+  ingredients: { id?: string; name: string; qty: number | null; unit: Unit | null; group?: string | null }[];
   steps: string[];
   dismissedDuplicates: string[];
 };
+
+/** 8 random base-36 characters: unique enough inside one recipe. */
+export const newIngredientId = () => Math.random().toString(36).slice(2, 10).padEnd(8, "0");
 
 const recipesOf = (householdId: string) => collection(db, "households", householdId, "recipes");
 
@@ -60,16 +97,31 @@ export function useRecipes(householdId: string) {
   return recipes;
 }
 
-// A recipe without ingredients is "à compléter" (PRODUCT.md).
+// A recipe without ingredients is "à compléter" (PRODUCT.md). Optional V2 fields left out of the
+// input are not written, so an older form keeps what another screen set.
 function toFields(input: RecipeInput) {
   const ingredients: Ingredient[] = input.ingredients
     .map((i) => ({ ...i, name: i.name.trim() }))
     .filter((i) => i.name)
-    .map((i) => ({ name: i.name, key: keyOf(i.name), qty: i.qty, unit: i.unit }));
+    .map((i) => ({
+      id: i.id ?? newIngredientId(),
+      name: i.name,
+      key: keyOf(i.name),
+      qty: i.qty,
+      unit: i.unit,
+      group: i.group?.trim() || null,
+    }));
+  const optional: Partial<Pick<Recipe, "type" | "timeMinutes" | "servings" | "plateTags" | "photo">> = {};
+  if (input.type !== undefined) optional.type = input.type;
+  if (input.timeMinutes !== undefined) optional.timeMinutes = input.timeMinutes;
+  if (input.servings !== undefined) optional.servings = input.servings;
+  if (input.plateTags !== undefined) optional.plateTags = input.plateTags;
+  if (input.photo !== undefined) optional.photo = input.photo;
   return {
     title: input.title.trim(),
     titleWords: titleWords(input.title),
     sourceUrl: input.sourceUrl,
+    ...optional,
     ingredients,
     steps: input.steps.map((s) => s.trim()).filter(Boolean),
     status: ingredients.length ? ("complete" as const) : ("todo" as const),
@@ -83,18 +135,33 @@ function toFields(input: RecipeInput) {
  * server (the Menu fills a slot with it straight away); `saved` resolves once it is stored.
  * "Cuisinée N fois" is not stored: it is derived from the weeks (cookStats in weeks.ts).
  */
-export function createRecipe(householdId: string, input: RecipeInput) {
-  const ref = doc(recipesOf(householdId));
-  const saved = setDoc(ref, { ...toFields(input), description: "", createdAt: serverTimestamp() });
+export function createRecipe(householdId: string, input: RecipeInput, id = newRecipeId(householdId)) {
+  const ref = doc(recipesOf(householdId), id);
+  const saved = setDoc(ref, {
+    type: "plat",
+    photo: null,
+    timeMinutes: null,
+    servings: DEFAULT_SERVINGS,
+    plateTags: null,
+    ...toFields(input),
+    description: "",
+    createdAt: serverTimestamp(),
+  });
   return { id: ref.id, saved };
 }
+
+/** Id of a recipe not created yet (its full photo is stored under it before the recipe is saved). */
+export const newRecipeId = (householdId: string) => doc(recipesOf(householdId)).id;
 
 export const updateRecipe = (householdId: string, id: string, input: RecipeInput) =>
   updateDoc(doc(recipesOf(householdId), id), toFields(input));
 
 /** Adds an ingredient to the recipe itself (from the list): a recipe "à compléter" becomes complete. */
 export function appendIngredient(householdId: string, recipe: Recipe, name: string, qty: number | null = null, unit: Unit | null = null) {
-  const ingredients = [...recipe.ingredients, { name: name.trim(), key: keyOf(name), qty, unit }];
+  const ingredients: Ingredient[] = [
+    ...recipe.ingredients,
+    { id: newIngredientId(), name: name.trim(), key: keyOf(name), qty, unit, group: null },
+  ];
   return updateDoc(doc(recipesOf(householdId), recipe.id), {
     ingredients,
     status: "complete",
@@ -102,8 +169,11 @@ export function appendIngredient(householdId: string, recipe: Recipe, name: stri
   }).catch((e) => console.error("appendIngredient", e));
 }
 
-export const deleteRecipe = (householdId: string, id: string) =>
-  deleteDoc(doc(recipesOf(householdId), id));
+/** Deletes a recipe and its full-size photo (recipePhotos/{id}, see photos.ts). */
+export function deleteRecipe(householdId: string, id: string) {
+  deleteDoc(doc(db, "households", householdId, "recipePhotos", id)).catch(() => {});
+  return deleteDoc(doc(recipesOf(householdId), id));
+}
 
 /** First other recipe whose title is close, ignoring the ones declared "not a duplicate". */
 export function findDuplicate(title: string, recipes: Recipe[], exceptId: string | null, dismissed: string[]) {
@@ -128,6 +198,13 @@ export const formatQty = (qty: number | null, unit: Unit | null) => {
   const u = unit && unitLabel(unit, qty);
   return u ? `${number.format(qty)} ${u}` : number.format(qty);
 };
+
+/** Rounding of a scaled quantity: pièce to the half, g / cl / ml to the unit, the others to a tenth. */
+export function roundQty(qty: number, unit: Unit | null) {
+  if (unit === "pièce") return Math.max(0.5, Math.round(qty * 2) / 2);
+  if (unit === "g" || unit === "cl" || unit === "ml") return Math.max(1, Math.round(qty));
+  return Math.max(0.1, Math.round(qty * 10) / 10);
+}
 
 export const cookedLabel = (n: number) =>
   n === 0 ? "Jamais cuisinée" : n === 1 ? "Cuisinée 1 fois" : `Cuisinée ${n} fois`;

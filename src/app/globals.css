@@ -5,6 +5,7 @@
 html:root {
   --font-display: var(--font-bricolage), sans-serif;
   --font-body: var(--font-figtree), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }
 
 *,
@@ -26,9 +27,9 @@ html:has(dialog[open]) {
 body {
   margin: 0;
   min-height: 100dvh;
-  background: var(--kd-paper);
-  color: var(--kd-ink);
-  font: var(--kd-text-body);
+  background: var(--kd-fond-page);
+  color: var(--kd-encre);
+  font: var(--kd-texte);
   -webkit-font-smoothing: antialiased;
 }
 

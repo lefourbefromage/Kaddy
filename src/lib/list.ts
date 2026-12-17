@@ -2,11 +2,9 @@
 
 import { useEffect, useState } from "react";
 import {
-  FieldPath,
   addDoc,
   collection,
   deleteDoc,
-  deleteField,
   doc,
   onSnapshot,
   serverTimestamp,
@@ -19,21 +17,6 @@ import type { Catalog } from "./catalog";
 import { aisleOf, type HouseholdIngredients } from "./ingredients";
 import { fold, keyOf } from "./normalize";
 import type { Unit } from "./recipes";
-
-/* ---------- Per-week changes to a recipe's ingredients (weeks/{weekId}.listOverrides) ---------- */
-
-export type Override = { qty?: number | null; unit?: Unit | null; removed?: true };
-export const overrideKey = (recipeId: string, key: string) => `${recipeId}:${key}`;
-
-const weekDoc = (householdId: string, weekId: string) => doc(db, "households", householdId, "weeks", weekId);
-
-export function setOverride(householdId: string, weekId: string, id: string, value: Override | null) {
-  const ref = weekDoc(householdId, weekId);
-  const write = value
-    ? updateDoc(ref, new FieldPath("listOverrides", id), value, "updatedAt", serverTimestamp())
-    : updateDoc(ref, new FieldPath("listOverrides", id), deleteField(), "updatedAt", serverTimestamp());
-  return write.catch((e) => console.error("setOverride", e));
-}
 
 /* ---------- "Hors menu" (weeks/{weekId}/extras) ---------- */
 

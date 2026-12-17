@@ -4,6 +4,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { signInHousehold, type SignInError } from "@/lib/auth";
 import { useHousehold } from "@/components/HouseholdProvider";
+import { Icon } from "@/components/icons/Icon";
+import { Bouton } from "@/components/ui/Bouton";
 import styles from "./connexion.module.css";
 
 type FormError = SignInError | "empty";
@@ -59,18 +61,13 @@ export function SignInForm() {
           Nom du foyer
         </label>
         <div className={styles.input} data-invalid={nameInvalid || undefined}>
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" className={styles.inputIcon}>
-            <path d="M4 11l8-6.5 8 6.5" />
-            <path d="M6 9.5V19h12V9.5" />
-            <path d="M10 19v-5h4v5" />
-          </svg>
           <input
             id="foyer"
             type="text"
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
-            placeholder="ex. Famille Martin"
+            placeholder="famille-martin"
             value={name}
             onChange={(e) => {
               setName(e.target.value);
@@ -86,23 +83,18 @@ export function SignInForm() {
         <label htmlFor="mot-de-passe" className={styles.label}>
           Mot de passe
         </label>
-        <div className={`${styles.input} ${styles.inputWithButton}`} data-invalid={passwordInvalid || undefined}>
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" className={styles.inputIcon}>
-            <rect x="5" y="10.5" width="14" height="9.5" rx="2.5" />
-            <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
-          </svg>
+        <div className={styles.input} data-invalid={passwordInvalid || undefined}>
           <input
             id="mot-de-passe"
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
-            placeholder="Le mot de passe du foyer"
             value={password}
             onChange={(e) => {
               setPassword(e.target.value);
               setError(null);
             }}
             aria-invalid={passwordInvalid}
-            aria-describedby="connexion-erreur connexion-aide"
+            aria-describedby="connexion-erreur"
           />
           <button
             type="button"
@@ -111,16 +103,10 @@ export function SignInForm() {
             aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
             aria-pressed={showPassword}
           >
-            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 12s3.5-6.5 9-6.5 9 6.5 9 6.5-3.5 6.5-9 6.5S3 12 3 12z" />
-              <circle cx="12" cy="12" r="2.8" />
-              {showPassword && <path d="M4 4l16 16" />}
-            </svg>
+            <Icon name="oeil" size={22} />
+            {showPassword && <span className={styles.eyeSlash} aria-hidden="true" />}
           </button>
         </div>
-        <span id="connexion-aide" className={styles.hint}>
-          Le même pour tout le foyer.
-        </span>
       </div>
 
       <label className={styles.remember}>
@@ -131,33 +117,22 @@ export function SignInForm() {
           onChange={(e) => setRemember(e.target.checked)}
         />
         <span className={styles.rememberBox} aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24">
-            <path d="M5 12.5l4.5 4.5L19 7.5" />
-          </svg>
+          <Icon name="coche" size={16} />
         </span>
-        Rester connecté sur cet appareil
+        Rester connecté
       </label>
 
       <div id="connexion-erreur" className={styles.errorSlot}>
         {error && (
-          <div key={attempt} className={styles.error} role="alert">
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 7.5v5.5M12 16.5v.01" />
-            </svg>
-            <span>{MESSAGES[error]}</span>
-          </div>
+          <p key={attempt} className={styles.error} role="alert">
+            {MESSAGES[error]}
+          </p>
         )}
       </div>
 
-      <button type="submit" className={styles.submit} disabled={busy}>
+      <Bouton type="submit" variante="primaire" taille="L" className={styles.submit} disabled={busy}>
         {busy ? "Connexion…" : "Se connecter"}
-        <span className={styles.submitIcon} aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24">
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
-        </span>
-      </button>
+      </Bouton>
     </form>
   );
 }

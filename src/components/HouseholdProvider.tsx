@@ -10,6 +10,7 @@ export type Household = {
   name: string;
   slug: string;
   aisleOrder: string[];
+  defaultServings?: number; // people a meal is cooked for unless it says otherwise (4 when absent)
 };
 
 type HouseholdState =

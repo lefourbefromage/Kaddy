@@ -1,0 +1,814 @@
+/* « Modifier la recette » V2, full page (Figma 65:1248 desktop, 167:1272 / 168:1296 mobile).
+   V2 tokens only. */
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-20);
+  color: var(--kd-encre);
+}
+
+/* ---- Top bar ---- */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--kd-space-12);
+  margin: calc(-1 * var(--kd-space-16)) calc(-1 * var(--kd-space-16)) 0;
+  padding: var(--kd-space-12) var(--kd-space-16);
+  border-bottom: 1px solid var(--kd-filet);
+  background: var(--kd-entete-collant);
+  backdrop-filter: var(--kd-entete-flou);
+  -webkit-backdrop-filter: var(--kd-entete-flou);
+}
+
+.heading {
+  margin: 0;
+  font: var(--kd-titre-groupe);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cancel {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--kd-target);
+  color: var(--kd-encre-douce);
+  font: var(--kd-texte-m);
+  text-decoration: none;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: var(--kd-target);
+  height: var(--kd-target);
+  border: 1px solid var(--kd-filet-fort);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-blanc);
+  color: var(--kd-encre);
+}
+
+.topEnd {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-12);
+}
+
+.edited {
+  font: var(--kd-mono-xs);
+  color: var(--kd-encre-discrete);
+}
+
+/* ---- Tabs (mobile) ---- */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: var(--kd-space-4);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-fond-creux);
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--kd-space-8);
+  min-height: var(--kd-target);
+  border: 0;
+  border-radius: var(--kd-radius-pilule);
+  background: transparent;
+  color: var(--kd-encre-douce);
+  font: var(--kd-texte-m);
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+  background: var(--kd-blanc);
+  color: var(--kd-encre);
+  font: var(--kd-texte-m-fort);
+  box-shadow: var(--kd-ombre-legere);
+}
+
+.tabCount {
+  font: var(--kd-mono-xs);
+  color: var(--kd-encre-discrete);
+}
+
+.tab[aria-selected="true"] .tabCount {
+  color: var(--kd-violet);
+}
+
+.panel,
+.side,
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-24);
+  min-width: 0;
+}
+
+/* ---- Fields ---- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-8);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.label {
+  padding: 0;
+  font: var(--kd-texte-m-fort);
+}
+
+.labelHint {
+  font: var(--kd-mono-xs);
+  font-weight: 400;
+  color: var(--kd-encre-discrete);
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 var(--kd-space-12);
+  border: 1px solid var(--kd-filet-fort);
+  border-radius: var(--kd-radius-m);
+  background: var(--kd-blanc);
+  color: var(--kd-encre);
+  font: var(--kd-texte-l);
+}
+
+.input::placeholder {
+  color: var(--kd-encre-discrete);
+}
+
+.input:focus-visible {
+  outline: none;
+  border-color: var(--kd-violet);
+  box-shadow: 0 0 0 1px var(--kd-violet);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--kd-orange-texte);
+}
+
+.mono {
+  font: var(--kd-mono-champ);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--kd-space-12);
+}
+
+.suffixed {
+  position: relative;
+  display: block;
+}
+
+.suffixed .input {
+  padding-right: 56px;
+}
+
+.suffixed > span {
+  position: absolute;
+  top: 50%;
+  right: var(--kd-space-12);
+  transform: translateY(-50%);
+  font: var(--kd-mono-s);
+  color: var(--kd-encre-discrete);
+  pointer-events: none;
+}
+
+/* Type: four segments */
+.segments {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: var(--kd-space-4);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-fond-creux);
+}
+
+.segment {
+  position: relative;
+  display: flex;
+}
+
+.segment input {
+  position: absolute;
+  opacity: 0;
+  inset: calc(-1 * var(--kd-space-4)) 0; /* 40px segment + the track's 4px padding = 48px hit area */
+  margin: 0;
+  cursor: pointer;
+}
+
+.segment span {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  border-radius: var(--kd-radius-pilule);
+  color: var(--kd-encre-douce);
+  font: var(--kd-texte-m);
+}
+
+.segment input:checked + span {
+  background: var(--kd-blanc);
+  color: var(--kd-encre);
+  font: var(--kd-texte-m-fort);
+  box-shadow: var(--kd-ombre-legere);
+}
+
+.segment input:focus-visible + span {
+  outline: var(--kd-focus);
+  outline-offset: 1px;
+}
+
+/* Dans l'assiette chips */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kd-space-8);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kd-space-4);
+  min-height: 36px;
+  padding: 0 var(--kd-space-12);
+  border: 1px solid var(--kd-filet-fort);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-blanc);
+  color: var(--kd-encre-douce);
+  font: var(--kd-mono-s);
+  cursor: pointer;
+}
+
+.chip[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--fond);
+  color: var(--texte);
+}
+
+.textButton {
+  align-self: flex-start;
+  min-height: var(--kd-target-compact);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--kd-violet);
+  font: var(--kd-texte-s-fort);
+  cursor: pointer;
+}
+
+.dup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--kd-space-12);
+  margin: 0;
+  padding: var(--kd-space-8) var(--kd-space-12);
+  border-radius: var(--kd-radius-m);
+  background: var(--kd-orange-doux);
+  color: var(--kd-orange-texte);
+  font: var(--kd-texte-s);
+}
+
+.dupLink {
+  color: inherit;
+  font-weight: 600;
+}
+
+/* ---- Photo ---- */
+.photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--kd-radius-l);
+  aspect-ratio: 460 / 320;
+  background: var(--kd-fond-creux);
+}
+
+.photoImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photoActions {
+  position: absolute;
+  right: var(--kd-space-12);
+  bottom: var(--kd-space-12);
+  display: flex;
+  gap: var(--kd-space-8);
+}
+
+.photoPill {
+  min-height: 36px;
+  padding: 0 var(--kd-space-12);
+  border: 0;
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-blanc);
+  color: var(--kd-encre);
+  font: var(--kd-texte-s-fort);
+  box-shadow: var(--kd-ombre-legere);
+  cursor: pointer;
+}
+
+.photoEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--kd-space-8);
+  width: 100%;
+  aspect-ratio: 460 / 320;
+  border: 1.5px dashed var(--kd-filet-fort);
+  border-radius: var(--kd-radius-l);
+  background: var(--kd-fond-creux);
+  color: var(--kd-violet);
+  font: var(--kd-texte-m-fort);
+  cursor: pointer;
+}
+
+.photoEmpty span {
+  font: var(--kd-mono-xxs);
+  color: var(--kd-encre-discrete);
+}
+
+/* ---- Ingredients ---- */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+  min-width: 0;
+}
+
+.sectionTitle {
+  margin: 0;
+  font: var(--kd-titre-xs);
+  letter-spacing: var(--kd-tracking-titre);
+}
+
+.sectionTitle .labelHint {
+  letter-spacing: 0;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-8);
+}
+
+.rows:empty {
+  display: none;
+}
+
+.row {
+  display: grid;
+  /* « … » is 32px wide with a 44px hit area (.kd-hit): the name keeps the room (Figma 168:1296) */
+  grid-template-columns: minmax(0, 1fr) 56px 80px 32px;
+  align-items: center;
+  gap: var(--kd-space-8);
+}
+
+.qty {
+  padding: 0 var(--kd-space-8);
+  text-align: center;
+}
+
+.unit {
+  padding: 0 var(--kd-space-4) 0 var(--kd-space-8);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-8);
+  padding: var(--kd-space-12);
+  border-radius: var(--kd-radius-l);
+  background: var(--kd-brume);
+}
+
+/* small phones (≤ 380px): a little more room for the ingredient name */
+@media (max-width: 380px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) 48px 80px 24px;
+    gap: var(--kd-space-4);
+  }
+
+  .row .input {
+    padding: 0 var(--kd-space-8);
+  }
+
+  /* after .row .input: same specificity, so order decides */
+  .row .qty {
+    padding: 0 var(--kd-space-4);
+  }
+
+  .row .unit {
+    padding: 0 0 0 var(--kd-space-4); /* « pièce » clear of the native arrow */
+  }
+
+  .group {
+    padding: var(--kd-space-12) var(--kd-space-8);
+  }
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-8);
+}
+
+.groupName {
+  flex: 1;
+  min-width: 0;
+  height: var(--kd-target);
+  padding: 0 var(--kd-space-4);
+  border: 0;
+  border-bottom: 1px dashed transparent;
+  background: transparent;
+  color: var(--kd-violet);
+  font: var(--kd-mono-etiquette);
+  letter-spacing: var(--kd-tracking-etiquette);
+}
+
+.groupName::placeholder {
+  color: var(--kd-encre-discrete);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.groupName:hover,
+.groupName:focus-visible {
+  border-bottom-color: var(--kd-violet);
+}
+
+.addInGroup {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--kd-space-4);
+  min-height: var(--kd-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--kd-violet);
+  font: var(--kd-texte-s-fort);
+  cursor: pointer;
+}
+
+.addPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--kd-space-8);
+}
+
+.addDashed {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--kd-space-8);
+  min-height: 48px;
+  border: 1.5px dashed var(--kd-filet-fort);
+  border-radius: var(--kd-radius-m);
+  background: transparent;
+  color: var(--kd-violet);
+  font: var(--kd-texte-m-fort);
+  cursor: pointer;
+}
+
+.addDashed:hover {
+  background: var(--kd-brume);
+}
+
+/* « … » menus */
+.rowMenu {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.more {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--kd-radius-pilule);
+  background: transparent;
+  color: var(--kd-encre-douce);
+  cursor: pointer;
+}
+
+.more:hover,
+.more[aria-expanded="true"] {
+  background: var(--kd-fond-creux);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + var(--kd-space-4));
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 200px;
+  max-width: 300px;
+  padding: var(--kd-space-8) 0;
+  border: 1px solid var(--kd-filet);
+  border-radius: var(--kd-radius-l);
+  background: var(--kd-blanc);
+  box-shadow: var(--kd-ombre-popover);
+}
+
+.menuItem {
+  min-height: var(--kd-target-compact);
+  padding: var(--kd-space-4) var(--kd-space-12);
+  border: 0;
+  background: none;
+  color: var(--kd-encre);
+  font: var(--kd-texte-m);
+  text-align: left;
+  cursor: pointer;
+}
+
+.menuItem:hover,
+.menuItem:focus-visible {
+  background: var(--kd-fond-creux);
+}
+
+.danger {
+  color: var(--kd-orange-texte);
+}
+
+/* ---- Steps ---- */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) var(--kd-target);
+  align-items: start;
+  gap: var(--kd-space-8);
+}
+
+.step .rowMenu {
+  padding-top: var(--kd-space-8);
+}
+
+.stepNumber {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-top: var(--kd-space-8);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-lavande);
+  color: var(--kd-violet);
+  font: var(--kd-mono-s);
+}
+
+/* The textarea is transparent over a mirror that draws the text and colours the mentions; the
+   mirror sets the height, so the field grows with its text. Same font, padding and border. */
+.stepField {
+  position: relative;
+  min-width: 0;
+}
+
+.stepMirror,
+.stepInput {
+  margin: 0;
+  padding: var(--kd-space-12) var(--kd-space-16);
+  border: 1px solid var(--kd-filet-fort);
+  border-radius: var(--kd-radius-m);
+  font: var(--kd-texte-l);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.stepMirror {
+  min-height: 72px;
+  border-color: transparent;
+  background: var(--kd-blanc);
+  color: var(--kd-encre);
+}
+
+.stepInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  resize: none;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--kd-encre);
+}
+
+.stepInput::placeholder {
+  color: var(--kd-encre-discrete);
+}
+
+/* the lavande selection is opaque and hides the mirror below, so the textarea draws the
+   selected text itself (same glyphs, same place) */
+.stepInput::selection {
+  background: var(--kd-lavande);
+  color: var(--kd-encre);
+}
+
+.stepInput:focus-visible {
+  outline: none;
+  border-color: var(--kd-violet);
+  box-shadow: 0 0 0 1px var(--kd-violet);
+}
+
+.mention {
+  color: var(--kd-violet);
+}
+
+.mentionList {
+  position: absolute;
+  top: calc(100% + var(--kd-space-4));
+  left: var(--kd-space-8);
+  z-index: 20;
+  width: min(300px, calc(100% - var(--kd-space-16)));
+  padding: var(--kd-space-8) 0;
+  border: 1px solid var(--kd-filet);
+  border-radius: var(--kd-radius-l);
+  background: var(--kd-blanc);
+  box-shadow: var(--kd-ombre-popover);
+}
+
+.mentionList ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mentionHead {
+  margin: 0;
+  padding: var(--kd-space-4) var(--kd-space-12);
+  font: var(--kd-mono-etiquette);
+  letter-spacing: var(--kd-tracking-etiquette);
+  text-transform: uppercase;
+  color: var(--kd-encre-discrete);
+}
+
+.mentionOption {
+  display: flex;
+  align-items: center;
+  min-height: var(--kd-target-compact);
+  padding: 0 var(--kd-space-12);
+  font: var(--kd-texte-m);
+  cursor: pointer;
+}
+
+/* « groupe » after a group name in the @ suggestions */
+.mentionKind {
+  margin-left: auto;
+  padding-left: var(--kd-space-8);
+  font: var(--kd-mono-xxs);
+  color: var(--kd-encre-discrete);
+}
+
+.mentionOption[aria-selected="true"] {
+  background: var(--kd-brume);
+  color: var(--kd-violet);
+}
+
+.mentionKeys {
+  margin: 0;
+  padding: var(--kd-space-4) var(--kd-space-12) 0;
+  font: var(--kd-mono-xxs);
+  color: var(--kd-encre-discrete);
+}
+
+.hint {
+  margin: 0;
+  font: var(--kd-texte-xs);
+  color: var(--kd-encre-discrete);
+}
+
+/* ---- Delete, errors ---- */
+.deleteZone {
+  padding-top: var(--kd-space-8);
+}
+
+.deleteButton {
+  min-height: var(--kd-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--kd-orange-texte);
+  font: var(--kd-texte-m-fort);
+  cursor: pointer;
+}
+
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kd-space-12);
+  font: var(--kd-texte-m);
+}
+
+.dangerButton {
+  min-height: var(--kd-bouton-m);
+  padding: 0 var(--kd-space-16);
+  border: 0;
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-orange-texte);
+  color: var(--kd-blanc);
+  font: var(--kd-texte-m-fort);
+  cursor: pointer;
+}
+
+.error {
+  margin: 0;
+  padding: var(--kd-space-12) var(--kd-space-16);
+  border-radius: var(--kd-radius-m);
+  background: var(--kd-orange-doux);
+  color: var(--kd-orange-texte);
+  font: var(--kd-texte-m);
+}
+
+/* ================= Desktop ================= */
+@media (min-width: 900px) {
+  .editor {
+    gap: var(--kd-space-40);
+  }
+
+  .top {
+    margin: calc(-1 * var(--kd-space-32)) calc(-1 * var(--kd-space-48)) 0;
+    padding: var(--kd-space-20) var(--kd-space-48);
+  }
+
+  .heading {
+    font: var(--kd-titre-xs);
+    text-align: left;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
+    gap: var(--kd-space-48);
+    align-items: start;
+  }
+
+  .side {
+    position: sticky;
+    top: 112px;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr) 80px 110px var(--kd-target);
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1179px) {
+  .top {
+    margin-left: calc(-1 * var(--kd-space-24));
+    margin-right: calc(-1 * var(--kd-space-24));
+    padding-left: var(--kd-space-24);
+    padding-right: var(--kd-space-24);
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+    gap: var(--kd-space-32);
+  }
+}

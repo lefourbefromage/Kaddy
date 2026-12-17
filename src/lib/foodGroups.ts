@@ -4,12 +4,12 @@ import { keyOf } from "./normalize";
 
 // The Menu's food-group dots and the "Ce qu'il y a dans les assiettes" chart (design/menu-*.html).
 export const GROUPS = [
-  { id: "veg", label: "Légumes", plateLabel: "repas avec des légumes", color: "var(--kd-group-veg)" },
-  { id: "starch", label: "Féculents", plateLabel: "repas avec des féculents", color: "var(--kd-group-starch)" },
-  { id: "protein", label: "Viandes et poissons", plateLabel: "repas avec viande ou poisson", color: "var(--kd-group-protein)" },
-  { id: "dairy", label: "Produits laitiers", plateLabel: "repas avec des produits laitiers", color: "var(--kd-group-dairy)" },
-  { id: "pulses", label: "Légumineuses", plateLabel: "repas avec des légumineuses", color: "var(--kd-group-pulses)" },
-  { id: "fruit", label: "Fruits", plateLabel: "repas avec des fruits", color: "var(--kd-group-fruit)" },
+  { id: "veg", label: "Légumes", plateLabel: "repas avec des légumes", color: "var(--kd-legumes)" },
+  { id: "starch", label: "Féculents", plateLabel: "repas avec des féculents", color: "var(--kd-feculents)" },
+  { id: "protein", label: "Viandes et poissons", plateLabel: "repas avec viande ou poisson", color: "var(--kd-proteines)" },
+  { id: "dairy", label: "Produits laitiers", plateLabel: "repas avec des produits laitiers", color: "var(--kd-laitiers)" },
+  { id: "pulses", label: "Légumineuses", plateLabel: "repas avec des légumineuses", color: "var(--kd-legumineuses)" },
+  { id: "fruit", label: "Fruits", plateLabel: "repas avec des fruits", color: "var(--kd-fruits)" },
 ] as const;
 
 export type GroupId = (typeof GROUPS)[number]["id"];

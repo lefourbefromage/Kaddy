@@ -39,35 +39,53 @@ The catalogue only contains the household's own recipes. The list follows the me
 
 ## Operating Context
 
-1. **Plan (Menu).** On a desktop or a phone, fill the week's 14 slots: lunch and dinner from Monday to Sunday.
-   - A slot holds a recipe or a "Reste" (leftovers) of a dish earlier in the week. On Monday, the Sunday lunch and dinner of the previous week are offered too.
-   - A recipe can be viewed in large format or edited from the slot.
+> **V2 (December 2026).** This section describes the V2 product decided in Figma (`MO6gf4e44FLHSRbU29TMry`). The code catches up screen by screen; until a screen is redone it still behaves as in V1 (git history).
+
+1. **Plan (Menu).** On a desktop or a phone, fill the week's 14 meals: lunch and dinner from Monday to Sunday.
+   - **A meal holds one or more dishes** (for example a starter, a main and a dessert). Each dish is a recipe or a name without recipe ("Indien", "Picnic plage"). The dishes are ordered by the recipe's **type** (Entrée, Plat, Dessert, Autre); the type is a field of the recipe, never a label in the meal.
+   - **People per meal:** every meal is cooked for the household's default number of people (4 for now), changeable per meal in its "…" menu (Personnes − N +). A Menu card shows "N pers." only when it differs from the default.
+   - **Leftovers ("Reste"):** a leftover is a meal that eats a dish cooked earlier in the week (on Monday, last Sunday's too). It has its own number of people, which is **added to the source meal's quantity to cook** (source card "4 + 2 pers.", leftover card "2 pers."). Its "…" menu: Personnes, "ajoutés à jeu. midi", Déplacer…, Retirer le reste. There is no "Garder un reste" action any more; a leftover is added like a dish. A leftover never shows a photo.
+   - **Adding** (desktop): a "+ Ajouter" button on a hovered or focused meal opens a search (recipe name or ingredient; the first result is preselected, Enter adds; "Ajouter « … »" adds a dish without recipe). Its last row, "Créer une recette", opens an empty recipe, added to this meal once saved. Recipes can also be dragged from the Recettes panel on the right.
+   - **Recettes panel** (desktop, right of the week): search, food-group filters and "Aléatoire", which shuffles the filtered recipes (new draw at each click). On a phone it is a bottom sheet "Choisir une recette", opened by "Ajouter" on a meal (it adds straight to that meal) or by the search button of the header (the + then asks for the meal).
+   - **Phone:** the Menu opens scrolled to today; a sticky header holds the week selector, the 7-day strip, search and share; tapping a day scrolls to it, and the highlighted day follows the scroll.
+   - A recipe can be opened from its meal.
    - A meal can be ticked **Fait** (done): it stays in the menu, faded, and is locked: it can't be changed, moved, swapped or removed until it is unticked.
    - A meal can be **moved** to another slot of the same week: drag & drop on a computer, "Déplacer…" in the "…" menu on a phone. Onto a filled slot, the two meals swap; a "Reste" of a moved dish follows it.
    - **Partager** (share) turns the displayed week into a portrait picture (7 rows, midi | soir, food-group dots and legend), to send in a chat app. On a phone it opens the share sheet; on a computer it copies the picture to the clipboard (then a download if copying is refused).
-2. **Prepare (Liste de courses).** Check each planned recipe's ingredients and quantities, grouped by week, then add off-menu items.
-   - A recipe with no ingredients is flagged "à compléter" (to complete) in Recettes and Liste de courses only. The Menu never shows that status: a dish typed there can simply be "Indien" (a restaurant night).
-   - Completing a recipe from the "À compléter" tab keeps you on that tab while other recipes remain to fill in; the last one takes you to the finished recipe.
-3. **Shop (Mon Kaddy).** In the shop, on a phone, tick items aisle by aisle.
+2. **Shop (Mon Kaddy), in three moments.** The former "Liste de courses" page is merged into Mon Kaddy.
+   - **List (prepare):** Mon Kaddy opens on an editable list by aisle: add an off-menu item (the only place where Hors menu items are added), remove an item, change a quantity with − / +. These changes apply to this week only; the recipe does not change. Quantities are the sum over the meals of each recipe's quantities scaled to the meal's people (× N / recipe base), leftovers counted through their source meal, never twice. "Au menu cette semaine" opens the week's meals day by day (a slider on desktop, a bottom sheet on a phone).
+   - **Shopping mode:** "Lancer les courses" (the yellow CTA) switches to checkboxes, progress and aisle blocks. Ticks are shared in real time.
+   - **Recap:** once everything is ticked, a recap of the whole list lets you untick what was ticked by mistake, then "Terminer les courses".
+   - A recipe with no ingredients is flagged "à compléter" in Recettes. The Menu never shows that status: a dish typed there can simply be "Indien" (a restaurant night).
+   - A product Kaddy cannot file goes into "Ingrédients à classer", last in the list, with "Choisir un rayon". A product filed in an aisle is never "sans rayon".
+3. **Aisles.** Items are sorted aisle by aisle:
    - Aisles (27, default order, see `data/aisles.json`, modelled on how a French supermarket is laid out): Viandes & volailles, Poissonnerie, Fruits & légumes, Boulangerie, Lait & œufs, Crèmerie & yaourts, Desserts, Fromages, Charcuterie, Produits cuisinés, Surgelés, Conserves de légumes, Plats cuisinés, Assaisonnements & condiments, Pâtes, riz & féculents, Apéritif, Produits du monde, Bio & végétal, Boissons chaudes, Épicerie sucrée, Aide à la cuisine, Friandises, Boissons, Hygiène, Entretien & nettoyage, Maison & loisirs, Autres.
      - Produits cuisinés is the chilled ready-made aisle (pastry doughs, pizza, fresh pasta, steak végétal, soja pané, tofu, houmous); Plats cuisinés is the tinned one (cassoulet, raviolis en conserve, tinned fish and meat).
      - Smoked fish, surimi and tarama sit in Poissonnerie; nuts, dried fruit and seeds in Fruits & légumes; every chocolate bar (eating or baking) in Friandises; coffee, tea and cocoa powder in Boissons chaudes; sugar, flour, raising agents and vanilla in Aide à la cuisine; plant milks and dry plant protein in Bio & végétal.
-4. **Manage the catalogue (Recettes).** Each recipe has a title, a description, ingredients with quantity and unit, steps, and an optional link to a video or website.
-5. **Weekly summary** on the Menu page: meal-type split, new recipes, ingredients to sort, number of different meals, leftovers, how full the week is, and dishes not cooked in a long time.
+4. **Manage the catalogue (Recettes).** A photo grid (4 columns on desktop, 2 on a phone) with search and filters (type, "Dans l'assiette").
+   - **A recipe** has a title, a **type** (Entrée, Plat, Dessert, Autre), an optional **photo**, an optional **time**, a **number of people** (the base its quantities are written for), "Dans l'assiette" tags, ingredients, steps, and an optional link to a video or website.
+   - **Units** are a closed list: g, cl, ml, càc, càs, cm, pincée, pièce (long label in grey: grammes, centilitres…). Older units are converted once (kg → g, l → cl, CC → càc, CS → càs, gousse and bouquet → pièce).
+   - **Ingredient groups:** ingredients can be grouped under a name ("Pour la marinade"). On the recipe page the ungrouped ingredients come first, then each group under its subtitle. The grocery list ignores groups (the same product is one line).
+   - **"Dans l'assiette" tags** (Légumes, Féculents, Viandes et poissons, Produits laitiers, Légumineuses, Fruits): Kaddy deduces them from the ingredients, and they can be changed by hand in the recipe.
+   - **@mentions in the steps:** typing @ in a step lists the recipe's ingredients; the mention shows in violet. On the recipe page it reads "courgettes (2)", recomputed for the chosen number of people. Variants: `@courgettes/50%` (50 % of the quantity), `@courgettes/3` (a third), `@parmesan=20g` (an exact quantity, unit optional). Rounding: pièce to the nearest half, g/cl/ml to the unit. Renaming an ingredient updates its mentions; deleting it leaves the word as plain text.
+   - **Recipe page:** full page with the big photo, time, people, last time cooked, Ingrédients and Préparation side by side (two tabs on a phone). A "N pers." selector recomputes every quantity, mentions included. "Ajouter au menu" takes the selected number of people.
+   - **Editing:** full page (two tabs on a phone: "Infos & ingrédients" and "Préparation"), Annuler / Enregistrer always visible.
+5. **Weekly summary (Bilan)** on the Menu page: a sentence from Kaddy, meals planned (10/14), different meals, leftovers, new recipes, the "Dans l'assiette" bar with its legend, ingredients to sort; next to it the "Ce soir" card.
 
 ## Capabilities and Constraints
 
-- **Pages, in navigation order:** Menu, Liste de courses, Recettes, Mon Kaddy.
+- **Pages, in navigation order:** Menu, Recettes, Mon Kaddy (plus Connexion and the aisle-order setting). Desktop: a sidebar that opens (244px) or closes (icon rail). Phone: a floating bottom navigation bar.
 - **Interface language:** French, addressing the user as "tu".
 - **Product vocabulary:**
   - "repas" (a meal of the week; the code calls it a slot, the interface never says "créneau"): midi (lunch) / soir (dinner);
+  - "plat" (a dish inside a meal);
   - "Reste" (leftovers);
   - "Hors menu" (off-menu);
   - "Ingrédients à classer" (ingredients with no aisle yet);
   - "Pas cuisinées depuis longtemps" (not cooked in a long time).
 - **Accounts per household:**
   - Sign-in page with the household name and a password, shared by all its members; there is no individual account.
-  - **Separate for each household:** everything, for now: recipes, menu, grocery list ("Liste de courses"), Mon Kaddy, off-menu items and the aisle-order setting. This avoids one household editing another household's recipes.
+  - **Separate for each household:** everything, for now: recipes, menu, Mon Kaddy (list, ticks, off-menu items) and the aisle-order setting. This avoids one household editing another household's recipes.
   - **One database for everyone:** a single database, each record tied to its household. This avoids one database per household and must scale as more households join.
   - **No personal account:** members don't create an account; they only type the household name and the household password.
   - **Households are provisioned by Vincent:** for now, Vincent creates each household himself (name and password) with an admin tool; there is no public sign-up.
@@ -96,12 +114,14 @@ The catalogue only contains the household's own recipes. The list follows the me
   - The order of the aisles can be customised in a setting.
   - A finished aisle (every item ticked) moves below the aisles still to do, its counter replaced by a tick.
   - Inside each aisle, items are always sorted alphabetically. There is no manual sorting of items.
-  - Mon Kaddy shows the current week. A recipe planned twice in the week counts once, as in the Liste de courses; leftovers add nothing.
+  - Mon Kaddy shows the current week. Quantities follow the people of each meal: a recipe planned twice counts twice, each time scaled to its meal's people; a leftover adds its people to its source meal, never a second time.
   - **A tick holds what was taken.** If the list asks for more of an item already ticked (shopping in two goes: 200 g of feta taken on Monday, a recipe added on Thursday asks for 200 g more), the item comes back unticked, as an ordinary row whose quantity is only what is left to buy ("200 g"), with no alert or special style. When the quantities cannot be compared (no quantity), the item comes back as soon as a new recipe or Hors menu item asks for it. Ticks made before this rule stay ticked.
   - "Tout décocher" can be undone for a few seconds ("Rétablir"), so a mis-tap in the shop does not lose every tick.
-- **Planning horizon:** future weeks appear in the list as soon as recipes are planned for them.
+- **Planning horizon:** Mon Kaddy shows the current week; future weeks are planned in the Menu.
+- **Recipe photos** are stored in Firebase Storage, under the household (see `docs/data-model.md`).
 - **Open questions:**
-  - whether to share the catalogue later (creator-only editing).
+  - whether to share the catalogue later (creator-only editing);
+  - the household's default number of people: fixed at 4, or a household setting.
 
 ## Brand Commitments
 
@@ -114,7 +134,7 @@ The catalogue only contains the household's own recipes. The list follows the me
 
 ## Evidence on Hand
 
-- Kaddy design canvas (Design artifact): Menu, Liste de courses, Mon Kaddy and Recettes screens, on desktop and mobile.
+- Figma file `MO6gf4e44FLHSRbU29TMry` (V2, pages Desktop and Mobile). The V1 design canvas (Design artifact) is superseded.
 - Illustrations, logo and favicon uploaded to the artifact; favicon pack `kaddy-favicon.zip`.
 - The recipes, quantities and numbers shown in the mockups are sample data. There are no real users, testimonials or metrics to cite.
 

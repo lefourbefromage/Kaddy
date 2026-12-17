@@ -1,8 +1,10 @@
-import { Bricolage_Grotesque, Figtree } from "next/font/google";
+import { Bricolage_Grotesque, Figtree, IBM_Plex_Mono } from "next/font/google";
 
-// The two families of the system (DESIGN.md, Single Lettering Rule).
-// next/font exposes them as --font-bricolage / --font-figtree;
-// globals.css maps them onto --font-display / --font-body from tokens.css.
+// The three families of the system (DESIGN.md, Typography):
+// Bricolage Grotesque for titles, Figtree for text, IBM Plex Mono for dates,
+// quantities and counters. next/font exposes them as --font-bricolage /
+// --font-figtree / --font-plex-mono; globals.css maps them onto
+// --font-display / --font-body / --font-mono from tokens.css.
 export const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
   axes: ["wdth"],
@@ -13,5 +15,12 @@ export const bricolage = Bricolage_Grotesque({
 export const figtree = Figtree({
   subsets: ["latin"],
   variable: "--font-figtree",
+  display: "swap",
+});
+
+export const plexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-plex-mono",
   display: "swap",
 });
