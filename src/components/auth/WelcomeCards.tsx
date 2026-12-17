@@ -1,15 +1,33 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import styles from "./AuthFrame.module.css";
 
-const CARDS = [
-  { src: "/illustrations/connexion-planifier.webp", top: "Planifier", bottom: "le menu" },
+type Card = { src: string; animated?: string; top: string; bottom: string };
+
+// `animated`: 4 s loop played only while the card is active; `src` is its first frame.
+const CARDS: Card[] = [
+  {
+    src: "/illustrations/connexion-planifier-fixe.webp",
+    animated: "/illustrations/connexion-planifier-anime.webp",
+    top: "Planifier",
+    bottom: "le menu",
+  },
   { src: "/illustrations/connexion-simplifier.webp", top: "Simplifier", bottom: "les courses" },
   { src: "/illustrations/connexion-cuisiner.webp", top: "Cuisiner", bottom: "sereinement" },
 ];
 const STEP_MS = 4000;
+
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+function subscribeReducedMotion(onChange: () => void) {
+  const query = window.matchMedia(REDUCED_MOTION);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+function prefersReducedMotion() {
+  return window.matchMedia(REDUCED_MOTION).matches;
+}
 
 /**
  * The three glass cards of the yellow panel. The active card (shadow, opaque) moves on slowly;
@@ -19,6 +37,9 @@ const STEP_MS = 4000;
 export function WelcomeCards() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  // Animated illustrations stay on their first frame under prefers-reduced-motion
+  // (and on the server, where the preference is unknown).
+  const reducedMotion = useSyncExternalStore(subscribeReducedMotion, prefersReducedMotion, () => true);
   const rowRef = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
@@ -37,10 +58,10 @@ export function WelcomeCards() {
   }, []);
 
   useEffect(() => {
-    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (paused || reducedMotion) return;
     const id = window.setInterval(() => setActive((i) => (i + 1) % CARDS.length), STEP_MS);
     return () => window.clearInterval(id);
-  }, [paused]);
+  }, [paused, reducedMotion]);
 
   // On a phone the row overflows: bring the active card to the centre, without moving the page.
   useEffect(() => {
@@ -61,7 +82,20 @@ export function WelcomeCards() {
     >
       {CARDS.map((card, i) => (
         <li key={card.top} className={styles.card} data-active={i === active || undefined}>
-          <Image src={card.src} alt="" width={420} height={280} className={styles.cardArt} />
+          <span className={styles.cardArt}>
+            <Image src={card.src} alt="" width={420} height={280} className={styles.cardArtImage} />
+            {card.animated && i === active && !reducedMotion && (
+              // Mounted only while active, over the still frame, so it never shows a blank card.
+              <Image
+                src={card.animated}
+                alt=""
+                width={492}
+                height={328}
+                unoptimized
+                className={`${styles.cardArtImage} ${styles.cardArtAnimated}`}
+              />
+            )}
+          </span>
           <span className={styles.cardText}>
             <strong>{card.top}</strong> {card.bottom}
           </span>
