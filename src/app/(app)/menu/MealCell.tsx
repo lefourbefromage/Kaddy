@@ -86,7 +86,8 @@ function useDismiss(open: boolean, ref: React.RefObject<HTMLElement | null>, clo
 
 /**
  * The « … » menu of a meal or a leftover (Figma « Menu · Repas · nombre de personnes » 134:1074):
- * Personnes − N +, Déplacer…, Retirer un plat ›, Retirer le repas / le reste.
+ * Personnes − N +, Plat / Repas cuisiné, Déplacer…, then the removal: in a dish's menu « Retirer ce
+ * plat » first (the dish alone) and « Retirer tout le repas »; else Retirer le repas / le reste.
  * « Ajouter un plat » is the button at the foot of the meal, not a menu row.
  */
 function SlotMenu({
@@ -158,11 +159,6 @@ function SlotMenu({
           {isMeal && dishes.length > 1 ? "Déplacer ce plat…" : "Déplacer…"}
         </button>
       )}
-      {isMeal && dishIndex != null && dishes.length > 1 && (
-        <button type="button" className={styles.menuItem} onClick={run(() => actions.onRemoveDish(dishIndex))}>
-          Retirer ce plat
-        </button>
-      )}
       {isMeal && dishIndex == null && dishes.length > 1 && (
         <>
           <button type="button" className={styles.menuItem} aria-expanded={removing} onClick={() => setRemoving((r) => !r)}>
@@ -183,9 +179,21 @@ function SlotMenu({
         </>
       )}
       <div className={styles.menuRule} />
-      <button type="button" className={`${styles.menuItem} ${styles.menuDanger}`} onClick={run(actions.onClear)}>
-        {isMeal ? "Retirer le repas" : "Retirer le reste"}
-      </button>
+      {isMeal && dishIndex != null && dishes.length > 1 ? (
+        <>
+          {/* the dish's own menu removes the dish; the whole meal only when it says so */}
+          <button type="button" className={`${styles.menuItem} ${styles.menuDanger}`} onClick={run(() => actions.onRemoveDish(dishIndex))}>
+            Retirer ce plat
+          </button>
+          <button type="button" className={`${styles.menuItem} ${styles.menuDanger}`} onClick={run(actions.onClear)}>
+            Retirer tout le repas
+          </button>
+        </>
+      ) : (
+        <button type="button" className={`${styles.menuItem} ${styles.menuDanger}`} onClick={run(actions.onClear)}>
+          {isMeal ? "Retirer le repas" : "Retirer le reste"}
+        </button>
+      )}
     </div>
   );
 }
