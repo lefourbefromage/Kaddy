@@ -133,7 +133,7 @@ export function ShoppingScreen() {
               Jette un œil à la liste avant la caisse : une case cochée par erreur se décoche ici.
             </p>
           </div>
-          <Image src="/illustrations/titre-mon-kaddy.webp" alt="" width={401} height={280} className={styles.recapArt} />
+          <Image src="/illustrations/kaddy-termine.webp" alt="" width={480} height={320} className={styles.recapArt} />
         </section>
         <div className={styles.recapGrid}>
           {aisles.map((a) => {
