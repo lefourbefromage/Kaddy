@@ -12,8 +12,8 @@ import {
   type AuthError,
 } from "@/lib/auth";
 import { createHousehold, joinHousehold, previewCode, refreshMembership } from "@/lib/householdApi";
-import type { CreatedHousehold, HouseholdPreview } from "@/lib/foyerTypes";
-import { isCodeShape, normalizeCode } from "@/lib/householdCode";
+import type { CreatedHousehold, FoyerErrorCode, HouseholdPreview } from "@/lib/foyerTypes";
+import { formatCode, isCodeShape, normalizeCode } from "@/lib/householdCode";
 import { useHousehold } from "@/components/HouseholdProvider";
 import { AuthFrame } from "@/components/auth/AuthFrame";
 import { AuthField } from "@/components/auth/AuthField";
@@ -25,28 +25,30 @@ import styles from "@/components/auth/authForm.module.css";
 
 const NAME_MAX = 40;
 
-type FormError = AuthError | "empty";
+type FormError = AuthError | FoyerErrorCode | "empty" | "code" | "householdName";
 
 const MESSAGES: Partial<Record<FormError, string>> = {
   weakPassword: `Ton mot de passe doit faire au moins ${PASSWORD_MIN} caractères.`,
   invalidEmail: "Ce n’est pas l’adresse à laquelle le lien a été envoyé. Vérifie-la.",
   expired: "Ce lien a expiré ou a déjà servi. Recommence l’inscription pour en recevoir un nouveau.",
-  tooMany: "Trop d’essais d’affilée. Patiente quelques minutes avant de réessayer.",
+  code: "Un code foyer a 8 caractères, comme 7Q4M-X2KP.",
+  householdName: "Donne un nom à ton foyer.",
+  badCode: "Ce code ne correspond à aucun foyer, ou il a expiré. Demande un nouveau code, ou crée ton foyer.",
+  tooMany: "Trop d’essais d’affilée. Patiente un moment avant de réessayer.",
+  alreadyInHousehold: "Ton compte fait déjà partie d’un foyer.",
   network: "Pas de connexion internet. Réessaie dès que le réseau revient.",
   unknown: "Ça n’a pas abouti. Réessaie dans un instant.",
 };
 
 /**
- * Sign-up, step 2 (Figma « Auth · Finalise ton compte »), opened by the email link.
- * ?code= joins that household; ?foyer=nouveau creates one. The link signs the account in
- * (creating it the first time); this screen then asks the first name and password.
+ * Sign-up, step 2 (Figma « Auth · Finalise ton compte (avec code / sans code) »), opened by the email
+ * link. The link signs the account in (creating it the first time); this screen asks the first name
+ * and password, then the household: join with the code (from ?code=, editable) or create one.
  */
 export function FinishSignUp() {
   const router = useRouter();
-  const params = useSearchParams();
-  const typed = normalizeCode(params.get("code") ?? "");
-  const code = isCodeShape(typed) ? typed : null;
-  const creating = params.get("foyer") === "nouveau";
+  const fromUrl = normalizeCode(useSearchParams().get("code") ?? "");
+  const urlCode = isCodeShape(fromUrl) ? fromUrl : null;
   const state = useHousehold();
 
   const [expired, setExpired] = useState(false);
@@ -56,16 +58,20 @@ export function FinishSignUp() {
   const [email, setEmail] = useState("");
   const [firstName, setFirstName] = useState("");
   const [password, setPassword] = useState("");
+  const [joining, setJoining] = useState(urlCode !== null); // join with a code, or create a household
+  const [code, setCode] = useState(formatCode(urlCode ?? ""));
   const [householdName, setHouseholdName] = useState("");
-  const [found, setFound] = useState<HouseholdPreview | null>(null);
-  const [codeRefused, setCodeRefused] = useState(false);
+  const [preview, setPreview] = useState<{ code: string; household: HouseholdPreview } | null>(null);
+  const [accountDone, setAccountDone] = useState(false);
   const [created, setCreated] = useState<CreatedHousehold | null>(null);
   const [finishing, setFinishing] = useState(false);
   const [error, setError] = useState<FormError | null>(null);
   const [busy, setBusy] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const started = useRef(false);
-  const looked = useRef(false);
+  const asked = useRef("");
+
+  const stored = normalizeCode(code);
 
   const fail = (kind: FormError) => {
     setError(kind);
@@ -85,8 +91,7 @@ export function FinishSignUp() {
     setFromLink(result.isNew);
     setOpened(true);
     // Drop Firebase's one-time parameters from the address (a reload would try them again).
-    const keep = code ? `?code=${code}` : creating ? "?foyer=nouveau" : "";
-    window.history.replaceState(null, "", `/inscription/finaliser${keep}`);
+    window.history.replaceState(null, "", `/inscription/finaliser${urlCode ? `?code=${urlCode}` : ""}`);
   }
 
   // Signed out with a link: open it with the address kept on this device, or ask the address.
@@ -106,8 +111,8 @@ export function FinishSignUp() {
   useEffect(() => {
     if (!account || needsFinish || finishing) return;
     if (state.status === "signedIn") router.replace("/menu");
-    else router.replace(code ? `/foyer/rejoindre?code=${code}` : creating ? "/foyer/creer" : "/bienvenue");
-  }, [account, needsFinish, finishing, state.status, code, creating, router]);
+    else router.replace(urlCode ? `/foyer/rejoindre?code=${urlCode}` : "/bienvenue");
+  }, [account, needsFinish, finishing, state.status, urlCode, router]);
 
   const phase = account
     ? needsFinish || finishing
@@ -116,20 +121,25 @@ export function FinishSignUp() {
     : opened
       ? "opening"
       : expired || (signedOut && !hasLink)
-      ? "expired"
-      : signedOut && (emailRefused || !remembered)
-        ? "askEmail"
-        : "opening";
+        ? "expired"
+        : signedOut && (emailRefused || !remembered)
+          ? "askEmail"
+          : "opening";
 
-  // The household behind the code, once the account can ask (lookups need an account).
+  // The household behind a complete code, once the account can ask (lookups need an account).
   useEffect(() => {
-    if (phase !== "form" || !account || !code || looked.current) return;
-    looked.current = true;
-    previewCode(code).then((result) => {
-      if (result.ok) setFound(result.data);
-      else setCodeRefused(true);
+    if (phase !== "form" || !joining || !isCodeShape(stored) || asked.current === stored) return;
+    asked.current = stored;
+    let live = true;
+    previewCode(stored).then((result) => {
+      if (!live) return;
+      if (result.ok) setPreview({ code: stored, household: result.data });
+      else fail(result.error);
     });
-  }, [phase, account, code]);
+    return () => {
+      live = false;
+    };
+  }, [phase, joining, stored]);
 
   async function submitEmail(e: FormEvent) {
     e.preventDefault();
@@ -139,29 +149,43 @@ export function FinishSignUp() {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!firstName.trim() || !password || (creating && !householdName.trim())) return fail("empty");
+    if (!firstName.trim() || !password) return fail("empty");
     if (password.length < PASSWORD_MIN) return fail("weakPassword");
+    if (joining && !isCodeShape(stored)) return fail("code");
+    if (!joining && !householdName.trim()) return fail("householdName");
     setBusy(true);
     setError(null);
     setFinishing(true);
-    const result = await finishAccount(firstName, password);
-    if (result) {
-      setBusy(false);
-      setFinishing(false);
-      return fail(result);
+    if (!accountDone) {
+      const result = await finishAccount(firstName, password);
+      if (result) {
+        setBusy(false);
+        setFinishing(false);
+        return fail(result);
+      }
+      setAccountDone(true);
     }
-    if (creating) {
-      const household = await createHousehold(householdName.trim());
-      if (!household.ok) return router.replace("/foyer/creer");
-      setCreated(household.data);
+    if (joining) {
+      const joined = await joinHousehold(stored);
+      if (!joined.ok) {
+        setBusy(false);
+        return fail(joined.error); // stays here: fix the code or create a household
+      }
       await refreshMembership();
-      return;
+      return router.replace("/menu");
     }
-    if (!code) return router.replace("/bienvenue");
-    const joined = await joinHousehold(code);
-    if (!joined.ok) return router.replace(`/foyer/rejoindre?code=${code}`); // says why, lets you fix it
+    const household = await createHousehold(householdName.trim());
+    if (!household.ok) {
+      setBusy(false);
+      return fail(household.error);
+    }
+    setCreated(household.data);
     await refreshMembership();
-    router.replace("/menu");
+  }
+
+  function switchTo(join: boolean) {
+    setJoining(join);
+    setError(null);
   }
 
   if (created) return <HouseholdReady created={created} />;
@@ -174,7 +198,7 @@ export function FinishSignUp() {
             {MESSAGES.expired}
           </p>
           <Bouton
-            href={code ? `/inscription?code=${code}` : creating ? "/inscription/nouveau-foyer" : "/inscription"}
+            href={urlCode ? `/inscription?code=${urlCode}` : "/inscription"}
             variante="primaire"
             taille="L"
             className={styles.submit}
@@ -227,79 +251,108 @@ export function FinishSignUp() {
   if (phase !== "form" || !account) return <LoadingScreen label="Ouverture de ton compte…" />;
 
   const missing = error === "empty";
+  const found = joining && preview && preview.code === stored ? preview.household : null;
+  const codeInvalid = error === "code" || error === "badCode";
+  const submitLabel = busy
+    ? "Un instant…"
+    : joining
+      ? found
+        ? `Rejoindre ${found.name}`
+        : "Rejoindre le foyer"
+      : "Créer mon foyer";
 
   return (
-    <AuthFrame title="Finalise ton compte" intro={`${account.email} · adresse confirmée`} compact art={creating ? "planifier" : "simplifier"}>
+    <AuthFrame title="Finalise ton compte" intro={`${account.email} · adresse confirmée`} compact art={joining ? "simplifier" : "planifier"}>
       <form className={styles.form} onSubmit={submit} noValidate>
-        {found && <HouseholdFound household={found} />}
-        {codeRefused && (
-          <p className={styles.info}>
-            Ce code foyer ne marche plus. Finalise ton compte&nbsp;: tu pourras saisir un autre code juste après.
-          </p>
-        )}
-
         <div id="finaliser-erreur" className={styles.errorSlot}>
           {error && (
             <p key={attempt} className={styles.error} role="alert">
-              {missing
-                ? creating
-                  ? "Renseigne ton prénom, un mot de passe et le nom du foyer."
-                  : "Renseigne ton prénom et un mot de passe."
-                : (MESSAGES[error] ?? MESSAGES.unknown)}
+              {missing ? "Renseigne ton prénom et un mot de passe." : (MESSAGES[error] ?? MESSAGES.unknown)}
             </p>
           )}
         </div>
 
-        <AuthField
-          label="Prénom ou surnom"
-          autoComplete="given-name"
-          autoCapitalize="words"
-          hint="Affiché aux autres membres du foyer."
-          value={firstName}
-          onChange={(e) => {
-            setFirstName(e.target.value);
-            setError(null);
-          }}
-          invalid={missing && !firstName.trim()}
-          describedBy="finaliser-erreur"
-        />
+        {joining && (
+          <>
+            <AuthField
+              label="Code foyer"
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              placeholder="ex. 7Q4M-X2KP"
+              maxLength={11}
+              hint={urlCode ? "Le code que tu as saisi. Tu peux le corriger." : "Le code qu’on t’a donné."}
+              value={code}
+              onChange={(e) => {
+                setCode(formatCode(normalizeCode(e.target.value)));
+                setError(null);
+                asked.current = "";
+              }}
+              invalid={codeInvalid}
+              describedBy="finaliser-erreur"
+            />
+            {found && <HouseholdFound household={found} />}
+          </>
+        )}
 
-        <AuthField
-          label="Mot de passe"
-          password
-          autoComplete="new-password"
-          minLength={PASSWORD_MIN}
-          hint={`${PASSWORD_MIN} caractères minimum. Une phrase marche très bien : « tomates-du-jardin-2026 ».`}
-          value={password}
-          onChange={(e) => {
-            setPassword(e.target.value);
-            setError(null);
-          }}
-          invalid={(missing && !password) || error === "weakPassword"}
-          describedBy="finaliser-erreur"
-        />
+        {!accountDone && (
+          <>
+            <AuthField
+              label="Prénom ou surnom"
+              autoComplete="given-name"
+              autoCapitalize="words"
+              hint="Affiché aux autres membres du foyer."
+              value={firstName}
+              onChange={(e) => {
+                setFirstName(e.target.value);
+                setError(null);
+              }}
+              invalid={missing && !firstName.trim()}
+              describedBy="finaliser-erreur"
+            />
 
-        {creating && (
+            <AuthField
+              label="Mot de passe"
+              password
+              autoComplete="new-password"
+              minLength={PASSWORD_MIN}
+              hint={`${PASSWORD_MIN} caractères minimum. Une phrase marche très bien : « tomates-du-jardin-2026 ».`}
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setError(null);
+              }}
+              invalid={(missing && !password) || error === "weakPassword"}
+              describedBy="finaliser-erreur"
+            />
+          </>
+        )}
+
+        {!joining && (
           <AuthField
             label="Nom du foyer"
             autoComplete="off"
             autoCapitalize="words"
             maxLength={NAME_MAX}
             placeholder="Les Martin"
-            hint="Le nom que verront les membres. Modifiable plus tard."
+            hint="Pas de code ? Tu crées ton foyer et tu invites les autres ensuite."
             value={householdName}
             onChange={(e) => {
               setHouseholdName(e.target.value);
               setError(null);
             }}
-            invalid={missing && !householdName.trim()}
+            invalid={error === "householdName"}
             describedBy="finaliser-erreur"
           />
         )}
 
         <Bouton type="submit" variante="primaire" taille="L" className={styles.submit} disabled={busy}>
-          {busy ? "Un instant…" : creating ? "Créer mon foyer" : found ? `Rejoindre ${found.name}` : "Rejoindre le foyer"}
+          {submitLabel}
         </Bouton>
+
+        <button type="button" className={`${styles.link} ${styles.linkCentred}`} onClick={() => switchTo(!joining)}>
+          {joining ? "Je crée plutôt mon foyer" : "J’ai un code foyer, finalement"}
+        </button>
       </form>
     </AuthFrame>
   );

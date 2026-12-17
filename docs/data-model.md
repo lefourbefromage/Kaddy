@@ -205,7 +205,7 @@ function member(hid) {
 
 ## Account security (Firebase console and Google Cloud, free)
 - **Email enumeration protection** on (Authentication › Settings): sign-in errors stay « E-mail ou mot de passe incorrect » and « Mot de passe oublié » answers the same for every address.
-- **Email link (passwordless sign-in)** on (Authentication › Sign-in method › Email/Password): sign-up sends a link (`sendSignInLinkToEmail`, back to `/inscription/finaliser?code=…` or `?foyer=nouveau`); the link signs the new account in, then `updatePassword` and `updateProfile` give it its password and first name, so signing in afterwards stays email + password.
+- **Email link (passwordless sign-in)** on (Authentication › Sign-in method › Email/Password): sign-up sends a link (`sendSignInLinkToEmail`, back to `/inscription/finaliser`, with `?code=…` when one was typed); the link signs the new account in, then `updatePassword` and `updateProfile` give it its password and first name, so signing in afterwards stays email + password.
 - **Password:** 10 characters minimum, checked by the app (Firebase only enforces 6 unless a password policy is set in the console).
 - **Authorized domains:** the production Vercel domain and `localhost` only. Firebase accepts no wildcard: a Vercel preview URL must be added by hand to test sign-in there.
 - **API key** restricted to the same HTTP referrers in Google Cloud › Credentials.

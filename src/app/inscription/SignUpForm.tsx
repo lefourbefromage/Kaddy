@@ -11,7 +11,6 @@ import { useLeaveWhenSignedIn } from "@/components/auth/useLeaveWhenSignedIn";
 import { Bouton } from "@/components/ui/Bouton";
 import styles from "@/components/auth/authForm.module.css";
 
-type Mode = "join" | "create";
 type FormError = AuthError | "empty" | "code";
 
 const RESEND_WAIT_S = 60;
@@ -24,17 +23,14 @@ const MESSAGES: Partial<Record<FormError, string>> = {
   unknown: "L’envoi du lien n’a pas abouti. Réessaie dans un instant.",
 };
 
-const EMPTY: Record<Mode, string> = {
-  join: "Renseigne le code foyer et ton e-mail.",
-  create: "Renseigne ton e-mail.",
-};
 
 /**
- * Sign-up, step 1 (Figma « Auth · Rejoins ton foyer » / « Auth · Crée ton foyer »): the household code
- * and the email only. Kaddy sends a link; it opens /inscription/finaliser, which asks the first name
- * and password and then joins or creates the household. ?code= prefills the code (invitation link).
+ * Sign-up, step 1 (Figma « Auth · Créer un compte (e-mail + code facultatif) »): the email and,
+ * if someone invited you, the household code. Kaddy sends a link; it opens /inscription/finaliser,
+ * which asks the first name and password, then joins the household or creates one.
+ * ?code= prefills the code (invitation link).
  */
-export function SignUpForm({ mode }: { mode: Mode }) {
+export function SignUpForm() {
   useLeaveWhenSignedIn();
   const initialCode = useSearchParams().get("code") ?? "";
   const [code, setCode] = useState(formatCode(normalizeCode(initialCode)));
@@ -46,9 +42,8 @@ export function SignUpForm({ mode }: { mode: Mode }) {
   const [busy, setBusy] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
-  const join = mode === "join";
   const stored = normalizeCode(code);
-  const next = join ? `/inscription/finaliser?code=${stored}` : "/inscription/finaliser?foyer=nouveau";
+  const next = stored ? `/inscription/finaliser?code=${stored}` : "/inscription/finaliser";
 
   useEffect(() => {
     if (wait <= 0) return;
@@ -73,8 +68,8 @@ export function SignUpForm({ mode }: { mode: Mode }) {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if ((join && !stored) || !email.trim()) return fail("empty");
-    if (join && !isCodeShape(stored)) return fail("code");
+    if (!email.trim()) return fail("empty");
+    if (stored && !isCodeShape(stored)) return fail("code");
     await send();
   }
 
@@ -127,39 +122,20 @@ export function SignUpForm({ mode }: { mode: Mode }) {
 
   return (
     <AuthFrame
-      title={join ? "Rejoins ton foyer" : "Crée ton foyer"}
-      intro={join ? "Ton code foyer et ton e-mail, c’est tout." : "Commence par ton e-mail."}
+      title="Créer ton compte"
+      intro="Ton e-mail, et le code foyer si on t’en a donné un."
       compact
       backHref="/connexion"
-      art={join ? "simplifier" : "planifier"}
+      art="planifier"
     >
       <form className={styles.form} onSubmit={submit} noValidate>
         <div id="inscription-erreur" className={styles.errorSlot}>
           {error && (
             <p key={attempt} className={styles.error} role="alert">
-              {error === "empty" ? EMPTY[mode] : (MESSAGES[error] ?? MESSAGES.unknown)}
+              {error === "empty" ? "Renseigne ton e-mail." : (MESSAGES[error] ?? MESSAGES.unknown)}
             </p>
           )}
         </div>
-
-        {join && (
-          <AuthField
-            label="Code foyer"
-            autoComplete="off"
-            autoCapitalize="characters"
-            spellCheck={false}
-            placeholder="ex. 7Q4M-X2KP"
-            maxLength={11}
-            hint="Foyer privé : seuls ses membres voient son menu et sa liste."
-            value={code}
-            onChange={(e) => {
-              setCode(formatCode(normalizeCode(e.target.value)));
-              setError(null);
-            }}
-            invalid={(missing && !stored) || error === "code"}
-            describedBy="inscription-erreur"
-          />
-        )}
 
         <AuthField
           label="E-mail"
@@ -168,7 +144,7 @@ export function SignUpForm({ mode }: { mode: Mode }) {
           inputMode="email"
           autoCapitalize="none"
           spellCheck={false}
-          hint={join ? "On t’envoie un lien pour finaliser ton compte." : "On t’envoie un lien pour finaliser ton compte et ton foyer."}
+          hint="On t’envoie un lien pour finaliser ton compte."
           value={email}
           onChange={(e) => {
             setEmail(e.target.value);
@@ -178,29 +154,26 @@ export function SignUpForm({ mode }: { mode: Mode }) {
           describedBy="inscription-erreur"
         />
 
+        <AuthField
+          label="Code foyer (facultatif)"
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          placeholder="ex. 7Q4M-X2KP"
+          maxLength={11}
+          hint="Si on t’a invité. Sinon, tu créeras ton foyer à l’étape suivante."
+          value={code}
+          onChange={(e) => {
+            setCode(formatCode(normalizeCode(e.target.value)));
+            setError(null);
+          }}
+          invalid={error === "code"}
+          describedBy="inscription-erreur"
+        />
+
         <Bouton type="submit" variante="primaire" taille="L" className={styles.submit} disabled={busy}>
           {busy ? "Envoi du lien…" : "Recevoir mon lien"}
         </Bouton>
-
-        {join ? (
-          <>
-            <div className={styles.separator} aria-hidden="true" />
-            <div className={styles.alt}>
-              <h2 className={styles.altTitle}>Pas de code&nbsp;?</h2>
-              <p className={styles.text}>Crée ton foyer&nbsp;: tu pourras ensuite inviter les autres avec un code.</p>
-              <Bouton href="/inscription/nouveau-foyer" variante="secondaire" taille="L" className={styles.submit}>
-                Créer mon foyer
-              </Bouton>
-            </div>
-          </>
-        ) : (
-          <p className={styles.centred}>
-            Tu as un code foyer&nbsp;?
-            <Link href="/inscription" className={styles.link}>
-              Rejoindre ton foyer
-            </Link>
-          </p>
-        )}
 
         <p className={styles.centred}>
           Déjà un compte&nbsp;?
