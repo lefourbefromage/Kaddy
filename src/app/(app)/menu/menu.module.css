@@ -1,993 +1,1597 @@
-/* Menu: design/menu-desktop.html (7 day columns) + menu-mobile.html (day strip + one day). */
+/* Menu V2 (Figma « Desktop · Menu » 58:2065, « Desktop · Menu recette fermé » 109:475,
+   « Menu · Repas · nombre de personnes » 134:1074, « Mobile · Menu » 156:3936 / 138:1468,
+   « Mobile · Menu · Choisir une recette » 163:1205). V2 tokens only. */
 
 .srOnly {
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: -1px;
+  padding: 0;
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+  border: 0;
 }
 
-/* ---------- Week navigation ---------- */
-.weekNav {
+.mono {
+  font: var(--kd-mono-s);
+  color: var(--kd-encre-discrete);
+}
+
+.etiquette {
+  margin: 0;
+  font: var(--kd-mono-xs);
+  color: var(--kd-encre-discrete);
+}
+
+/* ================= Page ================= */
+
+.screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--kd-space-24);
+  color: var(--kd-encre);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-16);
+  min-width: 0;
+}
+
+.header {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--kd-space-16);
+}
+
+.title {
+  margin: 0;
+  font: var(--kd-titre-m);
+  letter-spacing: var(--kd-tracking-titre);
+  font-variation-settings: "wdth" 100;
+}
+
+.subtitle {
+  margin: var(--kd-space-4) 0 0;
+  font: var(--kd-mono-xs);
+  color: var(--kd-encre-douce);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kd-space-12);
+}
+
+.toolButton,
+.roundButton {
+  display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 3px;
-  background: var(--kd-surface);
-  border-radius: var(--kd-radius-pill);
+  justify-content: center;
+  gap: var(--kd-space-8);
+  flex: none;
+  border: 1px solid var(--kd-filet-fort);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-blanc);
+  color: var(--kd-encre);
+  font: var(--kd-texte-m-fort);
+  cursor: pointer;
+  transition: background var(--kd-dur-feedback) var(--kd-ease-out);
+}
+
+.toolButton {
+  min-height: var(--kd-target);
+  padding: 0 var(--kd-space-20);
+}
+
+.roundButton {
+  width: var(--kd-target);
+  height: var(--kd-target);
+  padding: 0;
+}
+
+.toolButton[aria-pressed="true"] {
+  background: var(--kd-fond-creux);
+}
+
+.toolButton:disabled,
+.roundButton:disabled {
+  opacity: var(--kd-opacity-done);
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .toolButton:not(:disabled):hover,
+  .roundButton:not(:disabled):hover {
+    background: var(--kd-fond-creux);
+  }
+}
+
+/* « ‹ Cette semaine › » */
+.weekNav {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-4);
+  min-height: var(--kd-target);
+  padding: 0 var(--kd-space-4);
+  border: 1px solid var(--kd-filet-fort);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-blanc);
 }
 
 .weekArrow {
   display: grid;
   place-items: center;
-  width: var(--kd-target);
-  height: var(--kd-target);
+  width: var(--kd-bouton-s);
+  height: var(--kd-bouton-s);
+  padding: 0;
   border: 0;
-  border-radius: var(--kd-radius-pill);
-  background: var(--kd-track);
-  color: var(--kd-ink);
+  border-radius: var(--kd-radius-pilule);
+  background: transparent;
+  color: var(--kd-encre);
   cursor: pointer;
-}
-
-.weekArrow svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.weekArrow:hover {
-  background: var(--kd-lavender-soft);
 }
 
 .weekLabel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 112px;
-  padding: 0 var(--kd-space-2);
+  min-width: 128px;
+  text-align: center;
+  font: var(--kd-texte-m-fort);
 }
 
-.weekRange {
-  font: var(--kd-text-body-medium);
-  font-family: var(--font-display);
-  font-weight: 800;
-  white-space: nowrap;
-}
+/* ================= Desktop agenda ================= */
 
-.weekRelative {
-  font: var(--kd-text-caption);
-  font-weight: 600;
-  color: var(--kd-text-muted);
-}
-
-/* Back to this week: a filled lavender pill, so it reads as a button next to the arrows. */
-.backToday {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: var(--kd-target);
-  padding: 0 14px 0 var(--kd-space-3);
-  border: 0;
-  border-radius: var(--kd-radius-pill);
-  background: var(--kd-lavender-soft);
-  color: var(--kd-violet-deep);
-  font: var(--kd-text-body-medium);
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.backToday svg {
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.backToday:hover {
-  background: var(--kd-lavender);
-}
-
-/* "Partager": a white pill like the week navigation, on the paper background. */
-.shareButton {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--kd-space-2);
-  height: calc(var(--kd-target) + 6px);
-  padding: 0 var(--kd-space-5) 0 var(--kd-space-4);
-  border: 0;
-  border-radius: var(--kd-radius-pill);
-  background: var(--kd-surface);
-  color: var(--kd-ink);
-  font: var(--kd-text-body-medium);
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.shareButton svg {
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.shareButton:hover:not(:disabled) {
-  background: var(--kd-lavender-soft);
-}
-
-.shareButton:disabled {
-  color: var(--kd-text-faint);
-  cursor: default;
-}
-
-/* ---------- Mobile day strip ---------- */
-.dayTabs {
+.agenda {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: var(--kd-space-1);
+  grid-template-columns: 44px repeat(7, minmax(0, 1fr));
+  border-top: 1px solid var(--kd-filet);
 }
 
-.dayTab {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--kd-space-1);
-  height: 74px;
-  border: 0;
-  border-radius: var(--kd-radius-md);
-  background: var(--kd-surface);
-  color: var(--kd-ink);
-  cursor: pointer;
+/* The agenda's width depends on the sidebar and the Recettes panel: it adapts to its own width. */
+.agendaWrap {
+  container-type: inline-size;
 }
 
-.dayTabToday {
-  box-shadow: inset 0 0 0 2px var(--kd-violet);
+.agendaHead,
+.agendaRow {
+  display: contents;
 }
 
-.dayTab[aria-selected="true"] {
-  background: var(--kd-ink);
-  color: var(--kd-surface);
-  box-shadow: none;
-}
-
-.dayTabShort {
-  font: var(--kd-text-caption);
-}
-
-.dayTabNum {
-  font: var(--kd-text-headline-sm);
-  line-height: 1;
-}
-
-.dayTabDots {
-  display: flex;
-  gap: 2px;
-}
-
-.dayTabDots span {
-  width: 5px;
-  height: 5px;
-  border-radius: var(--kd-radius-pill);
-}
-
-.dayTabDots .dayTabDotEmpty {
-  background: var(--kd-dot-empty);
-}
-
-.dayTab[aria-selected="true"] .dayTabDotEmpty {
-  background: var(--kd-dot-empty-on-ink);
-}
-
-/* ---------- Week grid / day ---------- */
-.week {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.grid {
-  display: grid;
-  gap: var(--kd-space-3);
-}
-
-.day {
-  display: none;
-  flex-direction: column;
-  gap: 10px;
-  /* backwards, not both: a filled-in opacity keeps a stacking context that traps the
-     slot suggestions under the summary below. */
-  animation: fade var(--kd-dur-state) var(--kd-ease-out) backwards;
-}
-
-.daySelected {
-  display: flex;
-}
-
-@keyframes fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+.mealLabelCorner {
+  display: block;
 }
 
 .dayHead {
   display: flex;
-  flex-direction: column;
-  gap: var(--kd-space-2);
-  padding: 0 var(--kd-space-1);
+  align-items: center;
+  min-height: 52px;
+  padding: 0 var(--kd-space-12);
+  font: var(--kd-mono-s);
+  color: var(--kd-encre-douce);
 }
 
-.dayTitle {
-  display: none;
+.dayHead:nth-child(2) {
+  padding-left: var(--kd-space-12);
 }
 
-.dayHeading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--kd-space-2);
-  font: var(--kd-text-headline);
+.todayPill {
+  padding: var(--kd-space-2) var(--kd-space-8);
+  border-radius: var(--kd-radius-s);
+  background: var(--kd-jaune-cta);
+  color: var(--kd-encre);
+  font: var(--kd-mono-m);
 }
 
-.todayBadge {
-  padding: var(--kd-space-1) 10px;
-  border-radius: var(--kd-radius-pill);
-  background: var(--kd-violet);
-  color: var(--kd-surface);
-  font: var(--kd-text-caption);
-  font-weight: 800;
+.mealLabel {
+  padding-top: var(--kd-space-20);
+  font: var(--kd-mono-xs);
+  color: var(--kd-encre-discrete);
 }
 
-.dots {
-  display: flex;
-  gap: var(--kd-space-1);
-}
-
-.dot,
-.dotEmpty {
-  flex: none;
-  width: 12px;
-  height: 12px;
-  border-radius: var(--kd-radius-pill);
-}
-
-.dotEmpty {
-  border: 1.5px dashed var(--kd-dot-empty-stroke);
-}
-
-/* Mobile shows the strip instead of the per-day dots. */
-.day .dots {
-  display: none;
-}
-
-/* ---------- Slots ---------- */
-.slot {
+.agendaCell {
   position: relative;
-  width: 100%;
-  min-height: 104px;
   display: flex;
   flex-direction: column;
-  gap: var(--kd-space-2);
-  padding: 14px 14px 14px 18px;
-  border: 0;
-  border-radius: var(--kd-radius-lg);
-  color: var(--kd-ink);
-  text-align: left;
-  font: inherit;
+  min-height: 236px;
+  padding: var(--kd-space-12) var(--kd-space-8);
+  border-left: 1px solid var(--kd-filet);
+  transition: background var(--kd-dur-feedback) var(--kd-ease-out);
 }
 
-.slotEmpty {
-  border: 2px dashed var(--kd-stroke-dashed);
-  background: transparent;
-  cursor: pointer;
+.agendaRow + .agendaRow > .agendaCell,
+.agendaRow + .agendaRow > .mealLabel {
+  border-top: 1px solid var(--kd-filet);
 }
 
-.slotEmpty:hover {
-  background: var(--kd-surface-subtle);
+.agendaRow + .agendaRow > .agendaCell {
+  min-height: 260px;
 }
 
-.slotPlaceholder {
-  font: var(--kd-text-title);
-  font-weight: 600;
-  color: var(--kd-text-faint);
+@container (min-width: 960px) {
+  .agenda {
+    grid-template-columns: 56px repeat(7, minmax(0, 1fr));
+  }
+
+  .agendaCell {
+    padding: var(--kd-space-16) var(--kd-space-12);
+  }
 }
 
-.slotEditing {
-  border: 2px solid var(--kd-violet);
-  background: var(--kd-surface);
-  cursor: text;
+.agendaToday {
+  background: var(--kd-brume);
 }
 
-.editingLabel {
-  color: var(--kd-violet);
+/* hover, or keyboard focus only: a mouse click leaves focus behind and must not keep a meal lit */
+.agendaCell:hover,
+.agendaCell:has(:focus-visible) {
+  background: var(--kd-fond-creux);
 }
 
-.slotInput {
-  width: 100%;
+.agendaToday:hover,
+.agendaToday:has(:focus-visible) {
+  background: var(--kd-brume);
+}
+
+/* ================= Meal cell ================= */
+
+.cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 5px; /* Figma: dish cards stacked 5px apart */
   min-width: 0;
-  height: 30px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font: var(--kd-text-title);
-  font-weight: 600;
-  color: var(--kd-ink);
-  caret-color: var(--kd-violet);
-  outline: none;
+  border-radius: var(--kd-radius-m);
 }
 
-.flexFill {
+/* the meal fills its agenda cell, so a dragged card can be dropped anywhere in it */
+.agendaCell > .cell {
   flex: 1;
 }
 
-.resteButton {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 30px;
-  padding: 0 11px 0 9px;
-  border: 0;
-  border-radius: var(--kd-radius-pill);
-  background: var(--kd-field);
-  color: var(--kd-ink);
-  font: var(--kd-text-body-small);
-  font-weight: 700;
-  cursor: pointer;
+.cellOver {
+  outline: 2px dashed var(--kd-violet);
+  outline-offset: 4px;
+  background: var(--kd-brume);
 }
 
-.resteButton:hover {
-  background: var(--kd-track);
-}
-
-.refresh {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* Suggestions under the slot input */
-.suggestions {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: -2px;
-  z-index: 6;
-  width: calc(100% + 4px);
-  min-width: 220px;
-  max-width: 320px;
-  margin: 0;
-  padding: 6px;
-  overflow-y: auto; /* max-height set by useDropdownSpace */
-  overscroll-behavior: contain;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  background: var(--kd-surface);
-  border-radius: var(--kd-radius-md);
-  box-shadow: var(--kd-shadow-float);
-}
-
-/* Not enough room below (bottom bar, keyboard): opens above the slot. */
-.suggestions[data-up] {
-  top: auto;
-  bottom: calc(100% + 6px);
-}
-
-.suggestion {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1px;
-  min-height: var(--kd-target);
-  padding: 6px 10px;
-  border-radius: var(--kd-radius-sm);
-  cursor: pointer;
-}
-
-.suggestion[aria-selected="true"] {
-  background: var(--kd-lavender-soft);
-}
-
-.suggestionLabel {
-  font: var(--kd-text-body);
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
-.suggestionHint {
-  font: var(--kd-text-body-small);
-  color: var(--kd-text-muted);
-}
-
-/* "Reste de quel plat ?" dialog */
-.leftoverHead {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--kd-space-3);
-  padding: var(--kd-space-5) var(--kd-space-5) var(--kd-space-3);
-}
-
-.leftoverHeadText {
-  display: flex;
-  flex-direction: column;
-  gap: var(--kd-space-1);
-  min-width: 0;
-}
-
-.leftoverTitle {
-  font: var(--kd-text-headline);
-  letter-spacing: var(--kd-tracking-display);
-  font-variation-settings: "wdth" var(--kd-wdth-display);
-}
-
-.leftoverClose {
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: var(--kd-target);
-  height: var(--kd-target);
-  border: 0;
-  border-radius: var(--kd-radius-pill);
-  background: var(--kd-field);
-  cursor: pointer;
-}
-
-.leftoverClose svg {
-  fill: none;
-  stroke: var(--kd-ink);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-}
-
-.leftoverList {
-  margin: 0;
-  padding: 0 var(--kd-space-5) var(--kd-space-5);
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: var(--kd-space-2);
-}
-
-.leftoverOption {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  min-height: var(--kd-target);
-  padding: var(--kd-space-3) var(--kd-space-4);
-  border: 0;
-  border-radius: var(--kd-radius-md);
-  background: var(--kd-field);
-  color: var(--kd-ink);
-  text-align: left;
-  cursor: pointer;
-}
-
-.leftoverOption:hover {
-  background: var(--kd-lavender-mist);
-}
-
-.leftoverDish {
-  font: var(--kd-text-title);
-  overflow-wrap: anywhere;
-}
-
-.leftoverWhen {
-  font: var(--kd-text-body-small);
-  color: var(--kd-text-muted);
-}
-
-.leftoverNone {
-  padding: 0 var(--kd-space-5) var(--kd-space-5);
-  font: var(--kd-text-body);
-  color: var(--kd-text-muted);
-}
-
-/* Filled */
-.slotFilled {
-  --slot-bg: var(--kd-surface);
-  background: var(--slot-bg);
-}
-
-/* Leftovers: the same card with a hint of lavender, whatever the card colour. */
-.slotLeftover {
-  background: color-mix(in srgb, var(--slot-bg) 55%, var(--kd-lavender-mist));
-}
-
-/* "Fait": the meal fades out, the ticked button keeps full strength. */
-.slotDone {
-  background: color-mix(in srgb, var(--slot-bg) 50%, transparent);
-}
-
-.slotDone > :not(.slotActions) {
-  opacity: var(--kd-opacity-done);
-}
-
-/* Its buttons step aside: hidden, back on hover or keyboard focus. Touch screens have no
-   hover, so there they stay, faded like the meal. */
-.slotDone .slotActions {
-  transition: opacity var(--kd-dur-feedback) var(--kd-ease-out);
-}
-
-@media (hover: hover) {
-  .slotDone .slotActions {
-    opacity: 0;
-  }
-
-  .slotDone:hover .slotActions,
-  .slotDone:focus-within .slotActions {
-    opacity: 1;
-  }
-}
-
-@media (hover: none) {
-  .slotDone .slotActions {
-    opacity: var(--kd-opacity-done);
-  }
-}
-
-/* Drag & drop: the dragged meal fades, the slot under the pointer turns lavender with a violet ring. */
-.slotFilled[draggable="true"] {
-  cursor: grab;
-}
-
-.slotDragging {
-  opacity: var(--kd-opacity-done);
-}
-
-/* The copy following the pointer (dragGhost.ts): it floats, so it takes the floating shadow. */
+/* The copy following the pointer while dragging (dragGhost.ts): it lifts and tilts with the
+   pointer's speed. It floats, so it takes the floating shadow. */
 .dragGhost {
   position: fixed;
   z-index: 50;
   margin: 0;
   pointer-events: none;
-  box-shadow: var(--kd-shadow-float);
+  background: var(--kd-blanc);
+  border-radius: var(--kd-radius-m);
+  box-shadow: var(--kd-ombre-flottante);
   will-change: transform;
 }
 
-.slot.slotDropTarget {
-  border-color: var(--kd-violet);
-  background: var(--kd-lavender-mist);
-  box-shadow: var(--kd-ring-drop);
-  animation: wiggle var(--kd-dur-wiggle) var(--kd-ease-out) infinite;
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--kd-space-8);
+  min-width: 0;
+  padding: var(--kd-space-12);
+  border: 1px solid var(--kd-filet);
+  border-radius: var(--kd-radius-m);
+  background: var(--kd-blanc);
 }
 
-/* The slot under a dragged meal sways gently: "drop it here". */
-@keyframes wiggle {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(-1.2deg); }
-  75% { transform: rotate(1.2deg); }
+.card[draggable="true"] {
+  cursor: grab;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  /* Still: the lavender fill and the violet ring say it alone. */
-  .slot.slotDropTarget {
-    animation: none;
+.cardInner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--kd-space-8);
+  min-width: 0;
+  width: 100%;
+}
+
+.cardSide {
+  padding-block: var(--kd-space-8);
+}
+
+.cardLeftover {
+  background: var(--kd-fond-creux);
+}
+
+.cardDone {
+  border-color: var(--kd-violet-casquette);
+  background: var(--kd-brume);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kd-space-4);
+  font: var(--kd-mono-xxs);
+  color: var(--kd-violet);
+}
+
+.cardOpen {
+  display: flex;
+  align-items: baseline;
+  gap: var(--kd-space-8);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+}
+
+button.cardOpen {
+  cursor: pointer;
+}
+
+button.cardOpen::after {
+  /* the whole card opens the recipe; the action buttons sit above this layer */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+button.cardOpen:focus-visible {
+  outline: none;
+}
+
+button.cardOpen:focus-visible::after {
+  outline: var(--kd-focus);
+  outline-offset: 2px;
+}
+
+.cardDot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--kd-filet-fort);
+  transform: translateY(-1px);
+}
+
+.cardName {
+  font: var(--kd-texte-s-fort);
+  color: var(--kd-encre);
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.cardNameSide {
+  font: var(--kd-texte-xs);
+  font-weight: 500;
+  color: var(--kd-encre-douce);
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.people {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kd-space-4);
+  padding: var(--kd-space-2) var(--kd-space-8);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-brume);
+  color: var(--kd-violet);
+  font: var(--kd-mono-xxs);
+}
+
+.cardDone .people {
+  background: var(--kd-blanc);
+}
+
+.dots {
+  display: inline-flex;
+  gap: var(--kd-space-4);
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+/* « + Ajouter » of an empty meal and « + Ajouter un plat » under the dishes: one sober doux S button */
+.addDish {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--kd-space-8);
+  min-height: var(--kd-bouton-s);
+  padding: 0 var(--kd-space-12);
+  border: 0;
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-lavande);
+  color: var(--kd-violet);
+  font: var(--kd-texte-s-fort);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .agendaCell .addDish {
+    opacity: 0;
+    transition: opacity var(--kd-dur-feedback) var(--kd-ease-out);
+  }
+
+  .agendaCell:hover .addDish,
+  .agendaCell:has(:focus-visible) .addDish,
+  .agendaCell:has([aria-expanded="true"]) .addDish {
+    opacity: 1;
   }
 }
 
-.doneButton {
+/* Floating bar over a meal: Valider · Recette · « … » */
+.actionBar {
+  position: absolute;
+  bottom: calc(100% - var(--kd-space-4)); /* just above its dish card, never over its name */
+  right: var(--kd-space-4);
+  z-index: 3;
+  display: flex;
+  gap: var(--kd-space-2);
+  padding: var(--kd-space-2);
+  border: 1px solid var(--kd-filet);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-blanc);
+  box-shadow: var(--kd-ombre-popover);
+}
+
+@media (hover: hover) {
+  .actionBar {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--kd-dur-feedback) var(--kd-ease-out);
+  }
+
+  /* each dish card has its own bar: only the hovered (or keyboard-focused) dish shows it */
+  .card:hover > .actionBar,
+  .card:has(:focus-visible) > .actionBar,
+  .actionBar:has([aria-expanded="true"]) {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.actionButton,
+.moreButton {
   display: grid;
   place-items: center;
-  width: var(--kd-target);
-  height: var(--kd-target);
+  width: var(--kd-bouton-s);
+  height: var(--kd-bouton-s);
+  padding: 0;
   border: 0;
-  border-radius: var(--kd-radius-pill);
-  background: var(--kd-field);
-  color: var(--kd-text-faint);
+  border-radius: var(--kd-radius-pilule);
+  background: transparent;
+  color: var(--kd-encre-douce);
   cursor: pointer;
-  transition: background var(--kd-dur-feedback) var(--kd-ease-out), color var(--kd-dur-feedback) var(--kd-ease-out);
 }
 
-.doneButton svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.actionButton[aria-pressed="true"] {
+  background: var(--kd-lavande);
+  color: var(--kd-violet);
 }
 
-.doneButton:hover {
-  color: var(--kd-ink);
-}
-
-/* Ticked: a plain undo button, like the eye. */
-.doneButton[aria-pressed="true"] {
-  color: var(--kd-ink);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .doneButton,
-  .slotDone .slotActions {
-    transition: none;
+@media (hover: hover) {
+  .actionButton:hover,
+  .moreButton:hover {
+    background: var(--kd-fond-creux);
+    color: var(--kd-encre);
   }
 }
 
-.slotTop {
+.moreWrap {
+  position: relative;
+}
+
+/* ---- « … » menu ---- */
+.slotMenu {
+  position: absolute;
+  top: calc(100% + var(--kd-space-4));
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: 264px;
+  padding: var(--kd-space-8) 0;
+  border: 1px solid var(--kd-filet);
+  border-radius: var(--kd-radius-l);
+  background: var(--kd-blanc);
+  box-shadow: var(--kd-ombre-popover);
+  animation: pop var(--kd-dur-state) var(--kd-ease-out) both;
+}
+
+.peopleRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--kd-space-1);
+  gap: var(--kd-space-12);
+  padding: var(--kd-space-4) var(--kd-space-12) var(--kd-space-8);
 }
 
-.restePill {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--kd-space-1);
-  height: 22px;
-  padding: 0 var(--kd-space-2);
-  border-radius: var(--kd-radius-pill);
-  background: var(--kd-lavender-soft);
-  color: var(--kd-violet-deep);
-  font: var(--kd-text-caption);
-}
-
-.dishRow {
+.peopleText {
   display: flex;
-  align-items: flex-start;
-  gap: 6px;
+  flex-direction: column;
 }
 
-.dish {
+.peopleTitle {
+  font: var(--kd-texte-m);
+}
+
+.peopleSub {
+  font: var(--kd-mono-xxs);
+  color: var(--kd-encre-discrete);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-4);
+  padding: var(--kd-space-2);
+  border: 1px solid var(--kd-filet);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-fond-creux);
+}
+
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: var(--kd-bouton-s);
+  height: var(--kd-bouton-s);
+  padding: 0;
+  border: 0;
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-blanc);
+  box-shadow: var(--kd-ombre-legere);
+  color: var(--kd-encre);
+  cursor: pointer;
+}
+
+.stepper button:disabled {
+  opacity: var(--kd-opacity-done);
+  cursor: default;
+}
+
+.stepper output {
+  min-width: 24px;
+  text-align: center;
+  font: var(--kd-mono-m);
+  color: var(--kd-violet);
+}
+
+.menuRule {
+  height: 1px;
+  margin: var(--kd-space-4) var(--kd-space-12);
+  background: var(--kd-filet);
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--kd-target-compact);
+  padding: 0 var(--kd-space-12);
+  border: 0;
+  background: none;
+  color: var(--kd-encre);
+  font: var(--kd-texte-m);
+  text-align: left;
+  cursor: pointer;
+}
+
+.menuSub {
+  padding-left: var(--kd-space-24);
+  color: var(--kd-encre-douce);
+}
+
+.menuDanger {
+  color: var(--kd-orange-texte);
+}
+
+@media (hover: hover) {
+  .menuItem:hover {
+    background: var(--kd-fond-creux);
+  }
+}
+
+.menuItem:focus-visible {
+  outline-offset: -3px;
+}
+
+/* ---- « Ajouter » popover (Figma « Menu · Ajouter un repas ») ---- */
+.picker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  width: 340px;
+  padding: var(--kd-space-12) var(--kd-space-12) var(--kd-space-8);
+  border: 1px solid var(--kd-filet);
+  border-radius: var(--kd-radius-l);
+  background: var(--kd-blanc);
+  box-shadow: var(--kd-ombre-popover);
+  animation: pop var(--kd-dur-state) var(--kd-ease-out) both;
+}
+
+.agendaCell:nth-child(n + 7) .picker {
+  left: auto;
+  right: 0;
+}
+
+.pickerEtiquette {
+  margin: 0 var(--kd-space-4) var(--kd-space-8);
+  font: var(--kd-mono-etiquette);
+  letter-spacing: var(--kd-tracking-etiquette);
+  color: var(--kd-encre-discrete);
+}
+
+.pickerSearch {
+  border: 1.5px solid var(--kd-violet);
+}
+
+.pickerList {
+  display: flex;
+  flex-direction: column;
+  max-height: 360px;
+  overflow-y: auto;
+  margin-top: var(--kd-space-12);
+}
+
+.pickerSection + .pickerSection {
+  margin-top: var(--kd-space-4);
+  padding-top: var(--kd-space-8);
+  border-top: 1px solid var(--kd-filet);
+}
+
+.pickerSectionTitle {
+  margin: 0 var(--kd-space-4) var(--kd-space-4);
+  font: var(--kd-mono-etiquette);
+  letter-spacing: var(--kd-tracking-etiquette);
+  text-transform: uppercase;
+  color: var(--kd-encre-discrete);
+}
+
+.pickerOption {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-12);
+  min-height: 52px;
+  padding: var(--kd-space-8);
+  border-radius: var(--kd-radius-m);
+  cursor: pointer;
+}
+
+.pickerOption[aria-selected="true"] {
+  background: var(--kd-brume);
+}
+
+.pickerText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-4);
+  min-width: 0;
+  flex: 1;
+}
+
+.pickerTitle {
+  font: var(--kd-texte-m);
+  color: var(--kd-encre);
+}
+
+.pickerTitle u {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.pickerSub {
+  font: var(--kd-mono-xxs);
+  color: var(--kd-encre-discrete);
+}
+
+.pickerIcon,
+.leftoverIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--kd-radius-s);
+  background: var(--kd-brume);
+  color: var(--kd-violet);
+}
+
+.leftoverIcon {
+  width: 44px;
+  height: 44px;
+}
+
+.pickerEnter {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 20px;
+  border: 1px solid var(--kd-filet-fort);
+  border-radius: var(--kd-radius-xs);
+  font: var(--kd-mono-xxs);
+  color: var(--kd-encre-discrete);
+}
+
+.pickerEmpty {
+  margin: var(--kd-space-8) var(--kd-space-4);
+  font: var(--kd-texte-xs);
+  color: var(--kd-encre-discrete);
+}
+
+.pickerKeys {
+  margin: var(--kd-space-8) var(--kd-space-4) 0;
+  padding-top: var(--kd-space-8);
+  border-top: 1px solid var(--kd-filet);
+  font: var(--kd-mono-xxs);
+  color: var(--kd-encre-discrete);
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ================= Recipes panel / sheet ================= */
+
+.panel {
+  position: sticky;
+  top: var(--kd-space-16);
+  align-self: start;
+  max-height: calc(100dvh - var(--kd-space-32));
+  overflow-y: auto;
+  padding-left: var(--kd-space-20);
+  border-left: 1px solid var(--kd-filet);
+}
+
+.recipes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+}
+
+.recipesSheet {
+  padding: 0 var(--kd-space-16) var(--kd-space-24);
+}
+
+.recipesSearch {
+  display: flex;
+  gap: var(--kd-space-8);
+}
+
+.searchField {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-8);
   flex: 1;
   min-width: 0;
-  font: var(--kd-text-title-lg);
+  min-height: var(--kd-target);
+  padding: 0 var(--kd-space-12);
+  border: 1px solid var(--kd-filet-fort);
+  border-radius: var(--kd-radius-m);
+  background: var(--kd-blanc);
+  color: var(--kd-encre-discrete);
+}
+
+.searchField:focus-within {
+  border-color: var(--kd-violet);
+}
+
+.searchField input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--kd-encre);
+  font: var(--kd-mono-champ);
+}
+
+.searchField input::placeholder {
+  color: var(--kd-encre-discrete);
+}
+
+.randomButton {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  min-height: var(--kd-target);
+  border: 1px solid var(--kd-filet-fort);
+  border-radius: var(--kd-radius-m);
+  background: var(--kd-blanc);
+  color: var(--kd-encre);
+  cursor: pointer;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kd-space-8);
+}
+
+.chip {
+  position: relative;
+  min-height: var(--kd-bouton-s);
+  padding: 0 var(--kd-space-12);
+  border: 1px solid var(--kd-filet);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-blanc);
+  color: var(--kd-encre);
+  font: var(--kd-texte-xs-fort);
+  cursor: pointer;
+}
+
+/* « Restes · N »: the loop icon set off from its label */
+.chipIcon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kd-space-4);
+}
+
+.chip::after {
+  /* 44px hit area */
+  content: "";
+  position: absolute;
+  inset: calc((100% - var(--kd-target)) / 2) 0; /* 44px hit area, whatever the chip height */
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--kd-encre);
+  background: var(--kd-fond-creux);
+}
+
+.chipGroup[aria-pressed="true"] {
+  border-color: var(--dot);
+  background: var(--fond);
+  color: var(--texte);
+}
+
+.recipesHint {
+  margin: 0;
+  font: var(--kd-texte-xs);
+  color: var(--kd-encre-douce);
+}
+
+.recipesCount {
+  margin: var(--kd-space-4) 0 0;
+  font: var(--kd-mono-etiquette);
+  letter-spacing: var(--kd-tracking-etiquette);
+  text-transform: uppercase;
+  color: var(--kd-encre-discrete);
+}
+
+.recipeList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recipeRow {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-4);
+  border-radius: var(--kd-radius-m);
+}
+
+.recipesSheet .recipeRow + .recipeRow {
+  border-top: 1px solid var(--kd-filet);
+}
+
+/* in the sheet the rows are a ruled list: square corners, so the rules meet the edges */
+.recipesSheet .recipeRow,
+.recipesSheet .recipeButton {
+  border-radius: 0;
+}
+
+.recipeRow[draggable="true"] {
+  cursor: grab;
+}
+
+.grip {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 12px;
+  fill: var(--kd-filet-fort);
+}
+
+.recipeButton {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-12);
+  flex: 1;
+  min-width: 0;
+  min-height: 60px;
+  padding: var(--kd-space-8) var(--kd-space-4);
+  border: 0;
+  border-radius: var(--kd-radius-m);
+  background: none;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .recipeRow:hover {
+    background: var(--kd-fond-creux);
+  }
+}
+
+.thumb {
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--kd-radius-s);
+}
+
+.thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.recipeText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-2);
+  flex: 1;
+  min-width: 0;
+}
+
+.recipeTitle {
+  font: var(--kd-texte-m-fort);
+  color: var(--kd-encre);
+}
+
+.recipeWhen {
+  font: var(--kd-mono-xxs);
+  color: var(--kd-encre-discrete);
+}
+
+.plusRound {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-lavande);
+  color: var(--kd-violet);
+}
+
+.recipeButton:focus-visible .plusRound {
+  background: var(--kd-encre);
+  color: var(--kd-blanc);
+}
+
+.recipesEmpty {
+  margin: 0;
+  font: var(--kd-texte-xs);
+  color: var(--kd-encre-discrete);
+}
+
+/* ================= Sheets and dialogs ================= */
+
+.sheetHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--kd-space-16);
+  padding: var(--kd-space-12) var(--kd-space-16) var(--kd-space-16);
+}
+
+.sheetEtiquette {
+  margin: 0;
+  font: var(--kd-mono-etiquette);
+  letter-spacing: var(--kd-tracking-etiquette);
+  text-transform: uppercase;
+  color: var(--kd-violet);
+}
+
+.sheetTitle {
+  margin: var(--kd-space-4) 0 0;
+  font: var(--kd-titre-xs);
+  letter-spacing: var(--kd-tracking-titre);
+}
+
+.sheetClose {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--kd-target);
+  height: var(--kd-target);
+  padding: 0;
+  border: 1px solid var(--kd-filet-fort);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-blanc);
+  color: var(--kd-encre);
+  cursor: pointer;
+}
+
+.slotPicker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-8);
+  padding: 0 var(--kd-space-16) var(--kd-space-24);
+}
+
+.slotPickerWeek {
+  justify-content: space-between;
+  margin: 0 var(--kd-space-16) var(--kd-space-16);
+}
+
+.slotPickerDay {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  align-items: center;
+  gap: var(--kd-space-8);
+}
+
+.slotPickerDayName {
+  margin: 0;
+  font: var(--kd-mono-xs);
+  color: var(--kd-encre-douce);
+}
+
+.slotPickerMeals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--kd-space-8);
+}
+
+.slotPickerOption {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--kd-space-2);
+  min-height: 52px;
+  padding: var(--kd-space-8) var(--kd-space-12);
+  border: 1px solid var(--kd-filet);
+  border-radius: var(--kd-radius-m);
+  background: var(--kd-blanc);
+  color: var(--kd-encre);
+  text-align: left;
+  cursor: pointer;
+}
+
+.slotPickerOption:disabled {
+  background: var(--kd-fond-creux);
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .slotPickerOption:not(:disabled):hover {
+    border-color: var(--kd-violet);
+  }
+}
+
+.slotPickerMeal {
+  font: var(--kd-texte-s-fort);
+}
+
+.slotPickerHint {
+  font: var(--kd-mono-xxs);
+  color: var(--kd-encre-discrete);
   overflow-wrap: anywhere;
 }
 
-.slotSub {
-  font: var(--kd-text-body-small);
-  color: var(--kd-text-muted);
+/* ================= Bilan + Ce soir ================= */
+
+.bottom {
+  display: grid;
+  gap: var(--kd-space-16);
+  margin-top: var(--kd-space-16);
 }
 
-.slotActions {
-  margin-top: auto;
+.bilanWrap {
+  container-type: inline-size;
+}
+
+.bilan {
+  display: grid;
+  gap: var(--kd-space-24);
+  padding: var(--kd-space-24);
+  border: 1px solid var(--kd-filet);
+  border-radius: var(--kd-radius-xl);
+  background: var(--kd-blanc);
+}
+
+.bilanWeek,
+.bilanPlate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+  min-width: 0;
+}
+
+.bilanHeadline {
+  margin: 0 0 var(--kd-space-8);
+  font: var(--kd-titre-xs);
+  letter-spacing: var(--kd-tracking-titre);
+}
+
+.bilanProgress {
+  display: flex;
+  justify-content: space-between;
+  font: var(--kd-texte-s);
+  color: var(--kd-encre-douce);
+}
+
+.bilanProgress .mono {
+  color: var(--kd-encre);
+}
+
+.bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-fond-creux);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--kd-violet-casquette);
+  transition: width var(--kd-dur-state) var(--kd-ease-out);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: var(--kd-space-8) 0 0;
+}
+
+.stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  padding-left: var(--kd-space-16);
+  border-left: 1px solid var(--kd-filet);
+}
+
+.stats div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.stats dt {
+  font: var(--kd-texte-xs);
+  color: var(--kd-encre-douce);
+}
+
+.stats dd {
+  margin: 0;
+  font: var(--kd-mono-xl);
+}
+
+.plateHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.plateTitle {
+  margin: 0;
+  font: var(--kd-texte-m-fort);
+}
+
+.plateBar {
+  display: flex;
+  gap: 3px;
+  height: 12px;
+}
+
+.plateBar span {
+  border-radius: var(--kd-radius-xs);
+}
+
+.plateBarEmpty {
+  flex: 1;
+  background: var(--kd-fond-creux);
+}
+
+.plateLegend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--kd-space-8) var(--kd-space-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plateLegend li {
   display: flex;
   align-items: center;
-  gap: var(--kd-space-1);
+  gap: var(--kd-space-8);
+  font: var(--kd-texte-s);
 }
 
-.eye {
-  display: grid;
-  place-items: center;
-  width: var(--kd-target);
-  height: var(--kd-target);
-  border: 0;
-  border-radius: var(--kd-radius-pill);
-  background: var(--kd-field);
-  cursor: pointer;
+.legendDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
 }
 
-.eye svg {
-  fill: none;
-  stroke: var(--kd-ink);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.legendName {
+  flex: 1;
 }
 
-.menuWrap {
+.legendLow {
+  color: var(--kd-orange-texte);
+}
+
+.classify {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: var(--kd-target);
+  margin-top: auto;
+  padding: 0 var(--kd-space-12);
+  border-radius: var(--kd-radius-m);
+  background: var(--kd-orange-doux);
+  color: var(--kd-orange-texte);
+  font: var(--kd-texte-s);
+  text-decoration: none;
+}
+
+.ceSoir {
   position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--kd-space-16);
+  overflow: hidden;
+  min-height: 240px;
+  padding: var(--kd-space-24);
+  border-radius: var(--kd-radius-xl);
+  background: var(--kd-brume);
+}
+
+.ceSoirText {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--kd-space-12);
+  align-self: stretch;
+  justify-content: flex-start;
+}
+
+.ceSoirTitle {
+  margin: 0;
+  font: var(--kd-titre-m);
+  letter-spacing: var(--kd-tracking-titre);
+}
+
+.ceSoirTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kd-space-8);
+  margin: 0 0 var(--kd-space-8);
+  padding: 0;
+  list-style: none;
+}
+
+.ceSoirTags li {
+  padding: var(--kd-space-2) var(--kd-space-12);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--fond);
+  color: var(--texte);
+  font: var(--kd-mono-s);
+}
+
+.ceSoirAction {
+  margin-top: auto;
+}
+
+.ceSoirArt {
+  width: 46%;
+  max-width: 270px;
+  height: auto;
+  flex: none;
+  align-self: flex-end;
+  margin: 0 calc(-1 * var(--kd-space-8)) calc(-1 * var(--kd-space-8)) 0;
+}
+
+/* ================= Mobile list ================= */
+
+.sticky {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+  margin: 0 calc(-1 * var(--kd-space-16));
+  padding: var(--kd-space-8) var(--kd-space-16) var(--kd-space-8);
+  border-bottom: 1px solid var(--kd-filet);
+  background: var(--kd-entete-collant);
+  backdrop-filter: var(--kd-entete-flou);
+  -webkit-backdrop-filter: var(--kd-entete-flou);
+}
+
+.stickyRow {
+  display: flex;
+  gap: var(--kd-space-12);
+}
+
+.stickyRow .weekNav {
+  flex: 1;
+  justify-content: space-between;
+  min-height: 46px;
+}
+
+.stickyRow .weekArrow {
+  width: 34px;
+  height: 34px;
+  background: var(--kd-fond-creux);
+}
+
+.stickyRow .roundButton {
+  width: 46px;
+  height: 46px;
+}
+
+.dayStrip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--kd-space-4);
+}
+
+.dayChip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--kd-space-2);
+  min-height: 52px;
+  padding: var(--kd-space-4) 0;
+  border: 0;
+  border-radius: var(--kd-radius-m);
+  background: none;
+  color: var(--kd-encre);
+  cursor: pointer;
+  transition: background var(--kd-dur-state) var(--kd-ease-out);
+}
+
+/* today keeps its brume wash and violet date while another day is in view (yellow wins when it is) */
+.dayChipToday {
+  background: var(--kd-brume);
+  color: var(--kd-violet);
+}
+
+.dayChipToday .dayChipName {
+  color: var(--kd-violet);
+}
+
+.dayChipOn {
+  background: var(--kd-jaune-cta);
+}
+
+.dayChipOn.dayChipToday {
+  color: var(--kd-encre);
+}
+
+.dayChipName {
+  font: var(--kd-mono-xs);
+  color: var(--kd-encre-douce);
+}
+
+.dayChipOn .dayChipName {
+  color: var(--kd-encre);
+}
+
+.dayChipNum {
+  font: var(--kd-mono-l);
+}
+
+.days {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-24);
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+  scroll-margin-top: 140px; /* under the sticky header (127px) */
+}
+
+.dayToday {
+  margin: 0 calc(-1 * var(--kd-space-4));
+  padding: var(--kd-space-12) var(--kd-space-8);
+  border-radius: var(--kd-radius-l);
+  background: var(--kd-brume);
+}
+
+.dayTitle {
+  margin: 0;
+  font: var(--kd-mono-etiquette);
+  letter-spacing: var(--kd-tracking-etiquette);
+  text-transform: uppercase;
+  color: var(--kd-encre-douce);
+}
+
+.dayToday .dayTitle {
+  color: var(--kd-violet);
+}
+
+.dayMeal {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: start;
+}
+
+.dayMeal .mealLabel {
+  padding-top: var(--kd-space-16);
+}
+
+.days .card {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: var(--kd-space-12) var(--kd-space-8) var(--kd-space-12) var(--kd-space-12);
+  gap: var(--kd-space-4) var(--kd-space-12);
+}
+
+.days .cardInner {
+  flex: 1;
+  width: auto;
+  gap: var(--kd-space-4);
+}
+
+.days .cardInner .people {
+  margin-top: var(--kd-space-4);
+}
+
+.days .tag,
+.days .cardLeftover > .people {
+  flex-basis: 100%;
+}
+
+.days .cardLeftover > .people {
+  flex-basis: auto;
+  order: 3;
+}
+
+.days .cardLeftover > .moreWrap {
+  position: absolute;
+  top: var(--kd-space-8);
+  right: var(--kd-space-8);
+}
+
+.days .cardLeftover {
+  padding-right: 56px;
+}
+
+.days .cardLeftover .cardOpen {
+  flex-basis: 100%;
+}
+
+.days .cardName {
+  font: var(--kd-texte-fort);
+}
+
+.days .cardNameSide {
+  font: var(--kd-texte-m);
+  color: var(--kd-encre-douce);
+}
+
+.days .cardSide {
+  padding-block: var(--kd-space-12);
+}
+
+.days .moreWrap {
+  position: relative;
+  z-index: 2;
   margin-left: auto;
 }
 
-.more {
-  display: grid;
-  place-items: center;
+/* the open menu rises above the next cards' « … » buttons */
+.days .moreWrap:has(.slotMenu) {
+  z-index: 25;
+}
+
+.days .moreButton {
   width: var(--kd-target);
   height: var(--kd-target);
-  border: 0;
-  border-radius: var(--kd-radius-pill);
-  background: transparent;
-  cursor: pointer;
+  color: var(--kd-encre-discrete);
 }
 
-.more svg {
-  fill: var(--kd-ink);
-}
-
-.more:hover {
-  background: var(--kd-track);
-}
-
-.menu {
-  position: absolute;
+.days .slotMenu {
   right: 0;
-  bottom: calc(100% + 4px);
-  z-index: 6;
-  min-width: 160px;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  padding: var(--kd-space-1);
-  background: var(--kd-surface);
-  border-radius: var(--kd-radius-md);
-  box-shadow: var(--kd-shadow-float);
-  animation: fade var(--kd-dur-feedback) var(--kd-ease-out) both;
 }
 
-/* Compact rows: small text, the compact target (CLAUDE.md). */
-.menuItem {
-  min-height: var(--kd-target-compact);
-  padding: 0 10px;
-  border: 0;
-  border-radius: var(--kd-radius-sm);
-  background: transparent;
-  color: var(--kd-ink);
-  text-align: left;
-  font: var(--kd-text-body-small);
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.menuItem:hover {
-  background: var(--kd-field);
-}
-
-/* ---------- Legend ---------- */
-.legend {
-  list-style: none;
-  margin: 0;
-  padding: 0 var(--kd-space-1);
-  display: none;
-  flex-wrap: wrap;
-  gap: var(--kd-space-2) var(--kd-space-5);
-  font: var(--kd-text-body-small);
-  font-weight: 600;
-  color: var(--kd-text-muted);
-}
-
-.legend li {
+.addDashed {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--kd-space-8);
+  min-height: 48px;
+  padding: 0 var(--kd-space-16);
+  border: 1.5px dashed var(--kd-filet-fort);
+  border-radius: var(--kd-radius-m);
+  background: none;
+  color: var(--kd-encre-discrete);
+  font: var(--kd-texte-m);
+  cursor: pointer;
 }
 
-/* ---------- Desktop ---------- */
+/* ================= Desktop ================= */
+
 @media (min-width: 900px) {
-  .weekRange {
-    font: var(--kd-text-title);
-    font-family: var(--font-display);
-    font-weight: 800;
+  .screen.withPanel {
+    grid-template-columns: minmax(0, 1fr) 240px;
   }
 
-  .dayTabs {
-    display: none;
+  .title {
+    font: var(--kd-titre-l);
+    letter-spacing: var(--kd-tracking-titre);
   }
 
-  /* Always the 7 days side by side; type and spacing tighten on medium screens below. */
-  .grid {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 10px;
-    align-items: stretch;
+  .subtitle {
+    font: var(--kd-texte-m);
+    color: var(--kd-encre-douce);
   }
 
-  .day {
-    display: flex;
-    gap: var(--kd-space-2);
-    padding: 10px;
-    border-radius: var(--kd-radius-lg);
-    background: var(--kd-surface);
-    animation: none;
+  .bottom {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: var(--kd-space-20);
   }
 
-  .dayToday {
-    box-shadow: var(--kd-ring-today);
-  }
-
-  .dayHead {
-    padding: 6px 6px 2px;
-  }
-
-  .dayTitle {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-  }
-
-  .dayName {
-    font: var(--kd-text-body-medium);
-    font-weight: 700;
-  }
-
-  .dayNum {
-    font: var(--kd-text-headline-lg);
-    line-height: 1;
-  }
-
-  /* Today: lavender column, white cards, the date in a violet disc. */
-  .dayToday {
-    background: var(--kd-lavender-mist);
-  }
-
-  .dayToday .slotFilled {
-    --slot-bg: var(--kd-surface);
-  }
-
-  .dayToday .slotFilled .eye {
-    background: var(--kd-field);
-  }
-
-  .dayToday .dayName {
-    color: var(--kd-violet-deep);
-  }
-
-  .dayToday .dayNum {
-    display: grid;
-    place-items: center;
-    min-width: 1.6em;
-    height: 1.6em;
-    margin: -0.3em -0.15em -0.3em 0;
-    padding: 0 0.2em;
-    border-radius: var(--kd-radius-pill);
-    background: var(--kd-violet);
-    color: var(--kd-surface);
-  }
-
-  .dayToday .dayTitle {
-    align-items: center;
-  }
-
-  .dayHeading {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-
-  .day .dots {
-    display: flex;
-  }
-
-  .slot {
-    min-height: 120px;
-    gap: 6px;
-    padding: var(--kd-space-3);
-    border-radius: var(--kd-radius-md);
-  }
-
-  .slotPlaceholder,
-  .slotInput {
-    font: var(--kd-text-body-lg);
-  }
-
-  .slotInput {
-    height: 26px;
-    font-weight: 600;
-  }
-
-  .slotFilled {
-    --slot-bg: var(--kd-field);
-  }
-
-  .dish {
-    font: var(--kd-text-body);
-    font-weight: 700;
-    line-height: 1.25;
-  }
-
-  .slotPlaceholder,
-  .slotInput {
-    font: var(--kd-text-body);
-  }
-
-  .eye,
-  .doneButton {
-    width: 36px;
-    height: 36px;
-    background: var(--kd-surface);
-  }
-
-  .more {
-    width: 32px;
-    height: 32px;
-  }
-
-  .legend {
-    display: flex;
+  .ceSoir {
+    padding: var(--kd-space-32);
   }
 }
 
-/* Medium desktop (900–1279px): columns are ~120px wide, so everything gets smaller. */
-@media (min-width: 900px) and (max-width: 1279px) {
-  .grid {
-    gap: var(--kd-space-2);
+@container (min-width: 560px) {
+  .bilan {
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
   }
 
-  .day {
-    padding: var(--kd-space-2) 6px;
-    gap: 6px;
+  .bilanWeek {
+    padding-right: var(--kd-space-32);
   }
 
-  .dayHead {
-    gap: 6px;
-    padding: var(--kd-space-1) var(--kd-space-1) 0;
+  .bilanPlate {
+    padding-left: var(--kd-space-32);
+    border-left: 1px solid var(--kd-filet);
   }
-
-  .dayName {
-    font: var(--kd-text-body-small);
-    font-weight: 700;
-  }
-
-  .dayNum {
-    font: var(--kd-text-headline-sm);
-    line-height: 1;
-  }
-
-  .dots {
-    gap: 3px;
-  }
-
-  .dot,
-  .dotEmpty {
-    width: 9px;
-    height: 9px;
-  }
-
-  .slot {
-    min-height: 96px;
-    padding: 10px;
-    gap: var(--kd-space-1);
-  }
-
-  .dish,
-  .slotPlaceholder,
-  .slotInput {
-    font: var(--kd-text-body-small);
-    font-weight: 700;
-  }
-
-  .slotPlaceholder,
-  .slotInput {
-    font-weight: 600;
-  }
-
-  .slotSub {
-    font: var(--kd-text-caption);
-    font-weight: 600;
-  }
-
-  .restePill {
-    height: 20px;
-    padding: 0 6px;
-  }
-
-  .eye {
-    width: 30px;
-    height: 30px;
-  }
-
-  .eye svg {
-    width: 17px;
-    height: 17px;
-  }
-
-  .more {
-    width: 28px;
-    height: 28px;
-  }
-
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .day,
-  .menu {
+  .slotMenu,
+  .picker {
     animation: none;
+  }
+
+  .agendaCell,
+  .dayChip,
+  .bar span,
+  .actionBar,
+  .addDish {
+    transition: none;
   }
 }

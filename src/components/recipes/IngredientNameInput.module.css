@@ -1,0 +1,68 @@
+/* Ingredient name combobox (recipe editor): V2 popover list, dot + name, aisle underneath. */
+.wrap {
+  position: relative;
+}
+
+.list {
+  position: absolute;
+  top: calc(100% + var(--kd-space-4));
+  left: 0;
+  z-index: 20;
+  width: max(100%, 280px); /* may be wider than a narrow name field */
+  margin: 0;
+  padding: var(--kd-space-8) 0;
+  overflow-y: auto; /* max-height set by useDropdownSpace */
+  overscroll-behavior: contain;
+  list-style: none;
+  border: 1px solid var(--kd-filet);
+  border-radius: var(--kd-radius-l);
+  background: var(--kd-blanc);
+  box-shadow: var(--kd-ombre-popover);
+}
+
+/* Not enough room below (bottom bar, keyboard): opens above the field. */
+.list[data-up] {
+  top: auto;
+  bottom: calc(100% + var(--kd-space-4));
+}
+
+.option {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--kd-space-8);
+  min-height: var(--kd-target);
+  padding: var(--kd-space-4) var(--kd-space-12);
+  cursor: pointer;
+}
+
+.option[aria-selected="true"] {
+  background: var(--kd-brume);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--kd-radius-pilule);
+}
+
+.name {
+  min-width: 0;
+  font: var(--kd-texte-m);
+  color: var(--kd-encre);
+  overflow-wrap: anywhere;
+}
+
+.name strong {
+  font-weight: 700;
+}
+
+.alias {
+  color: var(--kd-encre-douce);
+}
+
+.aisle {
+  grid-column: 2;
+  font: var(--kd-mono-xxs);
+  color: var(--kd-encre-discrete);
+}

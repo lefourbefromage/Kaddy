@@ -1,5 +1,5 @@
-// The meal being dragged: the browser's drag image is a frozen bitmap, so it is hidden and a
-// copy of the slot follows the pointer instead. It lifts, tilts with the horizontal speed and
+// The card being dragged (a meal in the agenda, a recipe from the Recettes panel): the browser's
+// drag image is a frozen bitmap, so it is hidden and a copy of the card follows the pointer instead. It lifts, tilts with the horizontal speed and
 // swings back upright when the pointer stops. Reduced motion keeps the browser's own image.
 
 import type { DragEvent } from "react";

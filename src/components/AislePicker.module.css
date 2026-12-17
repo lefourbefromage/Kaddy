@@ -1,3 +1,4 @@
+/* « Choisir un rayon » (V2, Figma « Desktop · Mon Kaddy » 66:1287): soft lavande chip, aisle menu. */
 .wrap {
   position: relative;
   align-self: flex-start;
@@ -6,99 +7,66 @@
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 26px;
-  padding: 0 10px 0 5px;
+  min-height: var(--kd-bouton-s);
+  padding: 0 var(--kd-space-12);
   border: 0;
-  border-radius: var(--kd-radius-pill);
-  background: var(--kd-todo-bg);
-  color: var(--kd-todo-text);
-  font: var(--kd-text-caption);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-lavande);
+  color: var(--kd-violet);
+  font: var(--kd-texte-s-fort);
   cursor: pointer;
 }
 
 .chip:hover {
-  background: var(--kd-track);
-}
-
-.bang {
-  display: grid;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  border-radius: var(--kd-radius-pill);
-  background: var(--kd-todo);
-  color: var(--kd-ink);
-  font: var(--kd-text-label);
+  background: var(--kd-brume);
 }
 
 .menu {
   position: absolute;
-  top: calc(100% + 6px);
+  top: calc(100% + var(--kd-space-4));
   left: 0;
-  z-index: 7;
-  width: 240px;
+  z-index: 20;
+  width: 260px;
   max-height: 320px; /* lowered by useDropdownSpace when the room is short */
   overflow-y: auto;
   overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 6px;
-  background: var(--kd-surface);
-  border-radius: var(--kd-radius-md);
-  box-shadow: var(--kd-shadow-float);
-  animation: fade var(--kd-dur-feedback) var(--kd-ease-out) both;
+  padding: var(--kd-space-8) 0;
+  border: 1px solid var(--kd-filet);
+  border-radius: var(--kd-radius-l);
+  background: var(--kd-blanc);
+  box-shadow: var(--kd-ombre-popover);
 }
 
 /* Not enough room below (bottom bar, keyboard): opens above the chip. */
 .menu[data-up] {
   top: auto;
-  bottom: calc(100% + 6px);
+  bottom: calc(100% + var(--kd-space-4));
 }
 
 .item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: var(--kd-target);
-  padding: 0 10px;
+  gap: var(--kd-space-8);
+  min-height: var(--kd-target-compact);
+  padding: 0 var(--kd-space-12);
   border: 0;
-  border-radius: var(--kd-radius-sm);
   background: transparent;
-  color: var(--kd-ink);
+  color: var(--kd-encre);
   text-align: left;
-  font: var(--kd-text-body-medium);
-  font-weight: 600;
+  font: var(--kd-texte-m);
   cursor: pointer;
 }
 
-.item:hover {
-  background: var(--kd-field);
+.item:hover,
+.item:focus-visible {
+  background: var(--kd-fond-creux);
 }
 
 .swatch {
   flex: none;
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: var(--kd-radius-pill);
-}
-
-.swatch span {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--kd-radius-pill);
-}
-
-@keyframes fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .menu {
-    animation: none;
-  }
+  width: 10px;
+  height: 10px;
+  border-radius: var(--kd-radius-pilule);
 }

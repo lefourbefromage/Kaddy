@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { collection, doc, onSnapshot, serverTimestamp, setDoc, writeBatch } from "firebase/firestore";
+import { collection, doc, onSnapshot, serverTimestamp, setDoc, writeBatch, type Timestamp } from "firebase/firestore";
 import { db } from "./firebase";
 import { AISLES, fullOrder, knownAisle, type AisleArt } from "./aisles";
 import type { Catalog } from "./catalog";
 import { aisleOf, type HouseholdIngredients } from "./ingredients";
-import { overrideKey, type Extra } from "./list";
-import type { Recipe, Unit } from "./recipes";
-import { ALL_SLOTS, getSlot, type Week } from "./weeks";
+import type { Extra } from "./list";
+import { DEFAULT_SERVINGS, roundQty, type Recipe, type Unit } from "./recipes";
+import { ALL_SLOTS, getSlot, recipeIdsOf, shiftWeek, slotKey, type Week } from "./weeks";
 
 /* ---------- The shopping list of a week (docs/data-model.md, "Mon Kaddy computation") ---------- */
 
@@ -20,7 +20,17 @@ export type KaddyItem = {
   unit: Unit | null;
   aisleId: string; // "autres" when the product has no aisle yet
   unclassified: boolean;
-  sources: { label: string; qty: number | null }[]; // recipe titles, or "Hors menu"
+  sources: { id: string; label: string; qty: number | null }[]; // id: "recipe:<id>" or "extra:<id>"; label: recipe title or "Hors menu"
+  /** Ticked earlier, but the list has asked for more since: the row is to buy again (see checkState). */
+  topUp?: TopUp;
+};
+
+/** What was taken at the last tick, and what the list asks for on top of it. */
+export type TopUp = {
+  takenQty: number | null;
+  takenAt: Date;
+  more: number | null; // null: the unit cannot be compared, a new source asks for some
+  newSources: string[]; // labels of the sources added since the tick
 };
 
 export type KaddyAisle = { id: string; label: string; illustration: AisleArt | null; unclassified: boolean; items: KaddyItem[] };
@@ -29,18 +39,54 @@ export const itemKeyOf = (key: string, unit: Unit | null) => `${key}__${unit ?? 
 const UNCLASSIFIED = "autres";
 
 /**
- * Recipes of the week's `recipe` slots (once per recipe, as in the Liste de courses; leftovers add
- * nothing), with the week's overrides, plus the Hors menu items, merged by key + unit.
+ * Leftover people per dish of a meal: the week's leftovers that point at `slot`, plus next
+ * Monday's leftovers that point back at it (a Sunday meal). Key: `${slotKey}|${recipeId}`.
+ */
+export function leftoverPeople(week: Week | undefined, nextMonday: Week | undefined) {
+  const people = new Map<string, number>();
+  const count = (of: string, recipeId: string, servings: number) => {
+    const k = `${of}|${recipeId}`;
+    people.set(k, (people.get(k) ?? 0) + (servings || 0));
+  };
+  for (const ref of ALL_SLOTS) {
+    const s = getSlot(week, ref);
+    if (s?.kind === "leftover" && !s.of.includes("/")) count(s.of, s.recipeId, s.servings);
+  }
+  if (week && nextMonday) {
+    for (const ref of ALL_SLOTS.filter((r) => r.day === "mon")) {
+      const s = getSlot(nextMonday, ref);
+      const prefix = `${week.id}/`;
+      if (s?.kind === "leftover" && s.of.startsWith(prefix)) count(s.of.slice(prefix.length), s.recipeId, s.servings);
+    }
+  }
+  return people;
+}
+
+/**
+ * The week's shopping list (docs/data-model.md, "Mon Kaddy computation"): every recipe dish of
+ * the meals, scaled by the meal's people (plus the leftovers it feeds) over the recipe's servings,
+ * merged by key + unit; then the week's list edits; then the Hors menu items.
+ * A recipe planned in two meals counts twice. `nextWeek` brings the Monday leftovers of Sunday.
  */
 export function kaddyItems(
   week: Week | undefined,
+  nextWeek: Week | undefined,
   recipesById: Map<string, Recipe>,
   extras: Extra[],
   own: HouseholdIngredients | null,
   catalog: Catalog | null,
+  defaultServings = DEFAULT_SERVINGS,
 ): KaddyItem[] {
   const items = new Map<string, KaddyItem>();
-  const add = (key: string, name: string, qty: number | null, unit: Unit | null, aisleId: string | null, source: string) => {
+  const add = (
+    key: string,
+    name: string,
+    qty: number | null,
+    unit: Unit | null,
+    aisleId: string | null,
+    sourceId: string,
+    source: string,
+  ) => {
     const itemKey = itemKeyOf(key, unit);
     const item = items.get(itemKey) ?? {
       itemKey,
@@ -53,35 +99,52 @@ export function kaddyItems(
       sources: [],
     };
     if (qty != null) item.qty = (item.qty ?? 0) + qty;
-    item.sources.push({ label: source, qty });
+    // A recipe planned twice is one source with both quantities added up.
+    const same = item.sources.find((s) => s.id === sourceId);
+    if (same) same.qty = same.qty != null && qty != null ? same.qty + qty : (same.qty ?? qty);
+    else item.sources.push({ id: sourceId, label: source, qty });
     items.set(itemKey, item);
   };
 
-  const planned = new Set<string>();
+  const leftovers = leftoverPeople(week, nextWeek);
   for (const ref of ALL_SLOTS) {
     const slot = getSlot(week, ref);
-    if (slot?.kind === "recipe") planned.add(slot.recipeId);
-  }
-  const overrides = week?.listOverrides ?? {};
-  for (const id of planned) {
-    const recipe = recipesById.get(id);
-    if (!recipe) continue;
-    for (const ing of recipe.ingredients) {
-      const o = overrides[overrideKey(recipe.id, ing.key)];
-      if (o?.removed) continue;
-      const qty = o && o.qty !== undefined ? o.qty : ing.qty;
-      const unit = o && o.unit !== undefined ? o.unit : ing.unit;
-      add(ing.key, ing.name, qty, unit, aisleOf(ing.key, own, catalog), recipe.title);
+    if (slot?.kind !== "meal") continue;
+    const mealPeople = slot.servings ?? defaultServings;
+    for (const id of recipeIdsOf(slot)) {
+      const recipe = recipesById.get(id);
+      if (!recipe) continue;
+      const people = mealPeople + (leftovers.get(`${slotKey(ref)}|${id}`) ?? 0);
+      const ratio = people / (recipe.servings || DEFAULT_SERVINGS);
+      for (const ing of recipe.ingredients) {
+        const qty = ing.qty == null ? null : ing.qty * ratio;
+        add(ing.key, ing.name, qty, ing.unit, aisleOf(ing.key, own, catalog), `recipe:${recipe.id}`, recipe.title);
+      }
     }
   }
-  for (const x of extras) add(x.key, x.name, x.qty, x.unit, knownAisle(x.aisleId) ?? aisleOf(x.key, own, catalog), "Hors menu");
+
+  const overrides = week?.itemOverrides ?? {};
+  for (const [itemKey, o] of Object.entries(overrides)) {
+    const item = items.get(itemKey);
+    if (!item) continue;
+    if (o.removed) items.delete(itemKey);
+    else if (o.qty !== undefined) item.qty = o.qty;
+  }
+  for (const item of items.values()) if (item.qty != null) item.qty = roundQty(item.qty, item.unit);
+
+  for (const x of extras) add(x.key, x.name, x.qty, x.unit, knownAisle(x.aisleId) ?? aisleOf(x.key, own, catalog), `extra:${x.id}`, "Hors menu");
   return [...items.values()];
 }
+
+/** The week after `weekId`, for the Monday leftovers of its Sunday. */
+export const nextWeekOf = (weeks: Map<string, Week>, weekId: string) => weeks.get(shiftWeek(weekId, 1));
 
 /** "2 Gnocchi + 3 One pot" when several sources add up, "Hors menu" for an off-menu product. */
 export function sourceLine(item: KaddyItem) {
   if (item.sources.length === 1) return item.sources[0].label === "Hors menu" ? "Hors menu" : "";
-  return item.sources.map((s) => (s.qty != null ? `${number.format(s.qty)} ${s.label}` : s.label)).join(" + ");
+  return item.sources
+    .map((s) => (s.qty != null ? `${number.format(roundQty(s.qty, item.unit))} ${s.label}` : s.label))
+    .join(" + ");
 }
 const number = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
 
@@ -106,29 +169,93 @@ export function byAisle(items: KaddyItem[], aisleOrder: string[]): KaddyAisle[] 
 
 /* ---------- Ticks: one document per item (weeks/{weekId}/checks/{itemKey}) ---------- */
 
+/**
+ * A tick document. `qty` (the total shown when ticked, null when the item has no quantity) and
+ * `sources` (ids of the recipes and Hors menu items behind it) are absent on ticks written
+ * before they existed: those stay ticked whatever the list asks for since.
+ */
+export type Check = { checked: boolean; at: Date | null; qty?: number | null; sources?: string[] };
+
 const checksOf = (householdId: string, weekId: string) =>
   collection(db, "households", householdId, "weeks", weekId, "checks");
 
-/** itemKeys ticked this week, kept in sync across the household's devices. */
+/** The week's tick documents by itemKey, kept in sync across the household's devices. */
 export function useChecks(householdId: string, weekId: string) {
-  const [checked, setChecked] = useState<Set<string> | null>(null);
+  const [checks, setChecks] = useState<Map<string, Check> | null>(null);
   useEffect(
     () =>
       onSnapshot(
         checksOf(householdId, weekId),
-        (snap) => setChecked(new Set(snap.docs.filter((d) => d.data().checked).map((d) => d.id))),
-        () => setChecked((c) => c ?? new Set()),
+        (snap) =>
+          setChecks(
+            new Map(
+              snap.docs.map((d) => {
+                const data = d.data();
+                const check: Check = { checked: !!data.checked, at: (data.at as Timestamp | null)?.toDate() ?? null };
+                if (data.qty !== undefined) check.qty = typeof data.qty === "number" ? data.qty : null;
+                if (Array.isArray(data.sources)) check.sources = data.sources.filter((x): x is string => typeof x === "string");
+                return [d.id, check];
+              }),
+            ),
+          ),
+        () => setChecks((c) => c ?? new Map()),
       ),
     [householdId, weekId],
   );
+  return checks;
+}
+
+const EPSILON = 1e-6;
+
+/**
+ * Is the item in the cart? Ticked, and the list asks for no more than was taken: same key + unit
+ * total at most the ticked `qty`; when the quantities cannot be compared (no quantity on either
+ * side), no source added since. Otherwise it comes back to buy, with what is missing.
+ */
+export function checkState(item: KaddyItem, check: Check | undefined): { taken: boolean; topUp?: TopUp } {
+  if (!check?.checked) return { taken: false };
+  if (check.qty === undefined) return { taken: true }; // tick written before qty existed
+  const takenAt = check.at ?? new Date();
+  const known = new Set(check.sources ?? []);
+  const newSources = item.sources.filter((s) => !known.has(s.id)).map((s) => s.label);
+  if (item.qty != null && check.qty != null) {
+    const more = Math.round((item.qty - check.qty) * 1000) / 1000;
+    if (more <= EPSILON) return { taken: true };
+    return { taken: false, topUp: { takenQty: check.qty, takenAt, more, newSources } };
+  }
+  if (newSources.length === 0) return { taken: true };
+  return { taken: false, topUp: { takenQty: check.qty, takenAt, more: null, newSources } };
+}
+
+/** Effective ticks of the week's items; items to top up get their `topUp`. */
+export function applyChecks(items: KaddyItem[], checks: Map<string, Check>) {
+  const checked = new Set<string>();
+  for (const item of items) {
+    const { taken, topUp } = checkState(item, checks.get(item.itemKey));
+    if (taken) checked.add(item.itemKey);
+    if (topUp) item.topUp = topUp;
+  }
   return checked;
 }
 
-/** Not awaited: the local write reaches the listener at once, then the other phones. */
-export const setCheck = (householdId: string, weekId: string, itemKey: string, checked: boolean) =>
-  setDoc(doc(checksOf(householdId, weekId), itemKey), { checked, at: serverTimestamp() }).catch((e) =>
-    console.error("setCheck", e),
-  );
+/** The tick of an item as shown now: its total and its sources, to notice what the list adds later. */
+export const checkOf = (item: KaddyItem): Check => ({
+  checked: true,
+  at: null,
+  qty: item.qty,
+  sources: [...new Set(item.sources.map((s) => s.id))],
+});
+
+/**
+ * Not awaited: the local write reaches the listener at once (optimistic), then the other phones.
+ * `at` null means now; a restored tick keeps its own date.
+ */
+export function setCheck(householdId: string, weekId: string, itemKey: string, check: Check) {
+  const data: Record<string, unknown> = { checked: check.checked, at: check.at ?? serverTimestamp() };
+  if (check.checked && check.qty !== undefined) data.qty = check.qty;
+  if (check.checked && check.sources) data.sources = check.sources;
+  return setDoc(doc(checksOf(householdId, weekId), itemKey), data).catch((e) => console.error("setCheck", e));
+}
 
 /** "Tout décocher": removes the week's tick documents. */
 export function clearChecks(householdId: string, weekId: string, itemKeys: Iterable<string>) {

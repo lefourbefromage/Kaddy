@@ -10,8 +10,8 @@
   margin: 0;
   padding: 0;
   border: 0;
-  background: var(--kd-surface);
-  color: var(--kd-ink);
+  background: var(--kd-blanc);
+  color: var(--kd-encre);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -21,14 +21,49 @@
 }
 
 .dialog::backdrop {
-  background: var(--kd-veil);
+  background: var(--kd-voile);
 }
 
 .panel {
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  background: var(--kd-surface);
+  background: var(--kd-blanc);
+}
+
+/* V2 bottom sheet (Figma « Mobile · Menu · Choisir une recette » 163:1205) */
+@media (max-width: 899px) {
+  .sheetDialog {
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .sheetDialog::backdrop {
+    background: var(--kd-voile);
+  }
+
+  .sheet {
+    min-height: 0;
+    max-height: 88dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--kd-fond-page);
+    border-radius: var(--kd-radius-xl) var(--kd-radius-xl) 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .sheet::before {
+    content: "";
+    display: block;
+    flex: none;
+    width: 40px;
+    height: 4px;
+    margin: var(--kd-space-12) auto var(--kd-space-4);
+    border-radius: var(--kd-radius-pilule);
+    background: var(--kd-filet-fort);
+  }
 }
 
 @keyframes sheet-up {
@@ -38,7 +73,7 @@
 
 @media (min-width: 900px) {
   .dialog {
-    padding: var(--kd-space-12) var(--kd-space-6);
+    padding: var(--kd-space-48) var(--kd-space-24);
     background: transparent;
   }
 
@@ -52,8 +87,8 @@
     max-width: 920px;
     margin: 0 auto;
     overflow: hidden;
-    border-radius: var(--kd-radius-dialog);
-    box-shadow: var(--kd-shadow-float);
+    border-radius: var(--kd-radius-xl);
+    box-shadow: var(--kd-ombre-flottante);
     animation: card-up var(--kd-dur-overlay) var(--kd-ease-out) both;
   }
 

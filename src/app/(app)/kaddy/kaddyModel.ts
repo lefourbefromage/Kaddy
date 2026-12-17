@@ -1,0 +1,101 @@
+// Mon Kaddy V2 helpers: list edits for this week only (PRODUCT.md « List (prepare) »), the
+// « à régler » warnings and what is typed in « Ajouter un produit ».
+
+import type { KaddyAisle, KaddyItem } from "@/lib/kaddy";
+import { deleteExtra, updateExtra } from "@/lib/list";
+import { UNITS, roundQty, type Unit } from "@/lib/recipes";
+import { setItemOverride, type Week } from "@/lib/weeks";
+
+/** The − / + step of a quantity: 10 or 50 g / ml under or over 100, 5 cl, 1 for the rest. */
+export function qtyStep(qty: number | null, unit: Unit | null) {
+  if (unit === "g" || unit === "ml") return (qty ?? 0) > 100 ? 50 : 10;
+  if (unit === "cl") return 5;
+  return 1;
+}
+
+/** Next quantity after − or + ; null = the row is removed (it went to zero). */
+export function stepQty(item: KaddyItem, dir: 1 | -1): number | null {
+  const step = qtyStep(item.qty, item.unit);
+  if (item.qty == null) return dir > 0 ? 1 : null;
+  const next = roundQty(item.qty + dir * step, item.unit);
+  return dir < 0 && item.qty - step <= 0 ? null : next;
+}
+
+const extraIds = (item: KaddyItem) => item.sources.filter((s) => s.id.startsWith("extra:")).map((s) => s.id.slice(6));
+const hasRecipe = (item: KaddyItem) => item.sources.some((s) => s.id.startsWith("recipe:"));
+
+/**
+ * Sets the row to `qty` for this week (null = remove it). The recipe part goes into the week's
+ * itemOverrides, the Hors menu part into its extras: the recipes themselves never change.
+ */
+export function setRowQty(householdId: string, weekId: string, item: KaddyItem, qty: number | null) {
+  const extras = extraIds(item);
+  const extraQty = item.sources.filter((s) => s.id.startsWith("extra:")).reduce((n, s) => n + (s.qty ?? 0), 0);
+  if (qty == null) {
+    if (hasRecipe(item)) setItemOverride(householdId, weekId, item.itemKey, { removed: true });
+    for (const id of extras) deleteExtra(householdId, weekId, id);
+    return;
+  }
+  if (hasRecipe(item)) {
+    const own = qty - extraQty;
+    if (own > 0) setItemOverride(householdId, weekId, item.itemKey, { qty: own });
+    else {
+      setItemOverride(householdId, weekId, item.itemKey, { qty });
+      for (const id of extras) deleteExtra(householdId, weekId, id);
+    }
+    return;
+  }
+  const [first, ...rest] = extras;
+  if (first) updateExtra(householdId, weekId, first, { qty });
+  for (const id of rest) deleteExtra(householdId, weekId, id);
+}
+
+/** itemKeys removed from this week's list (« 2 retirés cette semaine · Remettre »). */
+export const removedKeys = (week: Week | undefined) =>
+  Object.entries(week?.itemOverrides ?? {})
+    .filter(([, o]) => o.removed)
+    .map(([k]) => k);
+
+export const restoreRemoved = (householdId: string, weekId: string, keys: string[]) =>
+  keys.forEach((k) => setItemOverride(householdId, weekId, k, null));
+
+/** « à régler avant les courses »: products without an aisle, products in two units. */
+export function warnings(aisles: KaddyAisle[]) {
+  const items = aisles.flatMap((a) => a.items);
+  const unclassified = items.filter((i) => i.unclassified);
+  const byKey = new Map<string, KaddyItem[]>();
+  for (const i of items) byKey.set(i.key, [...(byKey.get(i.key) ?? []), i]);
+  const clashes = [...byKey.values()].filter((list) => list.length > 1);
+  const parts = [
+    // « » with no-break spaces: a guillemet never ends or starts a line alone
+    ...unclassified.map((i) => `«\u00a0${i.name}\u00a0» n’a pas de rayon`),
+    ...clashes.map((list) => `«\u00a0${list[0].name.toLowerCase()}\u00a0» est ${list.map((i) => (i.unit ? `en\u00a0${i.unit}` : "sans unité")).join(" et ")}`),
+  ];
+  return {
+    count: parts.length,
+    text: parts.length
+      ? `${parts.length === 1 ? "1 chose" : `${parts.length} choses`} à régler avant les courses\u00a0: ${parts.join(", ")}.`
+      : "",
+    first: unclassified[0]?.itemKey ?? clashes[0]?.[0].itemKey ?? null,
+  };
+}
+
+/** « 2 pots de crème » → 2 + « pots de crème »; « 500 g farine » → 500 g + « farine ». */
+export function parseTyped(text: string): { qty: number | null; unit: Unit | null; name: string } {
+  const m = text.trim().match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);
+  if (!m) return { qty: null, unit: null, name: text.trim() };
+  const qty = Number.parseFloat(m[1].replace(",", "."));
+  let rest = m[2];
+  let unit: Unit | null = null;
+  const u = rest.match(/^(\p{L}+)\.?\s+(.*)$/u);
+  if (u) {
+    const word = u[1].toLowerCase().replace(/s$/, "");
+    const found = UNITS.find((x) => x === word || (x === "pièce" && word === "piece"));
+    if (found) {
+      unit = found;
+      rest = u[2];
+    }
+  }
+  rest = rest.replace(/^(de |d’|d')/i, "").trim();
+  return rest ? { qty: qty > 0 ? qty : null, unit, name: rest } : { qty: null, unit: null, name: text.trim() };
+}

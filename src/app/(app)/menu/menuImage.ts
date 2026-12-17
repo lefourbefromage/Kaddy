@@ -24,8 +24,8 @@ function readTokens() {
   const px = (name: string) => parseFloat(raw(`--kd-${name}`));
   // "800 52px/1 'Bricolage Grotesque', sans-serif" → a canvas font plus its line height.
   const font = (name: string): Font => {
-    const m = raw(`--kd-text-${name}`).match(/^(\d+)\s+([\d.]+)px\s*\/\s*([\d.]+)\s+(.+)$/);
-    if (!m) throw new Error(`Token --kd-text-${name} illisible`);
+    const m = raw(`--kd-${name}`).match(/^(\d+)\s+([\d.]+)px\s*\/\s*([\d.]+)\s+(.+)$/);
+    if (!m) throw new Error(`Token --kd-${name} illisible`);
     const size = parseFloat(m[2]);
     return { css: `${m[1]} ${size}px ${m[4]}`, size, line: size * parseFloat(m[3]) };
   };
@@ -38,18 +38,18 @@ function readTokens() {
     px,
     varColor,
     fonts: {
-      display: font("display"),
-      subtitle: font("body-lg"),
-      dayName: font("body-medium"),
-      dayNum: font("headline-lg"),
-      label: font("label"),
-      dish: font("title"),
-      pill: font("caption"),
-      legend: font("body-small"),
+      display: font("titre-l"),
+      subtitle: font("texte-l"),
+      dayName: font("texte-m-fort"),
+      dayNum: font("titre-xs"),
+      label: font("mono-etiquette"),
+      dish: font("texte-fort"),
+      pill: font("texte-xs-fort"),
+      legend: font("texte-s"),
     },
     tracking: {
-      display: parseFloat(raw("--kd-tracking-display")),
-      label: parseFloat(raw("--kd-tracking-label")),
+      display: parseFloat(raw("--kd-tracking-titre")),
+      label: parseFloat(raw("--kd-tracking-etiquette")),
     },
   };
 }
@@ -115,12 +115,12 @@ export async function drawMenuImage(week: ShareWeek): Promise<Blob> {
   await Promise.all(Object.values(f).map((font) => document.fonts.load(font.css, "Menu àé")));
   const [art, wordmark] = await Promise.all([loadImage(TITLE_ART.src), loadImage(WORDMARK.src)]);
 
-  const pad = t.px("space-8");
-  const cardPad = t.px("space-3");
-  const rowGap = t.px("space-2");
-  const slotPadX = t.px("space-4");
-  const slotPadY = t.px("space-3");
-  const slotGap = t.px("space-2");
+  const pad = t.px("space-32");
+  const cardPad = t.px("space-12");
+  const rowGap = t.px("space-8");
+  const slotPadX = t.px("space-16");
+  const slotPadY = t.px("space-12");
+  const slotGap = t.px("space-8");
   const pillH = 22;
   const dot = 12;
 
@@ -137,8 +137,8 @@ export async function drawMenuImage(week: ShareWeek): Promise<Blob> {
       meal,
       lines: meal.kind === "empty" ? ["—"] : wrap(ctx, meal.name, dishW, MAX_DISH_LINES),
     }));
-    const slotH = Math.max(...meals.map((m) => 2 * slotPadY + pillH + t.px("space-1") + m.lines.length * f.dish.line));
-    const dayH = f.dayName.line + t.px("space-1") + f.dayNum.line + t.px("space-2") + dot;
+    const slotH = Math.max(...meals.map((m) => 2 * slotPadY + pillH + t.px("space-4") + m.lines.length * f.dish.line));
+    const dayH = f.dayName.line + t.px("space-4") + f.dayNum.line + t.px("space-8") + dot;
     return { d, meals, h: Math.max(slotH, dayH) + 2 * cardPad };
   });
 
@@ -148,9 +148,9 @@ export async function drawMenuImage(week: ShareWeek): Promise<Blob> {
     { label: "Absent du jour", color: null },
   ];
   setFont(ctx, f.legend);
-  const legendW = WIDTH - 2 * pad - wordmarkW - t.px("space-4");
-  const legendGapX = t.px("space-4");
-  const legendLineH = Math.max(f.legend.line, dot) + t.px("space-1");
+  const legendW = WIDTH - 2 * pad - wordmarkW - t.px("space-16");
+  const legendGapX = t.px("space-16");
+  const legendLineH = Math.max(f.legend.line, dot) + t.px("space-4");
   const legendPos: { x: number; line: number }[] = [];
   let lx = 0;
   let lline = 0;
@@ -166,9 +166,9 @@ export async function drawMenuImage(week: ShareWeek): Promise<Blob> {
   const footerH = Math.max((lline + 1) * legendLineH, WORDMARK.height);
 
   const headerH = TITLE_ART.height;
-  const gridTop = pad + headerH + t.px("space-6");
+  const gridTop = pad + headerH + t.px("space-24");
   const gridH = rows.reduce((s, r) => s + r.h, 0) + rowGap * (rows.length - 1);
-  const footerTop = gridTop + gridH + t.px("space-6");
+  const footerTop = gridTop + gridH + t.px("space-24");
   const height = footerTop + footerH + pad;
 
   canvas.width = WIDTH * SCALE;
@@ -177,43 +177,43 @@ export async function drawMenuImage(week: ShareWeek): Promise<Blob> {
   ctx.textBaseline = "top";
 
   // ---- Background and header ----
-  ctx.fillStyle = t.color("paper");
+  ctx.fillStyle = t.color("fond-page");
   ctx.fillRect(0, 0, WIDTH, height);
 
   const artW = (art.naturalWidth / art.naturalHeight) * TITLE_ART.height;
   ctx.drawImage(art, pad, pad, artW, TITLE_ART.height);
-  const textX = pad + artW + t.px("space-5");
-  const subtitleY = pad + headerH - f.subtitle.line - t.px("space-2");
+  const textX = pad + artW + t.px("space-20");
+  const subtitleY = pad + headerH - f.subtitle.line - t.px("space-8");
   const titleY = subtitleY - 6 - f.display.line;
-  ctx.fillStyle = t.color("ink");
+  ctx.fillStyle = t.color("encre");
   setFont(ctx, f.display, t.tracking.display, "semi-condensed");
   ctx.fillText("Menu", textX, titleY);
-  ctx.fillStyle = t.color("text-muted");
+  ctx.fillStyle = t.color("encre-douce");
   setFont(ctx, f.subtitle);
   ctx.fillText(week.subtitle, textX, subtitleY);
 
   // ---- Days ----
-  const slotBg = t.color("field");
-  const leftoverBg = mix(slotBg, t.color("lavender-mist"), 0.55);
+  const slotBg = t.color("fond-creux");
+  const leftoverBg = mix(slotBg, t.color("brume"), 0.55);
   let y = gridTop;
   for (const { d, meals, h } of rows) {
-    ctx.fillStyle = t.color("surface");
+    ctx.fillStyle = t.color("blanc");
     ctx.beginPath();
-    ctx.roundRect(pad, y, WIDTH - 2 * pad, h, t.px("radius-lg"));
+    ctx.roundRect(pad, y, WIDTH - 2 * pad, h, t.px("radius-l"));
     ctx.fill();
 
-    const dx = pad + cardPad + t.px("space-1");
-    let dy = y + cardPad + t.px("space-1");
-    ctx.fillStyle = t.color("ink");
+    const dx = pad + cardPad + t.px("space-4");
+    let dy = y + cardPad + t.px("space-4");
+    ctx.fillStyle = t.color("encre");
     setFont(ctx, f.dayName);
     ctx.font = ctx.font.replace(/^\d+/, "700");
     ctx.fillText(d.name, dx, dy);
-    dy += f.dayName.line + t.px("space-1");
+    dy += f.dayName.line + t.px("space-4");
     setFont(ctx, f.dayNum, t.tracking.display, "semi-condensed");
     ctx.fillText(String(d.date), dx, dy);
-    dy += f.dayNum.line + t.px("space-2");
+    dy += f.dayNum.line + t.px("space-8");
     GROUPS.forEach((g, i) => {
-      const cx = dx + dot / 2 + i * (dot + t.px("space-1"));
+      const cx = dx + dot / 2 + i * (dot + t.px("space-4"));
       ctx.beginPath();
       if (d.groups.includes(g.id)) {
         ctx.arc(cx, dy + dot / 2, dot / 2, 0, Math.PI * 2);
@@ -223,7 +223,7 @@ export async function drawMenuImage(week: ShareWeek): Promise<Blob> {
         ctx.arc(cx, dy + dot / 2, dot / 2 - 0.75, 0, Math.PI * 2);
         ctx.setLineDash([2, 2]);
         ctx.lineWidth = 1.5;
-        ctx.strokeStyle = t.color("dot-empty-stroke");
+        ctx.strokeStyle = t.color("filet-fort");
         ctx.stroke();
         ctx.setLineDash([]);
       }
@@ -235,50 +235,50 @@ export async function drawMenuImage(week: ShareWeek): Promise<Blob> {
       const sh = h - 2 * cardPad;
       ctx.beginPath();
       if (meal.kind === "empty") {
-        ctx.roundRect(sx + 1, sy + 1, slotW - 2, sh - 2, t.px("radius-md"));
+        ctx.roundRect(sx + 1, sy + 1, slotW - 2, sh - 2, t.px("radius-m"));
         ctx.setLineDash([6, 5]);
         ctx.lineWidth = 2;
-        ctx.strokeStyle = t.color("stroke-dashed");
+        ctx.strokeStyle = t.color("filet-fort");
         ctx.stroke();
         ctx.setLineDash([]);
       } else {
-        ctx.roundRect(sx, sy, slotW, sh, t.px("radius-md"));
+        ctx.roundRect(sx, sy, slotW, sh, t.px("radius-m"));
         ctx.fillStyle = meal.kind === "leftover" ? leftoverBg : slotBg;
         ctx.fill();
       }
 
       const labelY = sy + slotPadY + (pillH - f.label.line) / 2;
-      ctx.fillStyle = t.color("ink");
+      ctx.fillStyle = t.color("encre");
       setFont(ctx, f.label, t.tracking.label);
       ctx.fillText(label.toUpperCase(), sx + slotPadX, labelY);
 
       if (meal.kind === "leftover") {
         setFont(ctx, f.pill);
         const icon = 13;
-        const pillW = t.px("space-2") * 2 + icon + t.px("space-1") + ctx.measureText("Reste").width;
+        const pillW = t.px("space-8") * 2 + icon + t.px("space-4") + ctx.measureText("Reste").width;
         const px = sx + slotW - slotPadX + 4 - pillW;
         const py = sy + slotPadY;
         ctx.beginPath();
-        ctx.roundRect(px, py, pillW, pillH, t.px("radius-pill"));
-        ctx.fillStyle = t.color("lavender-soft");
+        ctx.roundRect(px, py, pillW, pillH, t.px("radius-pilule"));
+        ctx.fillStyle = t.color("lavande");
         ctx.fill();
         ctx.save();
-        ctx.translate(px + t.px("space-2"), py + (pillH - icon) / 2);
+        ctx.translate(px + t.px("space-8"), py + (pillH - icon) / 2);
         ctx.scale(icon / 24, icon / 24);
-        ctx.strokeStyle = t.color("violet-deep");
+        ctx.strokeStyle = t.color("violet");
         ctx.lineWidth = 2.6;
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
         REFRESH.forEach((p) => ctx.stroke(new Path2D(p)));
         ctx.restore();
-        ctx.fillStyle = t.color("violet-deep");
-        ctx.fillText("Reste", px + t.px("space-2") + icon + t.px("space-1"), py + (pillH - f.pill.line) / 2);
+        ctx.fillStyle = t.color("violet");
+        ctx.fillText("Reste", px + t.px("space-8") + icon + t.px("space-4"), py + (pillH - f.pill.line) / 2);
       }
 
-      ctx.fillStyle = meal.kind === "empty" ? t.color("text-faint") : t.color("ink");
+      ctx.fillStyle = meal.kind === "empty" ? t.color("encre-discrete") : t.color("encre");
       setFont(ctx, f.dish);
       lines.forEach((line, n) => {
-        ctx.fillText(line, sx + slotPadX, sy + slotPadY + pillH + t.px("space-1") + n * f.dish.line);
+        ctx.fillText(line, sx + slotPadX, sy + slotPadY + pillH + t.px("space-4") + n * f.dish.line);
       });
     });
 
@@ -300,11 +300,11 @@ export async function drawMenuImage(week: ShareWeek): Promise<Blob> {
       ctx.arc(ix + dot / 2, iy + f.legend.line / 2, dot / 2 - 0.75, 0, Math.PI * 2);
       ctx.setLineDash([2, 2]);
       ctx.lineWidth = 1.5;
-      ctx.strokeStyle = t.color("dot-empty-stroke");
+      ctx.strokeStyle = t.color("filet-fort");
       ctx.stroke();
       ctx.setLineDash([]);
     }
-    ctx.fillStyle = t.color("text-muted");
+    ctx.fillStyle = t.color("encre-douce");
     ctx.fillText(item.label, ix + dot + 6, iy);
   });
   ctx.drawImage(wordmark, WIDTH - pad - wordmarkW, footerTop + footerH - WORDMARK.height, wordmarkW, WORDMARK.height);

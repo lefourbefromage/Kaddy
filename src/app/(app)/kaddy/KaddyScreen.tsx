@@ -1,346 +1,272 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Columns } from "@/components/Columns";
+import { AislePicker } from "@/components/AislePicker";
 import { useHouseholdId } from "@/components/HouseholdProvider";
 import { useKaddy } from "@/components/KaddyProvider";
-import { PageHeader, TITLE_ILLUSTRATIONS } from "@/components/PageHeader";
-import { ProductInput } from "@/components/ProductInput";
-import { aisleColor, aisleDot, fitArt } from "@/lib/aisles";
-import { clearChecks, setCheck, sourceLine, type KaddyAisle, type KaddyItem } from "@/lib/kaddy";
-import { addPickedExtra } from "@/lib/list";
+import { Icon } from "@/components/icons/Icon";
+import { Modal } from "@/components/Modal";
+import { Bouton } from "@/components/ui/Bouton";
+import { fitArt } from "@/lib/aisles";
+import type { KaddyAisle, KaddyItem } from "@/lib/kaddy";
+import { setIngredientAisle, updateExtra } from "@/lib/list";
 import { formatQty } from "@/lib/recipes";
-import { useMediaQuery } from "@/lib/useMediaQuery";
-import { weekTitle } from "@/lib/weeks";
+import { DESKTOP, useMediaQuery } from "@/lib/useMediaQuery";
+import { ALL_SLOTS, getSlot, weekRange } from "@/lib/weeks";
+import { AddProduct } from "./AddProduct";
+import { AuMenu } from "./AuMenu";
+import { removedKeys, restoreRemoved, setRowQty, stepQty, warnings } from "./kaddyModel";
 import styles from "./kaddy.module.css";
 
-// The row plays its tick, then slides out (kaddy.module.css .leaving): 220ms + 260ms.
-const LEAVE_MS = 480;
-const BACK_MS = 400;
-const UNDO_MS = 6000;
+/** « Gnocchi · risotto », « hors menu ». */
+export const sourcesLabel = (item: KaddyItem) =>
+  [...new Set(item.sources.map((s) => (s.id.startsWith("extra:") ? "hors menu" : s.label)))].join(" · ");
 
-const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
+export const aisleTitle = (a: KaddyAisle) => (a.unclassified ? "Ingrédients à classer" : a.label);
 
+export function AisleIcon({ aisle, size = 32 }: { aisle: KaddyAisle; size?: number }) {
+  const art = aisle.illustration && fitArt(aisle.illustration, size - 8, size - 8);
+  return (
+    <span className={styles.aisleIcon} style={{ width: size, height: size }} aria-hidden="true">
+      {art ? <Image src={art.src} alt="" width={art.width} height={art.height} /> : <Icon name="kaddy" size={size / 2} />}
+    </span>
+  );
+}
+
+/** Mon Kaddy, list mode (Figma « Desktop · Mon Kaddy » 66:1287, « Mobile · Mon Kaddy » 142:1276). */
 export function KaddyScreen() {
   const householdId = useHouseholdId();
-  const { weekId, aisles, checked, total, done, catalog, own } = useKaddy();
-  const twoColumns = useMediaQuery("(min-width: 1280px)");
+  const { weekId, week, aisles, total, catalog, own } = useKaddy();
+  const desktop = useMediaQuery(DESKTOP);
+  const [sheet, setSheet] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [status, setStatus] = useState("");
+  const uid = useId();
+  const moreRef = useRef<HTMLDivElement>(null);
 
-  // Rows animating out of (leaving) or back into (back) the list to pick.
-  const [leaving, setLeaving] = useState<Set<string>>(new Set());
-  const [back, setBack] = useState<Set<string>>(new Set());
-  const [open, setOpen] = useState<Set<string>>(new Set());
-  // Aisles ticked from this screen: only they play the counter and "terminé" animations.
-  const [touched, setTouched] = useState<Set<string>>(new Set());
-  const [undo, setUndo] = useState<string[] | null>(null);
-  const timers = useRef<number[]>([]);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => {
+    if (!moreOpen) return;
+    const away = (e: PointerEvent) => !moreRef.current?.contains(e.target as Node) && setMoreOpen(false);
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setMoreOpen(false);
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", key);
+    };
+  }, [moreOpen]);
 
-  const later = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
-  const without = (set: Set<string>, key: string) => {
-    const next = new Set(set);
-    next.delete(key);
-    return next;
-  };
+  const removed = removedKeys(week);
+  const warn = aisles ? warnings(aisles) : null;
+  const slots = ALL_SLOTS.map((r) => getSlot(week, r)).filter(Boolean);
+  const meals = slots.filter((s) => s!.kind === "meal").length;
+  const leftovers = slots.filter((s) => s!.kind === "leftover").length;
+  const noRecipe = slots.reduce((n, s) => n + (s!.kind === "meal" ? s!.dishes.filter((d) => "name" in d).length : 0), 0);
+  const notCounted = [leftovers && `${leftovers} reste${leftovers > 1 ? "s" : ""}`, noRecipe && `${noRecipe} sans recette`]
+    .filter(Boolean)
+    .join(" et ");
 
-  function toggle(aisleId: string, item: KaddyItem) {
-    const key = item.itemKey;
-    if (leaving.has(key)) return;
-    setTouched((t) => new Set(t).add(aisleId));
-    setUndo(null);
-    if (!checked.has(key)) {
-      setLeaving((l) => new Set(l).add(key));
-      setCheck(householdId, weekId, key, true);
-      later(LEAVE_MS, () => setLeaving((l) => without(l, key)));
-    } else {
-      setCheck(householdId, weekId, key, false);
-      setBack((b) => new Set(b).add(key));
-      later(BACK_MS, () => setBack((b) => without(b, key)));
-    }
+  function change(item: KaddyItem, dir: 1 | -1) {
+    const next = stepQty(item, dir);
+    setRowQty(householdId, weekId, item, next);
+    setStatus(next == null ? `${item.name} retiré de la liste.` : `${item.name} : ${formatQty(next, item.unit)}`);
   }
 
-  function resetAll() {
-    const keys = [...checked];
-    clearChecks(householdId, weekId, keys);
-    setTouched(new Set());
-    setLeaving(new Set());
-    setUndo(keys);
-    later(UNDO_MS, () => setUndo((u) => (u === keys ? null : u)));
+  function classify(item: KaddyItem, aisleId: string) {
+    setIngredientAisle(householdId, item.key, item.name, aisleId);
+    for (const s of item.sources) if (s.id.startsWith("extra:")) updateExtra(householdId, weekId, s.id.slice(6), { aisleId });
   }
 
-  function restore() {
-    if (!undo) return;
-    for (const key of undo) setCheck(householdId, weekId, key, true);
-    setUndo(null);
-  }
-
-  // A finished aisle sinks below the ones still to do, once its last row has slid out.
-  const finished = (a: KaddyAisle) => a.items.every((i) => checked.has(i.itemKey) && !leaving.has(i.itemKey));
-  const ordered = aisles && [...aisles.filter((a) => !finished(a)), ...aisles.filter(finished)];
-
-  const left = total - done;
-  const allDone = total > 0 && left === 0;
-  const anyTouched = touched.size > 0;
-  const leftLabel = undo
-    ? "Tout est décoché."
-    : allDone
-      ? "Tout est dans le caddie !"
-      : left === 1
-        ? "Encore 1 article."
-        : `Encore ${left} articles.`;
-
-  return (
-    <>
-      <PageHeader
-        title="Mon Kaddy"
-        subtitle={
-          <>
-            {weekTitle(weekId)}
-            <span className={styles.byAisle}> · rangé par rayon</span>
-          </>
-        }
-        illustration={TITLE_ILLUSTRATIONS.kaddy}
-        illustrationClassName={anyTouched && allDone ? styles.roll : undefined}
-      />
-
-      {aisles && (
-        <div className={styles.layout}>
-          <aside className={styles.aside}>
-            {total > 0 && (
-              <section aria-label="Progression des courses" className={styles.progress}>
-                <p className={styles.score}>
-                  <span key={done} className={cx("kd-numeral", styles.done, anyTouched && styles.bump)}>
-                    {done}
-                  </span>
-                  <span className={styles.of}>sur {total} articles</span>
-                </p>
-                <div
-                  role="progressbar"
-                  aria-label="Articles pris"
-                  aria-valuemin={0}
-                  aria-valuemax={total}
-                  aria-valuenow={done}
-                  className={styles.track}
+  const header = (
+    <header className={styles.head}>
+      <div>
+        <h1 className={styles.title}>Mon Kaddy</h1>
+        <p className={styles.sub}>
+          {desktop && `semaine ${weekRange(weekId)} · `}
+          {total} article{total > 1 ? "s" : ""} · {desktop ? `${aisles?.length ?? 0} rayons` : `${meals} repas`}
+        </p>
+      </div>
+      {desktop ? (
+        <Bouton href="/kaddy/courses" variante="primaire" taille="L" icone="kaddy">
+          Lancer les courses
+        </Bouton>
+      ) : (
+        <div className={styles.moreWrap} ref={moreRef}>
+          <button
+            type="button"
+            className={styles.roundButton}
+            aria-label="Plus d’actions"
+            aria-expanded={moreOpen}
+            onClick={() => setMoreOpen((o) => !o)}
+          >
+            <Icon name="plus_actions" size={20} />
+          </button>
+          {moreOpen && (
+            <div className={styles.menu} role="dialog" aria-label="Actions de Mon Kaddy">
+              <Link href="/reglages/rayons" className={styles.menuItem}>
+                Ordre des rayons
+              </Link>
+              {removed.length > 0 && (
+                <button
+                  type="button"
+                  className={styles.menuItem}
+                  onClick={() => {
+                    restoreRemoved(householdId, weekId, removed);
+                    setMoreOpen(false);
+                  }}
                 >
-                  <div className={styles.bar} style={{ width: `${(done / total) * 100}%` }} />
-                </div>
-                <div className={styles.progressFoot}>
-                  <span aria-live="polite">{leftLabel}</span>
-                  {undo ? (
-                    <button type="button" className={`${styles.secondary} kd-hit`} onClick={restore}>
-                      Rétablir
-                    </button>
-                  ) : (
-                    <button type="button" className={`${styles.secondary} kd-hit`} disabled={done === 0} onClick={resetAll}>
-                      Tout décocher
-                    </button>
-                  )}
-                </div>
-              </section>
-            )}
-
-            <div className={styles.addCard}>
-              <ProductInput
-                label="Ajouter un produit hors menu"
-                placeholder="Ajouter un produit…"
-                catalog={catalog}
-                own={own}
-                bare
-                onPick={(p) => addPickedExtra(householdId, weekId, p, own, catalog)}
-              />
+                  Remettre les {removed.length} retirés
+                </button>
+              )}
             </div>
-
-            {aisles.length > 0 && (
-              <nav aria-label="Rayons" className={styles.aisleNav}>
-                <span className={styles.aisleNavHead}>
-                  <span className={styles.aisleNavTitle}>Rayons</span>
-                  <Link href="/reglages/rayons" className={styles.orderLink}>
-                    Modifier l’ordre
-                  </Link>
-                </span>
-                {ordered!.map((a) => {
-                  const n = a.items.filter((i) => checked.has(i.itemKey)).length;
-                  const complete = n === a.items.length;
-                  return (
-                    <a key={a.id} href={`#rayon-${a.id}`} className={cx(styles.aisleLink, complete && styles.aisleLinkDone)}>
-                      <span className={styles.dot} style={{ background: aisleDot(a.id) }} aria-hidden="true" />
-                      <span className={styles.aisleLinkName}>{a.label}</span>
-                      <span className={styles.aisleLinkCount}>
-                        {n}/{a.items.length}
-                      </span>
-                    </a>
-                  );
-                })}
-                <Link href="/reglages/rayons" className={styles.orderChip}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3" />
-                  </svg>
-                  Ordre
-                </Link>
-              </nav>
-            )}
-          </aside>
-
-          <div className={styles.aisles}>
-            {total === 0 ? (
-              <p className={styles.empty}>
-                Rien à acheter cette semaine pour l’instant. <Link href="/menu">Remplis le menu</Link> ou ajoute un
-                produit hors menu.
-              </p>
-            ) : (
-              <Columns count={twoColumns ? 2 : 1}>
-                {ordered!.map((a) => (
-                  <AisleSection
-                    key={a.id}
-                    aisle={a}
-                    checked={checked}
-                    leaving={leaving}
-                    back={back}
-                    open={open.has(a.id)}
-                    touched={touched.has(a.id)}
-                    onToggle={(item) => toggle(a.id, item)}
-                    onOpen={() =>
-                      setOpen((o) => (o.has(a.id) ? without(o, a.id) : new Set(o).add(a.id)))
-                    }
-                  />
-                ))}
-              </Columns>
-            )}
-          </div>
+          )}
         </div>
+      )}
+    </header>
+  );
+
+  const list = aisles && (
+    <>
+      {warn && warn.count > 0 && (
+        <p className={styles.warning}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 4 2.5 20h19L12 4z" />
+            <path d="M12 10v4.5M12 17.5v.01" />
+          </svg>
+          <span>{warn.text}</span>
+          {warn.first && (
+            <a href={`#ligne-${warn.first}`} className={`${styles.warningLink} kd-hit`}>
+              Régler
+            </a>
+          )}
+        </p>
+      )}
+      <AddProduct
+        householdId={householdId}
+        weekId={weekId}
+        catalog={catalog}
+        own={own}
+        placeholder={desktop ? "Ajouter un produit (ex. « 2 pots de crème », « papier toilette »)" : "Ajouter un article hors menu…"}
+        onAdded={(label) => setStatus(`Ajouté : ${label}`)}
+      />
+      {!desktop && (
+        <button type="button" className={styles.auMenuCard} onClick={() => setSheet(true)}>
+          <span>
+            <span className={styles.auMenuCardTitle}>Au menu cette semaine</span>
+            <span className={styles.auMenuCardSub}>
+              {meals} repas{notCounted && ` · ${notCounted} ne comptent pas`}
+            </span>
+          </span>
+          <Icon name="chevron_droite" size={20} />
+        </button>
+      )}
+
+      {total === 0 ? (
+        <p className={styles.empty}>
+          Rien à acheter cette semaine pour l’instant. <Link href="/menu">Remplis le menu</Link> ou ajoute un produit hors
+          menu.
+        </p>
+      ) : (
+        <div className={styles.aisles}>
+          {aisles.map((a) => (
+            <section key={a.id} className={styles.aisle} aria-labelledby={`${uid}-${a.id}`}>
+              <h2 id={`${uid}-${a.id}`} className={styles.aisleHead} style={{ "--rayon": `var(--kd-aisle-${a.id})` } as React.CSSProperties}>
+                <AisleIcon aisle={a} />
+                <span className={styles.aisleName}>{aisleTitle(a)}</span>
+                <span className={styles.aisleCount}>{a.items.length}</span>
+              </h2>
+              <ul className={styles.rows}>
+                {a.items.map((item) => (
+                  <li key={item.itemKey} id={`ligne-${item.itemKey}`} className={styles.row}>
+                    <span className={styles.rowText}>
+                      <span className={styles.rowName}>{item.name}</span>
+                      <span className={item.sources.every((s) => s.id.startsWith("extra:")) ? styles.rowExtra : styles.rowSrc}>
+                        {sourcesLabel(item)}
+                      </span>
+                      {item.unclassified && <AislePicker name={item.name} onPick={(id) => classify(item, id)} />}
+                    </span>
+                    <span className={styles.stepper} role="group" aria-label={`Quantité de ${item.name}`}>
+                      <button
+                        type="button"
+                        aria-label={stepQty(item, -1) == null ? `Retirer ${item.name}` : `Moins de ${item.name}`}
+                        onClick={() => change(item, -1)}
+                      >
+                        <Icon name="moins" size={16} />
+                      </button>
+                      <output>{formatQty(item.qty, item.unit) || "—"}</output>
+                      <button type="button" aria-label={`Plus de ${item.name}`} onClick={() => change(item, 1)}>
+                        <Icon name="plus" size={16} />
+                      </button>
+                    </span>
+                    {desktop && (
+                      <button
+                        type="button"
+                        className={`${styles.remove} kd-hit`}
+                        aria-label={`Retirer ${item.name} de la liste`}
+                        onClick={() => {
+                          setRowQty(householdId, weekId, item, null);
+                          setStatus(`${item.name} retiré de la liste.`);
+                        }}
+                      >
+                        <Icon name="fermer" size={16} />
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      )}
+
+      {removed.length > 0 && (
+        <p className={styles.removed}>
+          <Icon name="reste" size={16} />
+          {removed.length === 1 ? "1 retiré" : `${removed.length} retirés`} cette semaine ·
+          <button type="button" className={styles.textButton} onClick={() => restoreRemoved(householdId, weekId, removed)}>
+            Remettre
+          </button>
+        </p>
       )}
     </>
   );
-}
-
-function AisleSection({
-  aisle,
-  checked,
-  leaving,
-  back,
-  open,
-  touched,
-  onToggle,
-  onOpen,
-}: {
-  aisle: KaddyAisle;
-  checked: Set<string>;
-  leaving: Set<string>;
-  back: Set<string>;
-  open: boolean;
-  touched: boolean;
-  onToggle: (item: KaddyItem) => void;
-  onOpen: () => void;
-}) {
-  const todo = aisle.items.filter((i) => !checked.has(i.itemKey) || leaving.has(i.itemKey));
-  const inCart = aisle.items.filter((i) => checked.has(i.itemKey) && !leaving.has(i.itemKey));
-  const n = aisle.items.filter((i) => checked.has(i.itemKey)).length;
-  const complete = n === aisle.items.length;
-  const art = aisle.illustration && fitArt(aisle.illustration, 64, 56);
-  const titleId = `rayon-${aisle.id}-titre`;
 
   return (
-    <section id={`rayon-${aisle.id}`} aria-labelledby={titleId} className={styles.aisle}>
-      <div className={styles.aisleHead} style={{ background: aisleColor(aisle.id) }}>
-        {art && (
-          <span className={styles.aisleArt}>
-            <Image
-              src={art.src}
-              alt=""
-              width={art.width}
-              height={art.height}
-              className={cx(styles.aisleImg, touched && complete && styles.hop)}
-            />
-          </span>
-        )}
-        <div className={styles.aisleText}>
-          <h2 id={titleId} className={styles.aisleTitle}>
-            {aisle.label}
-          </h2>
-          {aisle.unclassified && (
-            <span className={styles.aisleHint}>
-              Rayon à choisir dans <Link href="/liste">Liste de courses</Link>
-            </span>
-          )}
+    <div className={styles.page}>
+      <p role="status" className={styles.srOnly}>
+        {status}
+      </p>
+      {desktop ? (
+        <div className={styles.layout}>
+          <div className={styles.mainCol}>
+            {header}
+            {aisles ? list : <p className={styles.loading}>Chargement de la liste…</p>}
+          </div>
+          <aside className={styles.side} aria-labelledby={`${uid}-aumenu`}>
+            <AuMenu headingId={`${uid}-aumenu`} />
+          </aside>
         </div>
-        {complete ? (
-          <span className={cx(styles.aisleCount, styles.aisleComplete, touched && styles.bump)}>
-            <svg width="18" height="18" viewBox="0 0 24 24" role="img" aria-label="Rayon terminé">
-              <path d="M5 12.5l4.5 4.5L19 7" />
-            </svg>
-          </span>
-        ) : (
-          <span key={n} className={cx(styles.aisleCount, touched && styles.bump)}>
-            {n}/{aisle.items.length}
-          </span>
-        )}
-      </div>
-
-      {todo.map((item) => (
-        <Row
-          key={item.itemKey}
-          item={item}
-          ticked={checked.has(item.itemKey)}
-          className={cx(leaving.has(item.itemKey) && styles.leaving, back.has(item.itemKey) && styles.back)}
-          onToggle={() => onToggle(item)}
-        />
-      ))}
-
-      {inCart.length > 0 && (
+      ) : (
         <>
-          <button type="button" aria-expanded={open} className={styles.cartToggle} onClick={onOpen}>
-            <Image src="/illustrations/icone-caddie.webp" alt="" width={93} height={64} className={styles.cartIcon} />
-            <span className={styles.cartLabel}>{inCart.length} déjà dans le caddie</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" className={styles.chevron}>
-              <path d="M6 9l6 6 6-6" />
-            </svg>
-          </button>
-          {open &&
-            inCart.map((item) => (
-              <Row key={item.itemKey} item={item} ticked inCart onToggle={() => onToggle(item)} />
-            ))}
+          {header}
+          <Bouton href="/kaddy/courses" variante="jaune" taille="L" icone="kaddy" className={styles.ctaMobile}>
+            Lancer les courses
+          </Bouton>
+          {aisles ? list : <p className={styles.loading}>Chargement de la liste…</p>}
+          {sheet && (
+            <Modal labelledBy={`${uid}-aumenu-sheet`} onClose={() => setSheet(false)} sheet>
+              <div className={styles.sheetBody}>
+                <button type="button" className={styles.sheetClose} aria-label="Fermer" onClick={() => setSheet(false)}>
+                  <Icon name="fermer" size={18} />
+                </button>
+                <AuMenu headingId={`${uid}-aumenu-sheet`} compact />
+              </div>
+            </Modal>
+          )}
         </>
       )}
-    </section>
-  );
-}
-
-function Row({
-  item,
-  ticked,
-  inCart = false,
-  className,
-  onToggle,
-}: {
-  item: KaddyItem;
-  ticked: boolean;
-  inCart?: boolean;
-  className?: string;
-  onToggle: () => void;
-}) {
-  const qty = formatQty(item.qty, item.unit);
-  const src = sourceLine(item);
-  return (
-    <label className={cx(styles.row, inCart && styles.rowInCart, className)}>
-      <span className={styles.box}>
-        <input
-          type="checkbox"
-          className={styles.check}
-          checked={ticked}
-          onChange={onToggle}
-          aria-label={qty ? `${item.name}, ${qty}` : item.name}
-        />
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" className={styles.tick}>
-          <path d="M5 12.5l4.5 4.5L19 7" />
-        </svg>
-      </span>
-      <span className={styles.rowText}>
-        <span className={styles.name}>{item.name}</span>
-        {src && !inCart && <span className={styles.src}>{src}</span>}
-      </span>
-      {qty && <span className={styles.qty}>{qty}</span>}
-    </label>
+    </div>
   );
 }
