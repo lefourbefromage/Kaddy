@@ -47,6 +47,12 @@
   outline: none;
 }
 
+/* Edge adds its own reveal eye to password fields: Kaddy's eye button already does it. */
+.input input::-ms-reveal,
+.input input::-ms-clear {
+  display: none;
+}
+
 .input input::placeholder {
   color: var(--kd-encre-discrete);
 }
