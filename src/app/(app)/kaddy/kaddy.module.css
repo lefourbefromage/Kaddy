@@ -454,6 +454,429 @@
   cursor: pointer;
 }
 
+/* ---- Mon placard in Mon Kaddy: row actions (Figma 228:3224 « … », 228:1840 swipe) ---- */
+.row {
+  position: relative;
+}
+
+.more {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--kd-radius-pilule);
+  background: transparent;
+  color: var(--kd-encre-discrete);
+  cursor: pointer;
+}
+
+.moreFull {
+  display: none;
+}
+
+.row:hover .more,
+.row[data-menu-open] .more {
+  background: var(--kd-lavande);
+  color: var(--kd-violet);
+}
+
+.row:hover .moreLine,
+.row[data-menu-open] .moreLine {
+  display: none;
+}
+
+.row:hover .moreFull,
+.row[data-menu-open] .moreFull {
+  display: block;
+}
+
+.rowMenu {
+  position: absolute;
+  top: calc(100% - var(--kd-space-4));
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: 248px;
+  padding: var(--kd-space-8) 0;
+  border: 1px solid var(--kd-filet);
+  border-radius: var(--kd-radius-l);
+  background: var(--kd-blanc);
+  box-shadow: var(--kd-ombre-popover);
+}
+
+.rowMenuItem {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--kd-target-compact);
+  padding: var(--kd-space-4) var(--kd-space-12);
+  border: 0;
+  background: none;
+  color: var(--kd-encre);
+  font: var(--kd-texte-m);
+  text-align: left;
+  cursor: pointer;
+}
+
+.rowMenuItem:hover {
+  background: var(--kd-fond-creux);
+}
+
+.rowMenuSub {
+  font: var(--kd-mono-xxs);
+  color: var(--kd-encre-discrete);
+}
+
+.rowMenuRule {
+  width: 100%;
+  margin: var(--kd-space-4) 0;
+  border: 0;
+  border-top: 1px solid var(--kd-filet);
+}
+
+/* phone: the row slides left over its two actions */
+.swipeRow {
+  position: relative;
+  overflow: clip;
+}
+
+.swipeActions {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 152px;
+  border-top: 1px solid var(--kd-filet);
+}
+
+.swipeHave,
+.swipeRemove {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--kd-space-4);
+  padding: var(--kd-space-4);
+  border: 0;
+  font: var(--kd-texte-xxs);
+  cursor: pointer;
+}
+
+.swipeHave {
+  background: var(--kd-lavande);
+  color: var(--kd-violet);
+}
+
+.swipeRemove {
+  background: var(--kd-fond-creux);
+  color: var(--kd-orange-texte);
+}
+
+.row[data-swipe-front] {
+  z-index: 1;
+  background: var(--kd-blanc);
+  touch-action: pan-y;
+  transition: transform 200ms ease-out;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.row[data-swipe-front][data-dragging] {
+  transition: none;
+}
+
+/* once per device: the first row shows it slides (Figma 255:1741) */
+.row[data-rebond] {
+  animation: kd-rebond 1000ms ease-out 600ms;
+}
+
+@keyframes kd-rebond {
+  0% { transform: translateX(0); }
+  30% { transform: translateX(-56px); }
+  70% { transform: translateX(-56px); }
+  100% { transform: translateX(0); }
+}
+
+/* ---- « Vérifie ton placard » (Figma 261:1734) ---- */
+.pantryCheck,
+.pantryHeld {
+  overflow: clip;
+  border: 1px solid var(--kd-filet);
+  border-radius: var(--kd-radius-l);
+  background: var(--kd-blanc);
+  scroll-margin-top: var(--kd-space-32);
+}
+
+.pantryCheck {
+  border-color: var(--kd-violet-casquette);
+}
+
+.pantryCheckHead {
+  background: var(--kd-lavande);
+}
+
+.pantryJar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--kd-violet);
+}
+
+.pantryIntro {
+  margin: 0;
+  padding: var(--kd-space-12) var(--kd-space-12) var(--kd-space-4);
+  font: var(--kd-texte-m);
+}
+
+.pantryCheck .row:first-child {
+  border-top: 0;
+}
+
+.pantryChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kd-space-4);
+  flex: none;
+  position: relative;
+  min-height: 32px;
+  padding: 0 var(--kd-space-12);
+  border: 1px solid var(--kd-filet-fort);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-blanc);
+  color: var(--kd-encre);
+  font: var(--kd-texte-s-fort);
+  cursor: pointer;
+}
+
+/* 32px visual, 44px hit area */
+.pantryChip::after {
+  content: "";
+  position: absolute;
+  inset: calc((32px - var(--kd-target)) / 2) 0;
+}
+
+.pantryChipOn {
+  border-color: var(--kd-lavande);
+  background: var(--kd-lavande);
+  color: var(--kd-violet);
+}
+
+.pantryFoot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-8);
+  padding: var(--kd-space-12);
+  border-top: 1px solid var(--kd-filet);
+}
+
+.pantryDone {
+  min-height: var(--kd-target);
+  padding: 0 var(--kd-space-24);
+  border: 0;
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-violet);
+  color: var(--kd-blanc);
+  font: var(--kd-texte-l-fort);
+  cursor: pointer;
+}
+
+.pantryNote {
+  margin: 0;
+  font: var(--kd-mono-xxs);
+  color: var(--kd-encre-discrete);
+  text-align: center;
+}
+
+/* ---- « Déjà dans ton placard » (Figma 212:1610, 212:2115) ---- */
+.pantryHeldTitle {
+  margin: 0;
+}
+
+.pantryHeldHead {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-12);
+  width: 100%;
+  min-height: 52px;
+  padding: var(--kd-space-8) var(--kd-space-12) var(--kd-space-8) var(--kd-space-16);
+  border: 0;
+  background: var(--kd-fond-creux);
+  color: var(--kd-encre);
+  font: var(--kd-titre-rayon);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pantryHeldName {
+  flex: 1;
+  min-width: 0;
+}
+
+.pantryHeldCount {
+  min-width: 28px;
+  padding: var(--kd-space-2) var(--kd-space-8);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-blanc);
+  font: var(--kd-mono-xs);
+  text-align: center;
+}
+
+.pantryHeldPreview {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font: var(--kd-texte-xs);
+  color: var(--kd-encre-discrete);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pantryChevron {
+  flex: none;
+  margin-left: auto;
+  transition: transform 200ms ease-out;
+}
+
+.pantryChevron[data-open] {
+  transform: rotate(180deg);
+}
+
+.pantryHeldFoot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--kd-space-4);
+  padding: var(--kd-space-12);
+  border-top: 1px solid var(--kd-filet);
+}
+
+.pantryNoteText {
+  margin: 0;
+  font: var(--kd-texte-xs);
+  color: var(--kd-encre-discrete);
+}
+
+.pantryManage {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--kd-target);
+  color: var(--kd-violet);
+  font: var(--kd-texte-s-fort);
+  text-decoration: none;
+}
+
+/* ---- Long-press sheet (Figma 247:1686) ---- */
+.itemSheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-8);
+  padding: var(--kd-space-8) var(--kd-space-16) var(--kd-space-24);
+}
+
+.itemSheetHead {
+  padding-bottom: var(--kd-space-8);
+}
+
+.itemSheetTitle {
+  margin: 0;
+  font: var(--kd-titre-xs);
+  letter-spacing: var(--kd-tracking-titre);
+}
+
+.itemSheetSub {
+  margin: var(--kd-space-4) 0 0;
+  font: var(--kd-mono-xs);
+  color: var(--kd-encre-douce);
+}
+
+.itemSheetAction {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-12);
+  min-height: 56px;
+  padding: var(--kd-space-8) var(--kd-space-16);
+  border: 0;
+  border-radius: var(--kd-radius-m);
+  background: var(--kd-fond-creux);
+  color: var(--kd-encre);
+  font: var(--kd-texte-l-fort);
+  text-align: left;
+  cursor: pointer;
+}
+
+.itemSheetAction > span {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-2);
+}
+
+.itemSheetHave {
+  background: var(--kd-lavande);
+  color: var(--kd-violet);
+}
+
+.itemSheetActionSub {
+  font: var(--kd-texte-xs);
+  color: var(--kd-encre-douce);
+}
+
+/* ---- « Parmesan rangé dans ton placard · Annuler » (Figma 228:1997) ---- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--kd-space-16) + 60px + var(--kd-space-12) + env(safe-area-inset-bottom));
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-8);
+  width: min(var(--kd-nav-mobile), calc(100% - 2 * var(--kd-space-16)));
+  padding: var(--kd-space-8) var(--kd-space-4) var(--kd-space-8) var(--kd-space-16);
+  border-radius: var(--kd-radius-m);
+  background: var(--kd-encre);
+  color: var(--kd-blanc);
+  box-shadow: var(--kd-ombre-flottante);
+  transform: translateX(-50%);
+  animation: kd-toast 200ms ease-out;
+}
+
+.toastText {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  font: var(--kd-texte-xs);
+}
+
+.toastText strong {
+  font: var(--kd-texte-m-fort);
+}
+
+.toastUndo {
+  flex: none;
+  min-height: var(--kd-target);
+  padding: 0 var(--kd-space-12);
+  border: 0;
+  border-radius: var(--kd-radius-pilule);
+  background: none;
+  color: var(--kd-lavande);
+  font: var(--kd-texte-m-fort);
+  cursor: pointer;
+}
+
+@keyframes kd-toast {
+  from { opacity: 0; transform: translate(-50%, var(--kd-space-8)); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
 /* ---- Au menu (panel / sheet) ---- */
 .auMenu {
   display: flex;
@@ -946,6 +1369,7 @@
   }
 
   .aisle {
+    overflow: visible; /* the row « … » menu opens below its row */
     margin-bottom: var(--kd-space-24);
     border: 0;
     border-radius: 0;
@@ -981,6 +1405,52 @@
 
   .stepper button {
     box-shadow: none;
+  }
+
+  /* Mon placard: a hovered row and its « … » (Figma 228:3224) */
+  .aisle .row:hover,
+  .aisle .row[data-menu-open] {
+    padding-inline: var(--kd-space-8) var(--kd-space-4);
+    background: var(--kd-fond-creux);
+  }
+
+  .pantryFoot {
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .pantryNote {
+    text-align: left;
+  }
+
+  .pantryHeld {
+    border: 0;
+    border-radius: var(--kd-radius-m);
+  }
+
+  .pantryHeldHead {
+    border-radius: var(--kd-radius-m);
+    font: var(--kd-texte-l-fort);
+  }
+
+  .pantryHeldName {
+    flex: none;
+  }
+
+  .pantryHeldCount {
+    background: none;
+    color: var(--kd-encre-discrete);
+  }
+
+  .pantryHeld .rows {
+    background: var(--kd-blanc);
+  }
+
+  .toast {
+    bottom: var(--kd-space-24);
+    width: auto;
+    max-width: calc(100% - 2 * var(--kd-space-32));
   }
 
   /* shopping mode */
@@ -1117,7 +1587,14 @@
 @media (prefers-reduced-motion: reduce) {
   .bar,
   .checkBox,
-  .pagerDot::after {
+  .pagerDot::after,
+  .row[data-swipe-front],
+  .pantryChevron {
     transition: none;
+  }
+
+  .row[data-rebond],
+  .toast {
+    animation: none;
   }
 }

@@ -107,6 +107,12 @@ households/{hid}/ingredients/{key}           // household's own aisle choice (wi
   name: string
   aisleId: AisleId | null   // null = "Ingrédients à classer"
 
+households/{hid}/pantry/{key}                // « Mon placard »: products the household always has at home
+  name: string                 // "Sauce soja"; {key} = the product key, the same as the recipes' ingredients
+  aisleId: AisleId | null      // at the time it was added; the household's choice and the catalogue win when shown
+  addedAt: timestamp
+  // no quantity: « j'en ai » or not. Kept out of Mon Kaddy (see « Mon Kaddy computation », step 8)
+
 households/{hid}/weeks/{weekId}              // weekId = ISO "2026-W43"
   slots: {                                    // nested by day then meal: slots.mon.lunch
     mon: {
@@ -127,6 +133,10 @@ households/{hid}/weeks/{weekId}              // weekId = ISO "2026-W43"
   }
   itemOverrides: { "<itemKey>": { qty?: number, removed?: true } }   // Mon Kaddy list edits, this week only;
                                               // replaces listOverrides ("<recipeId>:<key>", per recipe, V1)
+  pantryRebuy: { "<key>": true }              // pantry products to buy anyway this week (« Plus assez », « Racheter »);
+                                              // they stay in the pantry
+  pantryChecked: { "<key>": true }            // pantry products someone checked this week (« Tout est là »,
+                                              // « Plus assez », « Je l'ai déjà »): « Vérifie ton placard » skips them
   updatedAt
 
 households/{hid}/weeks/{weekId}/extras/{extraId}     // "Hors menu"
@@ -159,6 +169,7 @@ Two people in the shop tick **different items at the same time**. With one docum
    - otherwise (no quantity on either side): it is back to buy when a source absent from `sources` appears;
    - a tick without `qty` (written before the field existed) stays ticked, as before.
    Ticking again overwrites `qty` and `sources` with the current total and sources. Recipe sources are recipe ids, not meals: a recipe planned twice counts once, and moving a meal must not bring an item back.
+8. **Mon placard** (`splitPantry` in `src/lib/pantry.ts`), after the merge and the `itemOverrides`: an item whose `key` is in `pantry` (any unit) leaves the list, unless the week's `pantryRebuy` has it or an Hors menu extra asks for it (asking by hand wins). The items left out are « Déjà dans ton placard » (one per key); those not in `pantryChecked` make « Vérifie ton placard » show. The list counts (navigation badge, « N articles ») leave them out.
 
 ### Mentions in steps
 A step stores a mention as `@[<ingredientId>]` followed by an optional part:
