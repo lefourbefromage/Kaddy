@@ -10,6 +10,7 @@ web
 
 - **Front end:** Next.js (App Router, TypeScript) + plain CSS based on `styles/tokens.css`.
 - **Database:** Firebase Firestore, one database shared by all households (multi-tenant).
+- **Accounts:** Firebase Auth, one personal email/password account per person. The household operations that must be trusted (create, join with a code, new code, leave) run in Next.js route handlers on Vercel with the Admin SDK, because the free Firebase plan has no Cloud Functions.
 - **Hosting:** Vercel.
 - **Starting point:** a new build from scratch. The former `lefourbefromage/courses` repo imposes no code, data or backend constraints.
 
@@ -17,7 +18,7 @@ web
 
 - Vincent, who plans the week's meals and does the shopping. Primary user today.
 - His household, soon. They share the same menu and the same grocery list, and can tick items in the shop.
-- Kaddy is meant for a few households (2 or 3 at first), each completely separate from the others.
+- Testers (December 2026): a few households who sign up on their own, create their household and invite their members with a code. Each household is completely separate from the others.
 - Usage is mostly on the phone (installable web app), especially in the shop. The desktop is used to plan the week and manage recipes.
 
 ## Product Purpose
@@ -74,7 +75,7 @@ The catalogue only contains the household's own recipes. The list follows the me
 
 ## Capabilities and Constraints
 
-- **Pages, in navigation order:** Menu, Recettes, Mon Kaddy (plus Connexion and the aisle-order setting). Desktop: a sidebar that opens (244px) or closes (icon rail). Phone: a floating bottom navigation bar.
+- **Pages, in navigation order:** Menu, Recettes, Mon Kaddy (plus the sign-in pages, Réglages › Mon foyer and the aisle-order setting). Desktop: a sidebar that opens (244px) or closes (icon rail). Phone: a floating bottom navigation bar.
 - **Interface language:** French, addressing the user as "tu".
 - **Product vocabulary:**
   - "repas" (a meal of the week; the code calls it a slot, the interface never says "créneau"): midi (lunch) / soir (dinner);
@@ -82,16 +83,25 @@ The catalogue only contains the household's own recipes. The list follows the me
   - "Reste" (leftovers);
   - "Hors menu" (off-menu);
   - "Ingrédients à classer" (ingredients with no aisle yet);
-  - "Pas cuisinées depuis longtemps" (not cooked in a long time).
-- **Accounts per household:**
-  - Sign-in page with the household name and a password, shared by all its members; there is no individual account.
+  - "Pas cuisinées depuis longtemps" (not cooked in a long time);
+  - "foyer" (household), "code foyer" (the invitation code), "membre".
+- **Accounts and households** (decided 17/12/2026, screens in Figma, section « Tunnel connexion & foyer · déc. 2026 » on the Mobile and Desktop pages):
+  - **A personal account per person:** first name, email and password. Signing in uses the email and the password; the shared household password is gone.
+  - **Sign-up is open:** anyone can create an account ("Créer un compte" on the sign-in page). Password: 10 characters minimum; the form suggests a passphrase.
+  - **The household code at sign-up:** the sign-up form has an optional "Code foyer" field. With a code, the new account lands on "Rejoindre un foyer" with the household found and only has to confirm; without one, the person goes on to "Bienvenue", where they create a household or join one with a code.
+  - **Creating a household:** a separate form with only the household name. The creator becomes its owner ("Créateur du foyer") and gets the household code to share.
+  - **The household code:** 8 characters without 0, O, 1, I or L, shown as `7Q4M-X2KP`. Valid 7 days. Any member can make a new one in Réglages › Mon foyer, which kills the old one at once. "Partager l'invitation" sends a link `/rejoindre?code=…` that opens Kaddy with the code filled in (on a computer, "Copier le lien").
+  - **Joining:** after the code is typed, Kaddy shows the household found (name, first names of its members) and the person confirms "Rejoindre <foyer>". A wrong or expired code says so without telling which.
+  - **One account = one household, for now.** The data model already allows several households per account (a household switcher later); until then joining a second household is refused.
+  - **Email verification:** Kaddy sends a link after sign-up, but does not block: the person can create or join a household right away. A verified email is required only to change the email address.
+  - **Forgotten password:** a link by email, valid 1 hour. The message is the same whether or not the address has an account.
+  - **Réglages › Mon foyer:** the household name (any member can rename it), the members, the household code (share, new code), the account (email, change password, sign out) and "Quitter le foyer".
+  - **Leaving and removing:** any member can leave; only the owner can remove another member. Leaving deletes nothing for the others. When the last member leaves, the household and all its data are deleted. An owner who leaves hands the role to the oldest member.
   - **Separate for each household:** everything, for now: recipes, menu, Mon Kaddy (list, ticks, off-menu items) and the aisle-order setting. This avoids one household editing another household's recipes.
   - **One database for everyone:** a single database, each record tied to its household. This avoids one database per household and must scale as more households join.
-  - **No personal account:** members don't create an account; they only type the household name and the household password.
-  - **Households are provisioned by Vincent:** for now, Vincent creates each household himself (name and password) with an admin tool; there is no public sign-up.
   - **Option for later:** share the catalogue, with each recipe editable only by the household that created it.
-  - Expected volume: 2 or 3 households.
-  - Hosting and database must be free at first.
+  - Expected volume: a handful of test households.
+  - Hosting, database and accounts must stay free (Firebase Spark, Vercel Hobby).
 - **Sync:** within a household, the menu, the list and the ticked items are kept in sync across devices. This is a priority.
 - **Real-time sync in the shop:**
   - Two members in the shop, each on their own phone, tick items at the same time.
@@ -121,7 +131,9 @@ The catalogue only contains the household's own recipes. The list follows the me
 - **Recipe photos** are stored in Firestore, under the household (a thumbnail in the recipe, the full picture in `recipePhotos/`; see `docs/data-model.md`).
 - **Open questions:**
   - whether to share the catalogue later (creator-only editing);
-  - the household's default number of people: fixed at 4, or a household setting.
+  - the household's default number of people: fixed at 4, or a household setting;
+  - several households per account: when, and how to switch between them;
+  - deleting one's account (needed before opening Kaddy beyond testers).
 
 ## Brand Commitments
 

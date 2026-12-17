@@ -3,15 +3,31 @@
 > **V2 (December 2026).** The collections below are the V2 model, the one in the code and in Firestore (meals with several dishes, people per meal, recipe type / photo / time / people / groups / @mentions). The V1 data was converted by the migration recorded in « Migration V1 → V2 » at the end.
 
 ## Principles
-- **One Firestore database** for every household (multi-tenant). Everything lives under `households/{householdId}`.
-- **No personal account.** A household = **one Firebase Auth user** (email/password), created by Vincent with `scripts/create-household.mjs`.
-- On the sign-in screen, the person types the **household name** and the **household password**:
-  - the app turns the name into an identifier (`"Famille Martin"` → `famille-martin`);
-  - then it calls `signInWithEmailAndPassword("famille-martin@foyers.kaddy.app", password)`.
-- The email address is **technical, invisible and never used** (the domain does not need to exist).
-- The Auth user carries a **custom claim** `householdId`, set by the creation script. The security rules rely on it.
+- **One Firestore database** for every household (multi-tenant). Everything a household shares lives under `households/{householdId}`.
+- **One personal Firebase Auth account per person** (email/password, decided 17/12/2026, see « Accounts and households » in `PRODUCT.md`). The account's `displayName` is the first name shown to the other members.
+- **Membership is written by the server only.** Creating a household, joining it with a code, making a new code, leaving or removing a member go through the route handlers below (Admin SDK). The client never writes a `members` document, an `inviteCodes` document or a claim.
+- **The ID token carries the access list:** a custom claim `households: string[]` (the ids of the user's households), set by the server after every membership change. The security rules check `hid in request.auth.token.households`: no extra document read per request, which matters with the `onSnapshot` listeners. After a change the client calls `getIdToken(true)` to pick up the new claim.
+  - Limit: a removed member keeps access until their ID token expires (1 hour at most; the server also revokes their refresh tokens). Acceptable for a household.
+  - Claims are limited to 1000 bytes: about 40 household ids, far above the need.
+- **Several households per account later:** `users/{uid}.householdIds` and the claim are lists from day one, and `activeHouseholdId` says which one the app shows. For now the server refuses a second household.
+- **New household ids are Firestore auto ids**, not slugs (a slug can be guessed and collides). Households created before 17/12/2026 keep their slug id (`froon`): their data does not move.
 - "Rester connecté sur cet appareil": `browserLocalPersistence` when checked, `browserSessionPersistence` otherwise.
-- If more households join later, nothing changes: the same database, one more document per household.
+- Emails (verification, forgotten password) are sent by Firebase Auth, with its templates set to French in the console (`auth.languageCode = "fr"` in the app).
+
+## Route handlers (Vercel, Admin SDK)
+The free Firebase plan (Spark) has no Cloud Functions, so the trusted household operations are Next.js route handlers under `src/app/api/`. The service account is the Vercel environment variable `FIREBASE_SERVICE_ACCOUNT` (JSON, never committed). Every route reads `Authorization: Bearer <ID token>`, checks it with `verifyIdToken`, writes in a transaction, updates the claim, and answers with the household.
+
+| Route | Who | Does |
+|---|---|---|
+| `POST /api/foyers` `{ name }` | an account with no household | creates `households/{auto id}`, the owner `members` doc, the first code, `users/{uid}`; claim `households: [hid]` |
+| `GET /api/foyers/code/{code}` | any signed-in account | the preview « Foyer trouvé »: household name and members' first names. Counts as an attempt |
+| `POST /api/foyers/rejoindre` `{ code }` | an account with no household | checks the code and its expiry, adds the `members` doc, updates `users/{uid}`, `memberCount` and the claim |
+| `POST /api/foyers/{hid}/code` | any member | new code; deletes the old `inviteCodes` doc |
+| `DELETE /api/foyers/{hid}/membres/{uid}` | the member themself (leave) or the owner (remove) | deletes the `members` doc, updates the claim and revokes the refresh tokens; the oldest member becomes owner when the owner leaves; the last member leaving deletes the household with `recursiveDelete` |
+
+**Code attempts:** at most 10 failed codes per account per hour (`users/{uid}/private/limits`, server only). With 31⁸ ≈ 850 billion codes valid 7 days, guessing is out of reach. Firebase Auth already throttles sign-ups and sign-in attempts per IP.
+
+**Code format:** 8 characters from `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (no 0, O, 1, I, L), drawn with `crypto.randomInt`, stored without the dash, shown as `7Q4M-X2KP`. Typing is forgiving: lowercase, spaces and the dash are ignored.
 
 ## Aisles
 `data/aisles.json` is the single source for the 27 aisles: `id` (the `AisleId` stored everywhere), French `label`, `illustration` (`{ src, width, height }`, made from `design/rayons/{id}.webp` (or `.png`) by `npm run aisle-art`). The picture also illustrates the recipes whose first ingredient is in that aisle. Its order is the default `aisleOrder` of a new household. Colours: `--kd-aisle-{id}` / `--kd-aisle-{id}-dot` in `styles/tokens.css`.
@@ -29,12 +45,33 @@ catalog/{key}                                // SHARED catalogue of common produ
   // seeded from data/products.json with scripts/seed-catalog.mjs (taken over from the old "courses" project)
   // {key} = keyOf(name), unless products.json gives an explicit "key" (see "Product keys")
 
+users/{uid}                                  // one per account; read and partly written by its owner
+  displayName: string          // "Camille", copy of the Auth profile
+  email: string
+  householdIds: string[]       // server only; mirrors the `households` claim
+  activeHouseholdId: string | null   // the household the app shows; must be in householdIds
+  createdAt, updatedAt: timestamp
+users/{uid}/private/limits                   // server only: code attempts { count, windowStart }
+
+inviteCodes/{code}                           // server only, no client access at all
+  householdId: string
+  createdBy: uid
+  expiresAt: timestamp         // createdAt + 7 days
+
 households/{householdId}
-  name: string                 // "Famille Martin"
-  slug: string                 // "famille-martin" (= householdId)
+  name: string                 // "Famille Martin"; any member can rename it
+  slug?: string                // only on households created before 17/12/2026 (= householdId)
+  createdBy: uid
+  memberCount: number          // server only
+  invite: { code: string, expiresAt: timestamp }   // server only; the current code, shown in Réglages › Mon foyer
   aisleOrder: AisleId[]        // default: the order of data/aisles.json
   defaultServings: number      // people a meal is cooked for unless the meal says otherwise; 4
   createdAt, updatedAt: timestamp
+
+households/{hid}/members/{uid}               // server only; read by the members
+  displayName: string          // first name at join time
+  role: "owner" | "member"
+  joinedAt: timestamp
 
 households/{hid}/recipes/{recipeId}
   title: string
@@ -147,10 +184,38 @@ Stored in Firestore, without Firebase Storage (it needs the paid Blaze plan; cho
 When typing an ingredient or an off-menu item, the app suggests matches from `catalog` (name + aliases, normalised: no accents, no plural), merged with the household's own `ingredients`. The catalogue is a few hundred entries: load it once into memory rather than querying it on every keystroke. It is read from the offline copy, and from the server at most once a day (`src/lib/catalog.ts`).
 
 ## Security rules (`firestore.rules`)
-See the `firestore.rules` file at the root. Summary:
-- `catalog/{key}` can be read by every signed-in user; writing it is reserved to the seed script (Admin SDK).
-- Every document under `households/{hid}` can only be read or written by a user whose `token.householdId == hid`.
-- The household document itself can only be updated for `aisleOrder`, `defaultServings` and `updatedAt`. Creating and deleting it is reserved to the admin script (the Admin SDK bypasses the rules).
+See the `firestore.rules` file at the root. Target after « Accounts and households » (the file today still checks `token.householdId == hid`):
+
+```
+function member(hid) {
+  return request.auth != null
+    && (hid in request.auth.token.get('households', [])
+        || request.auth.token.get('householdId', '') == hid);   // old household accounts, until the migration below ends
+}
+```
+
+- `catalog/{key}`: read by every signed-in user; written only by the seed script (Admin SDK).
+- `users/{uid}`: read by its owner. Created and updated by its owner only for `displayName`, `email`, `activeHouseholdId` (which must be in the claim), `createdAt`, `updatedAt`; `householdIds` and `private/*` are server only.
+- `inviteCodes/*`: no client access.
+- `households/{hid}`: read by a member. Updated by a member only for `name`, `aisleOrder`, `defaultServings` and `updatedAt`. Created and deleted only by the server.
+- `households/{hid}/members/*`: read by a member, written only by the server.
+- Every other document under `households/{hid}` (recipes, weeks, checks, extras, ingredients, recipePhotos): read and written by a member.
+- The rules are tested on the emulator with `@firebase/rules-unit-testing` before each deploy (`npm run deploy:rules`).
+
+## Account security (Firebase console and Google Cloud, free)
+- **Email enumeration protection** on (Authentication › Settings): sign-in errors stay « E-mail ou mot de passe incorrect » and « Mot de passe oublié » answers the same for every address.
+- **Password:** 10 characters minimum, checked by the app (Firebase only enforces 6 unless a password policy is set in the console).
+- **Authorized domains:** the production Vercel domain and `localhost` only. Firebase accepts no wildcard: a Vercel preview URL must be added by hand to test sign-in there.
+- **API key** restricted to the same HTTP referrers in Google Cloud › Credentials.
+- **Later:** App Check with reCAPTCHA (free tier) to keep scripts away from Auth and Firestore; account deletion (`DELETE /api/compte`, GDPR) before opening beyond testers.
+
+## Migration: household password → personal accounts (planned)
+Today each household is one technical account `<slug>@foyers.kaddy.app` with the claim `householdId`, made by `scripts/create-household.mjs`.
+1. Deploy the rules above: they accept both claims.
+2. Ship the new sign-in, sign-up and household screens and the route handlers.
+3. Vincent creates his personal account, then `scripts/link-member.mjs --email <email> --household froon --role owner` (Admin SDK) writes his `members` and `users` docs, the household's `createdBy`, `memberCount` and first code, and his claim.
+4. The other members of froon join with the code.
+5. Delete the technical accounts, `scripts/create-household.mjs` and the `householdId` branch of the rules.
 
 ## Migration V1 → V2 (done, December 2026)
 
