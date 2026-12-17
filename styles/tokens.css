@@ -130,7 +130,7 @@
   /* ---- Layout ---- */
   --kd-barre-laterale: 244px;        /* desktop sidebar, open */
   --kd-barre-laterale-fermee: 68px;  /* desktop sidebar, closed (icon rail) */
-  --kd-nav-mobile: 310px;            /* floating glass nav bar width */
+  --kd-nav-mobile: 358px;            /* floating glass nav bar width (4 tabs of 84px) */
 
   --kd-voile: rgba(26, 33, 72, .45);  /* behind a bottom sheet or dialog */
   --kd-focus: 3px solid var(--kd-violet);
