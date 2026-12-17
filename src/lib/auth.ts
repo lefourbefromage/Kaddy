@@ -34,6 +34,7 @@ export type AuthError =
   | "invalidEmail"
   | "weakPassword"
   | "expired" // an email link that is expired, already used or malformed
+  | "recentLogin" // setting a password needs a sign-in less than ~5 minutes old
   | "tooMany"
   | "network"
   | "unknown";
@@ -58,6 +59,8 @@ function errorKind(e: unknown): AuthError {
     case "auth/expired-action-code":
     case "auth/invalid-action-code":
       return "expired";
+    case "auth/requires-recent-login":
+      return "recentLogin";
     case "auth/too-many-requests":
       return "tooMany";
     case "auth/network-request-failed":
@@ -142,6 +145,7 @@ export async function finishAccount(firstName: string, password: string): Promis
     await updateProfile(user, { displayName: firstName.trim() });
     return null;
   } catch (e) {
+    console.error("finishAccount", e);
     return errorKind(e);
   }
 }

@@ -9,6 +9,7 @@ import {
   isSignUpLink,
   openSignUpLink,
   rememberedSignUpEmail,
+  sendSignUpLink,
   type AuthError,
 } from "@/lib/auth";
 import { createHousehold, joinHousehold, previewCode, refreshMembership } from "@/lib/householdApi";
@@ -29,6 +30,7 @@ type FormError = AuthError | FoyerErrorCode | "empty" | "code" | "householdName"
 
 const MESSAGES: Partial<Record<FormError, string>> = {
   weakPassword: `Ton mot de passe doit faire au moins ${PASSWORD_MIN} caractères.`,
+  recentLogin: "Ton lien a été ouvert il y a plus de 5 minutes : pour enregistrer ton mot de passe, ouvre un nouveau lien.",
   invalidEmail: "Ce n’est pas l’adresse à laquelle le lien a été envoyé. Vérifie-la.",
   expired: "Ce lien a expiré ou a déjà servi. Recommence l’inscription pour en recevoir un nouveau.",
   code: "Un code foyer a 8 caractères, comme 7Q4M-X2KP.",
@@ -69,6 +71,7 @@ export function FinishSignUp() {
   const [finishing, setFinishing] = useState(false);
   const [error, setError] = useState<FormError | null>(null);
   const [busy, setBusy] = useState(false);
+  const [linkResent, setLinkResent] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const started = useRef(false);
   const asked = useRef("");
@@ -98,14 +101,15 @@ export function FinishSignUp() {
 
   // Signed out with a link: open it with the address kept on this device, or ask the address.
   const signedOut = state.status === "signedOut";
-  const hasLink = signedOut && typeof window !== "undefined" && isSignUpLink();
+  // A link also works while signed in: a new link refreshes a sign-in too old to set the password.
+  const hasLink = state.status !== "loading" && typeof window !== "undefined" && isSignUpLink();
   const remembered = hasLink ? rememberedSignUpEmail() : "";
   useEffect(() => {
-    if (!signedOut || !remembered || started.current) return;
+    if (!hasLink || !remembered || started.current) return;
     started.current = true;
     void open(remembered);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the auth state is known
-  }, [signedOut, remembered]);
+  }, [hasLink, remembered]);
 
   // Signed in: a new account fills the form; one that already has its first name moves on.
   const account = state.status === "noHousehold" || state.status === "signedIn" ? state.account : null;
@@ -185,6 +189,16 @@ export function FinishSignUp() {
     }
     setCreated(household.data);
     await refreshMembership();
+  }
+
+  // The link is too old to set a password: a fresh one signs in again and comes back here.
+  async function resendLink() {
+    if (!account) return;
+    setBusy(true);
+    const result = await sendSignUpLink(account.email, `/inscription/finaliser${urlCode ? `?code=${urlCode}` : ""}`);
+    setBusy(false);
+    if (result) return fail(result);
+    setLinkResent(true);
   }
 
   function switchTo(join: boolean) {
@@ -277,6 +291,16 @@ export function FinishSignUp() {
             </p>
           )}
         </div>
+        {error === "recentLogin" && !linkResent && (
+          <Bouton variante="secondaire" taille="L" className={styles.submit} onClick={resendLink} disabled={busy}>
+            Recevoir un nouveau lien
+          </Bouton>
+        )}
+        {linkResent && (
+          <p className={styles.info} role="status">
+            Nouveau lien envoyé à <span className={styles.value}>{account.email}</span>. Ouvre-le pour finir.
+          </p>
+        )}
 
         {joining && (
           <>
