@@ -179,6 +179,7 @@
 }
 
 .todayPill {
+  white-space: nowrap;
   padding: var(--kd-space-2) var(--kd-space-8);
   border-radius: var(--kd-radius-s);
   background: var(--kd-jaune-cta);
@@ -209,6 +210,59 @@
 
 .agendaRow + .agendaRow > .agendaCell {
   min-height: 260px;
+}
+
+/* Narrow week (no Recettes panel, sidebar open, ~900–1040px): tighter cells and cards, so a dish
+   name keeps about 60px and breaks between words rather than inside them */
+@container agenda (max-width: 759px) {
+  .agenda {
+    grid-template-columns: 36px repeat(7, minmax(0, 1fr));
+  }
+
+  .agendaCell {
+    padding-inline: var(--kd-space-4);
+  }
+
+  .card {
+    padding: var(--kd-space-8);
+  }
+
+  .cardPhoto {
+    width: calc(100% + 2 * (var(--kd-space-8) - var(--kd-space-4)));
+    margin: calc(var(--kd-space-4) - var(--kd-space-8)) calc(var(--kd-space-4) - var(--kd-space-8)) 0;
+  }
+
+  /* the group dot gives its room to the name, one size down: whole words fit a ~60px card */
+  .cardDot {
+    display: none;
+  }
+
+  .cardName {
+    font: var(--kd-texte-xs-fort);
+  }
+
+  .cardNameSide {
+    font: var(--kd-texte-xxs);
+  }
+}
+
+/* Narrowest week (a 900px window, sidebar open): cards keep 4px on their sides */
+@container agenda (max-width: 639px) {
+  .agendaCell {
+    padding-inline: var(--kd-space-2);
+  }
+
+  .card {
+    padding-inline: var(--kd-space-4);
+  }
+
+  .cardPhoto {
+    width: 100%;
+    margin-inline: 0;
+  }
+  .dayHead {
+    padding-inline: var(--kd-space-4);
+  }
 }
 
 @container agenda (min-width: 960px) {
@@ -861,6 +915,47 @@ button.cardOpen:focus-visible::after {
   overflow-y: auto;
   padding-left: var(--kd-space-20);
   border-left: 1px solid var(--kd-filet);
+}
+
+/* Medium screens: the panel floats over the week as a drawer (MenuScreen PANEL_ROOM), so the 7 day
+   columns keep their width. A floating element: it takes the floating shadow. */
+.panelFloating {
+  position: fixed;
+  top: var(--kd-space-16);
+  right: var(--kd-space-16);
+  bottom: var(--kd-space-16);
+  z-index: 40;
+  width: min(320px, calc(100vw - 2 * var(--kd-space-16)));
+  max-height: none;
+  align-self: stretch; /* .panel's « start » would size the fixed drawer to its content */
+  padding: var(--kd-space-48) var(--kd-space-20) var(--kd-space-20);
+  border: 1px solid var(--kd-filet);
+  border-radius: var(--kd-radius-xl);
+  background: var(--kd-blanc);
+  box-shadow: var(--kd-ombre-flottante);
+  transition: opacity var(--kd-dur-feedback) var(--kd-ease-out);
+}
+
+/* a recipe dragged out of the drawer: the drawer steps aside so every meal can take it */
+.panelDragging {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.panelClose {
+  position: absolute;
+  top: var(--kd-space-8);
+  right: var(--kd-space-8);
+  display: grid;
+  place-items: center;
+  width: var(--kd-bouton-s);
+  height: var(--kd-bouton-s);
+  padding: 0;
+  border: 0;
+  border-radius: var(--kd-radius-pilule);
+  background: transparent;
+  color: var(--kd-encre-douce);
+  cursor: pointer;
 }
 
 .recipes {
@@ -1700,7 +1795,8 @@ button.cardOpen:focus-visible::after {
   .bar span,
   .actionBar,
   .addFoot,
-  .footRow {
+  .footRow,
+  .panelFloating {
     transition: none;
   }
 }
