@@ -39,7 +39,7 @@ The catalogue only contains the household's own recipes. The list follows the me
 
 ## Operating Context
 
-> **V2 (December 2026).** This section describes the V2 product decided in Figma (`MO6gf4e44FLHSRbU29TMry`). The code catches up screen by screen; until a screen is redone it still behaves as in V1 (git history).
+> **V2 (December 2026).** This section describes the V2 product, drawn in Figma (`MO6gf4e44FLHSRbU29TMry`) and shipped: every screen is V2 and the data is in the V2 shape. The V1 behaviour is in git history.
 
 1. **Plan (Menu).** On a desktop or a phone, fill the week's 14 meals: lunch and dinner from Monday to Sunday.
    - **A meal holds one or more dishes** (for example a starter, a main and a dessert). Each dish is a recipe or a name without recipe ("Indien", "Picnic plage"). The dishes are ordered by the recipe's **type** (Entrée, Plat, Dessert, Autre); the type is a field of the recipe, never a label in the meal.
@@ -62,7 +62,7 @@ The catalogue only contains the household's own recipes. The list follows the me
    - Aisles (27, default order, see `data/aisles.json`, modelled on how a French supermarket is laid out): Viandes & volailles, Poissonnerie, Fruits & légumes, Boulangerie, Lait & œufs, Crèmerie & yaourts, Desserts, Fromages, Charcuterie, Produits cuisinés, Surgelés, Conserves de légumes, Plats cuisinés, Assaisonnements & condiments, Pâtes, riz & féculents, Apéritif, Produits du monde, Bio & végétal, Boissons chaudes, Épicerie sucrée, Aide à la cuisine, Friandises, Boissons, Hygiène, Entretien & nettoyage, Maison & loisirs, Autres.
      - Produits cuisinés is the chilled ready-made aisle (pastry doughs, pizza, fresh pasta, steak végétal, soja pané, tofu, houmous); Plats cuisinés is the tinned one (cassoulet, raviolis en conserve, tinned fish and meat).
      - Smoked fish, surimi and tarama sit in Poissonnerie; nuts, dried fruit and seeds in Fruits & légumes; every chocolate bar (eating or baking) in Friandises; coffee, tea and cocoa powder in Boissons chaudes; sugar, flour, raising agents and vanilla in Aide à la cuisine; plant milks and dry plant protein in Bio & végétal.
-4. **Manage the catalogue (Recettes).** A photo grid (4 columns on desktop, 2 on a phone) with search and filters (type, "Dans l'assiette").
+4. **Manage the catalogue (Recettes).** A photo grid (4 columns on desktop, 2 on a phone) with search, filters (type, "Dans l'assiette", time, "À compléter · N") and a sort; on a phone, search, "Aléatoire" and the "Dans l'assiette" chips.
    - **A recipe** has a title, a **type** (Entrée, Plat, Dessert, Autre), an optional **photo**, an optional **time**, a **number of people** (the base its quantities are written for), "Dans l'assiette" tags, ingredients, steps, and an optional link to a video or website.
    - **Units** are a closed list: g, cl, ml, càc, càs, cm, pincée, pièce (long label in grey: grammes, centilitres…). Older units are converted once (kg → g, l → cl, CC → càc, CS → càs, gousse and bouquet → pièce).
    - **Ingredient groups:** ingredients can be grouped under a name ("Pour la marinade"). On the recipe page the ungrouped ingredients come first, then each group under its subtitle. The grocery list ignores groups (the same product is one line).
@@ -118,7 +118,7 @@ The catalogue only contains the household's own recipes. The list follows the me
   - **A tick holds what was taken.** If the list asks for more of an item already ticked (shopping in two goes: 200 g of feta taken on Monday, a recipe added on Thursday asks for 200 g more), the item comes back unticked, as an ordinary row whose quantity is only what is left to buy ("200 g"), with no alert or special style. When the quantities cannot be compared (no quantity), the item comes back as soon as a new recipe or Hors menu item asks for it. Ticks made before this rule stay ticked.
   - "Tout décocher" can be undone for a few seconds ("Rétablir"), so a mis-tap in the shop does not lose every tick.
 - **Planning horizon:** Mon Kaddy shows the current week; future weeks are planned in the Menu.
-- **Recipe photos** are stored in Firebase Storage, under the household (see `docs/data-model.md`).
+- **Recipe photos** are stored in Firestore, under the household (a thumbnail in the recipe, the full picture in `recipePhotos/`; see `docs/data-model.md`).
 - **Open questions:**
   - whether to share the catalogue later (creator-only editing);
   - the household's default number of people: fixed at 4, or a household setting.

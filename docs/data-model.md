@@ -1,6 +1,6 @@
-# Data model: Firebase (draft to validate)
+# Data model: Firebase
 
-> **V2 (December 2026).** The collections below describe the **V2 target** (meals with several dishes, people per meal, recipe type / photo / time / people / groups / @mentions). Fields marked *(V2)* are not in Firestore yet: they arrive with the migration described in « Migration V1 → V2 » at the end, which is proposed and not written.
+> **V2 (December 2026).** The collections below are the V2 model, the one in the code and in Firestore (meals with several dishes, people per meal, recipe type / photo / time / people / groups / @mentions). The V1 data was converted by the migration recorded in « Migration V1 → V2 » at the end.
 
 ## Principles
 - **One Firestore database** for every household (multi-tenant). Everything lives under `households/{householdId}`.
@@ -33,7 +33,7 @@ households/{householdId}
   name: string                 // "Famille Martin"
   slug: string                 // "famille-martin" (= householdId)
   aisleOrder: AisleId[]        // default: the order of data/aisles.json
-  defaultServings: number      // (V2) people a meal is cooked for unless the meal says otherwise; 4
+  defaultServings: number      // people a meal is cooked for unless the meal says otherwise; 4
   createdAt, updatedAt: timestamp
 
 households/{hid}/recipes/{recipeId}
@@ -41,23 +41,23 @@ households/{hid}/recipes/{recipeId}
   titleWords: string[]         // normalised words (no accents, no small words, singular) → duplicate detection
   description: string
   sourceUrl: string | null     // YouTube, Instagram, recipe site
-  type: "entree" | "plat" | "dessert" | "autre"      // (V2) orders the dishes of a meal, filters
-  photo: { thumb: string, width: number, height: number } | null  // (V2) ~400 px thumbnail (data URL), see « Recipe photos »
-  timeMinutes: number | null                         // (V2)
-  servings: number                                   // (V2) people the quantities are written for (base of the "N pers." scaling)
-  plateTags: FoodGroup[] | null                      // (V2) "Dans l'assiette" set by hand; null = deduced from the
+  type: "entree" | "plat" | "dessert" | "autre"      // orders the dishes of a meal, filters
+  photo: { thumb: string, width: number, height: number } | null  // ~400 px thumbnail (data URL), see « Recipe photos »
+  timeMinutes: number | null
+  servings: number                                   // people the quantities are written for (base of the "N pers." scaling)
+  plateTags: FoodGroup[] | null                      // "Dans l'assiette" set by hand; null = deduced from the
                                                      // ingredients (src/lib/foodGroups.ts)
   ingredients: {
-    id: string                 // (V2) short random id, stable across renames: the target of @mentions
+    id: string                 // short random id, stable across renames: the target of @mentions
     name: string, key: string,
     qty: number | null,
-    unit: "g"|"cl"|"ml"|"càc"|"càs"|"cm"|"pincée"|"pièce" | null   // (V2) closed list; V1 also had kg, l, CC, CS
-    group: string | null       // (V2) "Pour la marinade"; null = ungrouped (listed first). Ignored by Mon Kaddy
+    unit: "g"|"cl"|"ml"|"càc"|"càs"|"cm"|"pincée"|"pièce" | null   // closed list; V1 also had kg, l, CC, CS
+    group: string | null       // "Pour la marinade"; null = ungrouped (listed first). Ignored by Mon Kaddy
   }[]
-  steps: string[]              // (V2) may hold mentions, see « Mentions in steps »
+  steps: string[]              // may hold mentions, see « Mentions in steps »
   status: "complete" | "todo"  // derived on every save: "todo" when there is no ingredient
                                // (a recipe added from the Menu starts as "todo")
-                               // no image field: the card picture comes from the aisle of the
+                               // without a photo, the card picture comes from the aisle of the
                                // first ingredient found in the catalogue (src/lib/recipeArt.ts)
   // "Cuisinée N fois" and the last time are NOT stored: derived from the weeks
   // (recipe slots up to today, leftovers excluded; cookStats in src/lib/weeks.ts)
@@ -71,19 +71,19 @@ households/{hid}/ingredients/{key}           // household's own aisle choice (wi
 households/{hid}/weeks/{weekId}              // weekId = ISO "2026-W43"
   slots: {                                    // nested by day then meal: slots.mon.lunch
     mon: {
-      lunch: { kind: "meal",                                     // (V2) one or more dishes
+      lunch: { kind: "meal",                                     // one or more dishes
                dishes: ({ recipeId } | { name: "Indien" })[],    // order of addition; shown sorted by recipe type
                servings?: number } |                             // absent = household.defaultServings
              { kind: "leftover", recipeId, of: "sun.dinner",     // a dish of an earlier meal of the same week;
                servings: number },                               // on Monday also last Sunday: of: "2026-W42/sun.dinner"
-                                                                 // (V2) servings: people eating the leftover, added to
+                                                                 // servings: people eating the leftover, added to
                                                                  // the source meal's quantity to cook
                                                           // both kinds may carry done: true (ticked "Fait")
       dinner: …
     },
     ...                                       // absent key = empty slot
   }
-  itemOverrides: { "<itemKey>": { qty?: number, removed?: true } }   // (V2) Mon Kaddy list edits, this week only;
+  itemOverrides: { "<itemKey>": { qty?: number, removed?: true } }   // Mon Kaddy list edits, this week only;
                                               // replaces listOverrides ("<recipeId>:<key>", per recipe, V1)
   updatedAt
 
@@ -118,7 +118,7 @@ Two people in the shop tick **different items at the same time**. With one docum
    - a tick without `qty` (written before the field existed) stays ticked, as before.
    Ticking again overwrites `qty` and `sources` with the current total and sources. Recipe sources are recipe ids, not meals: a recipe planned twice counts once, and moving a meal must not bring an item back.
 
-### Mentions in steps (V2)
+### Mentions in steps
 A step stores a mention as `@[<ingredientId>]` followed by an optional part:
 - `@[id]`: the whole quantity → « courgettes (4) »;
 - `@[id]/50%`: N % of the quantity → « courgettes (2) »;
@@ -128,7 +128,7 @@ A step stores a mention as `@[<ingredientId>]` followed by an optional part:
 
 The editor shows `@courgettes/50%` and converts names ↔ ids on load and save. Every quantity (list and mentions) is scaled by `chosen people / recipe.servings`. Rounding: `pièce` to the nearest half, `g`/`cl`/`ml` to the unit, the others to one decimal. Renaming an ingredient changes nothing in `steps` (the id stays); deleting it turns its mentions into plain text (its name at that moment).
 
-### Recipe photos (V2)
+### Recipe photos
 Stored in Firestore, without Firebase Storage (it needs the paid Blaze plan; choice of 16/12/2026). `src/lib/photos.ts` resizes the picked picture in the browser into two WebP data URLs (JPEG where WebP cannot be encoded): a ~400 px thumbnail kept in the recipe (`photo.thumb`, under 60 000 characters, for the cards and the Menu) and a ~800 px picture in `households/{hid}/recipePhotos/{recipeId}` = `{ data, width, height }` (under 300 000 characters), read only by the recipe page and the editor. Written on « Enregistrer »; removing the photo or deleting the recipe deletes that document. Covered by the household rule (`households/{hid}/{document=**}`). Without a photo, a card falls back to the aisle illustration (`src/lib/recipeArt.ts`). Moving to Storage later = upload each `recipePhotos` document and swap `thumb` for a URL.
 
 ### Duplicate detection
@@ -150,14 +150,16 @@ When typing an ingredient or an off-menu item, the app suggests matches from `ca
 See the `firestore.rules` file at the root. Summary:
 - `catalog/{key}` can be read by every signed-in user; writing it is reserved to the seed script (Admin SDK).
 - Every document under `households/{hid}` can only be read or written by a user whose `token.householdId == hid`.
-- The household document itself can only be updated for `aisleOrder`, `defaultServings` (V2) and `updatedAt`. Creating and deleting it is reserved to the admin script (the Admin SDK bypasses the rules).
+- The household document itself can only be updated for `aisleOrder`, `defaultServings` and `updatedAt`. Creating and deleting it is reserved to the admin script (the Admin SDK bypasses the rules).
 
-## Migration V1 → V2 (decided 16/12/2026; run on kaddy-test 16/12, not yet on froon)
+## Migration V1 → V2 (done, December 2026)
+
+History: the V2 shipped with pull request #4. The migration ran on kaddy-test (16/12) and on froon; a dry run on 17/12 finds nothing left to convert on froon. The old `test` household was never migrated.
 
 Script `scripts/migrate-v2.mjs` (Admin SDK, same pattern as `migrate-aisles.mjs`): `--dry` prints what would change per household, without `--dry` it writes in batches. Idempotent: a document already in V2 shape is skipped, so it can run twice.
 
-**Order of release** (Vincent is the only user: the live app may break until the V2 ships, so the code reads the V2 shape only, with no dual reading)
-1. Run `migrate-v2.mjs --dry`, check the report, then run it for real (any time during the V2 work).
+**Order of release** (Vincent was the only user, so the code reads the V2 shape only, with no dual reading)
+1. Run `migrate-v2.mjs --dry`, check the report, then run it for real.
 2. Deploy the Firestore rules (`defaultServings`).
 3. Ship the V2 (merge the single V2 pull request).
 
