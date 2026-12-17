@@ -72,6 +72,7 @@ export function FinishSignUp() {
   const [error, setError] = useState<FormError | null>(null);
   const [busy, setBusy] = useState(false);
   const [linkResent, setLinkResent] = useState(false);
+  const [stale, setStale] = useState(false); // the link sign-in is too old to set the password
   const [attempt, setAttempt] = useState(0);
   const started = useRef(false);
   const asked = useRef("");
@@ -168,6 +169,7 @@ export function FinishSignUp() {
       if (result) {
         setBusy(false);
         setFinishing(false);
+        if (result === "recentLogin") setStale(true);
         return fail(result);
       }
       setAccountDone(true);
@@ -198,6 +200,7 @@ export function FinishSignUp() {
     const result = await sendSignUpLink(account.email, `/inscription/finaliser${urlCode ? `?code=${urlCode}` : ""}`);
     setBusy(false);
     if (result) return fail(result);
+    setError(null);
     setLinkResent(true);
   }
 
@@ -208,9 +211,43 @@ export function FinishSignUp() {
 
   if (created) return <HouseholdReady created={created} />;
 
+  // Signed in, but the link is too old to set the password: a fresh link signs in again.
+  if (account && stale) {
+    return (
+      <AuthFrame title="Lien d’inscription expiré" intro="Pas de panique, on t’en renvoie un." compact art="simplifier">
+        <div className={styles.form}>
+          {error && error !== "recentLogin" && (
+            <p className={styles.error} role="alert">
+              {MESSAGES[error] ?? MESSAGES.unknown}
+            </p>
+          )}
+          {linkResent ? (
+            <p className={styles.info} role="status">
+              Nouveau lien envoyé à <span className={styles.value}>{account.email}</span>. Ouvre-le sur cet appareil pour
+              finaliser ton compte.
+            </p>
+          ) : (
+            <p className={styles.text}>
+              Ton lien a été ouvert il y a plus de 5&nbsp;minutes&nbsp;: pour enregistrer ton mot de passe, il en faut un
+              nouveau.
+            </p>
+          )}
+          <button
+            type="button"
+            className={`${styles.link} ${styles.linkCentred}`}
+            onClick={resendLink}
+            disabled={busy}
+          >
+            {busy ? "Envoi…" : linkResent ? "Renvoyer encore un lien" : "Renvoyer un lien"}
+          </button>
+        </div>
+      </AuthFrame>
+    );
+  }
+
   if (phase === "expired") {
     return (
-      <AuthFrame title="Lien périmé" intro="Pas de panique, on t’en renvoie un." compact art="simplifier">
+      <AuthFrame title="Lien d’inscription expiré" intro="Pas de panique, on t’en renvoie un." compact art="simplifier">
         <div className={styles.form}>
           <p className={styles.error} role="alert">
             {MESSAGES.expired}
@@ -291,16 +328,6 @@ export function FinishSignUp() {
             </p>
           )}
         </div>
-        {error === "recentLogin" && !linkResent && (
-          <Bouton variante="secondaire" taille="L" className={styles.submit} onClick={resendLink} disabled={busy}>
-            Recevoir un nouveau lien
-          </Bouton>
-        )}
-        {linkResent && (
-          <p className={styles.info} role="status">
-            Nouveau lien envoyé à <span className={styles.value}>{account.email}</span>. Ouvre-le pour finir.
-          </p>
-        )}
 
         {joining && (
           <>
