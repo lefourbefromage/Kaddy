@@ -1,6 +1,6 @@
 # Kaddy roadmap: building in Claude Code
 
-> **History (V1, October 2026).** This is the plan the V1 was built from; every step is done. It still names V1 things that are gone in the V2: the 7 aisles (now 27, `data/aisles.json`), the top bar, the Liste de courses page (`/liste`, merged into Mon Kaddy), `listOverrides` and the HTML mockups. For the current product read `PRODUCT.md`, `DESIGN.md`, `docs/data-model.md` and the Figma file (`design/README.md`). Step 0 (Firebase setup) and 1b (`create-household.mjs`) still hold for a new environment.
+> **History (V1, October 2026).** This is the plan the V1 was built from; every step is done. It still names V1 things that are gone in the V2: the 7 aisles (now 27, `data/aisles.json`), the top bar, the Liste de courses page (`/liste`, merged into Mon Kaddy), `listOverrides` and the HTML mockups. For the current product read `PRODUCT.md`, `DESIGN.md`, `docs/data-model.md` and the Figma file (`design/README.md`). Step 0 (Firebase setup) still holds for a new environment; step 1b (`create-household.mjs`, shared household accounts) is gone since 17/12/2026: households are created in the app.
 
 Open the `kaddy/` folder in Claude Code, then follow the steps in order. One step = one Claude Code session. Check each step on desktop (1440 px) and mobile (390 px) before moving on.
 

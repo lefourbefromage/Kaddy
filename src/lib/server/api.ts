@@ -24,11 +24,9 @@ export async function caller(req: Request): Promise<DecodedIdToken> {
   }
 }
 
-/** The households the token gives access to: the `households` claim, or the legacy `householdId`. */
+/** The households the token gives access to: the `households` claim. */
 export function householdsOf(token: DecodedIdToken): string[] {
-  const list = Array.isArray(token.households) ? (token.households as string[]) : [];
-  const legacy = typeof token.householdId === "string" ? [token.householdId] : [];
-  return [...new Set([...list, ...legacy])];
+  return Array.isArray(token.households) ? (token.households as string[]) : [];
 }
 
 /** Runs a route body and turns its result or refusal into JSON (no-store: never cached). */

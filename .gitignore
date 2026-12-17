@@ -9,3 +9,6 @@ next-env.d.ts
 
 # Recipe photos made for scripts/add-recipe.mjs (stored in Firestore, not in git)
 data/recipes/photos/
+
+# Local Firestore backups (household data, never committed)
+backups/

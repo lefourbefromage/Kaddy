@@ -10,7 +10,7 @@ export type Household = {
   slug?: string;
   aisleOrder: string[];
   defaultServings?: number;
-  /** Households created by the route handlers (legacy ones have none until migrated). */
+  /** The member who created the household (the owner). */
   createdBy?: string;
   memberCount?: number;
   invite?: { code: string; expiresAt: Timestamp };
@@ -57,14 +57,12 @@ const accountOf = (user: User): Account => ({
 });
 
 /**
- * The household the app shows, from the token's claims (docs/data-model.md): `households`, the
- * list set by the route handlers; `householdId`, the former one-account-per-household claim,
- * until those accounts are migrated. One household per account for now: the first one.
+ * The household the app shows, from the token's `households` claim, set by the route handlers
+ * (docs/data-model.md). One household per account for now: the first one.
  */
 function householdFromClaims(claims: Record<string, unknown>): string | null {
   const list = claims.households;
-  if (Array.isArray(list) && typeof list[0] === "string") return list[0];
-  return typeof claims.householdId === "string" ? claims.householdId : null;
+  return Array.isArray(list) && typeof list[0] === "string" ? list[0] : null;
 }
 
 export function HouseholdProvider({ children }: { children: ReactNode }) {
