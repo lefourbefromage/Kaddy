@@ -118,7 +118,7 @@ The catalogue only contains the household's own recipes. The list follows the me
   - **A tick holds what was taken.** If the list asks for more of an item already ticked (shopping in two goes: 200 g of feta taken on Monday, a recipe added on Thursday asks for 200 g more), the item comes back unticked, as an ordinary row whose quantity is only what is left to buy ("200 g"), with no alert or special style. When the quantities cannot be compared (no quantity), the item comes back as soon as a new recipe or Hors menu item asks for it. Ticks made before this rule stay ticked.
   - "Tout décocher" can be undone for a few seconds ("Rétablir"), so a mis-tap in the shop does not lose every tick.
 - **Planning horizon:** Mon Kaddy shows the current week; future weeks are planned in the Menu.
-- **Recipe photos** are stored in Firebase Storage, under the household (see `docs/data-model.md`).
+- **Recipe photos** are stored in Firestore, under the household (a thumbnail in the recipe, the full picture in `recipePhotos/`; see `docs/data-model.md`).
 - **Open questions:**
   - whether to share the catalogue later (creator-only editing);
   - the household's default number of people: fixed at 4, or a household setting.
