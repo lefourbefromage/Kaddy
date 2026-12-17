@@ -63,6 +63,8 @@ export function FinishSignUp() {
   const [householdName, setHouseholdName] = useState("");
   const [preview, setPreview] = useState<{ code: string; household: HouseholdPreview } | null>(null);
   const [accountDone, setAccountDone] = useState(false);
+  // The code from the link shows as its household only; the field appears to fix a refused code.
+  const [codeEditable, setCodeEditable] = useState(urlCode === null);
   const [created, setCreated] = useState<CreatedHousehold | null>(null);
   const [finishing, setFinishing] = useState(false);
   const [error, setError] = useState<FormError | null>(null);
@@ -133,8 +135,9 @@ export function FinishSignUp() {
     let live = true;
     previewCode(stored).then((result) => {
       if (!live) return;
-      if (result.ok) setPreview({ code: stored, household: result.data });
-      else fail(result.error);
+      if (result.ok) return setPreview({ code: stored, household: result.data });
+      setCodeEditable(true);
+      fail(result.error);
     });
     return () => {
       live = false;
@@ -169,6 +172,7 @@ export function FinishSignUp() {
       const joined = await joinHousehold(stored);
       if (!joined.ok) {
         setBusy(false);
+        setCodeEditable(true);
         return fail(joined.error); // stays here: fix the code or create a household
       }
       await refreshMembership();
@@ -276,23 +280,25 @@ export function FinishSignUp() {
 
         {joining && (
           <>
-            <AuthField
-              label="Code foyer"
-              autoComplete="off"
-              autoCapitalize="characters"
-              spellCheck={false}
-              placeholder="ex. 7Q4M-X2KP"
-              maxLength={11}
-              hint={urlCode ? "Le code que tu as saisi. Tu peux le corriger." : "Le code qu’on t’a donné."}
-              value={code}
-              onChange={(e) => {
-                setCode(formatCode(normalizeCode(e.target.value)));
-                setError(null);
-                asked.current = "";
-              }}
-              invalid={codeInvalid}
-              describedBy="finaliser-erreur"
-            />
+            {codeEditable && (
+              <AuthField
+                label="Code foyer"
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                placeholder="ex. 7Q4M-X2KP"
+                maxLength={11}
+                hint="Le code qu’on t’a donné."
+                value={code}
+                onChange={(e) => {
+                  setCode(formatCode(normalizeCode(e.target.value)));
+                  setError(null);
+                  asked.current = "";
+                }}
+                invalid={codeInvalid}
+                describedBy="finaliser-erreur"
+              />
+            )}
             {found && <HouseholdFound household={found} />}
           </>
         )}

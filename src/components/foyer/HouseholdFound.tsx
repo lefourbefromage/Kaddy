@@ -1,5 +1,4 @@
 import type { HouseholdPreview } from "@/lib/foyerTypes";
-import styles from "@/components/auth/authForm.module.css";
 import foyer from "./foyer.module.css";
 
 const initialsOf = (name: string) =>
@@ -28,9 +27,6 @@ export function HouseholdFound({ household }: { household: HouseholdPreview }) {
           <p className={foyer.foundMeta}>{membersLine(household)}</p>
         </div>
       </div>
-      <p className={styles.note}>
-        Tu verras et modifieras leur menu, leur liste et leur Kaddy. Tu pourras quitter ce foyer depuis les Réglages.
-      </p>
     </div>
   );
 }
