@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useHousehold, useHouseholdId } from "@/components/HouseholdProvider";
 import { Icon } from "@/components/icons/Icon";
@@ -26,11 +27,14 @@ import {
   isoDate,
   leftoverOf,
   mondayOf,
+  mealDishes,
+  moveDish,
   moveSlot,
   parseSlotKey,
   recipeIdsOf,
   relativeWeek,
   removeDish,
+  setDishDone,
   setSlot,
   setSlotDone,
   setSlotServings,
@@ -60,6 +64,9 @@ import styles from "./menu.module.css";
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const PANEL_KEY = "kaddy.menu.recettes";
+/** Width of the Menu below which the Recettes panel floats over the week instead of narrowing it:
+ *  room for 7 day columns of 100px + the meal labels (744px), the gap and the 240px panel. */
+const PANEL_ROOM = 1008;
 
 export function MenuScreen() {
   const householdId = useHouseholdId();
@@ -77,10 +84,16 @@ export function MenuScreen() {
   const todayDay = DAYS.find((d) => isoDate(dateOf(thisWeek, d)) === today) ?? "mon";
   const [weekId, setWeekId] = useState(thisWeek);
   const [panelOpen, setPanelOpen] = useState(true);
+  // Medium screens: the panel is a drawer over the week, opened on demand, hidden while a recipe is dragged out of it
+  const screenRef = useRef<HTMLDivElement>(null);
+  const [roomy, setRoomy] = useState(true);
+  const [drawer, setDrawer] = useState(false);
+  const [draggingOut, setDraggingOut] = useState(false);
   const [picker, setPicker] = useState<string | null>(null); // desktop: slotKey of the open « Ajouter »
   const [choose, setChoose] = useState<{ ref: SlotRef | null } | null>(null); // mobile sheet
   const [placing, setPlacing] = useState<Dish | null>(null); // a recipe chosen without a meal
-  const [moving, setMoving] = useState<SlotRef | null>(null);
+  // « Déplacer… »: a leftover (no index) or one dish of a meal
+  const [moving, setMoving] = useState<{ ref: SlotRef; index?: number } | null>(null);
   const [announce, setAnnounce] = useState("");
 
   useEffect(() => {
@@ -88,12 +101,40 @@ export function MenuScreen() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (localStorage.getItem(PANEL_KEY) === "0") setPanelOpen(false);
   }, []);
+  useEffect(() => {
+    const el = screenRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) => setRoomy(entry.contentRect.width >= PANEL_ROOM));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!drawer) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented) setDrawer(false);
+    };
+    const end = () => setDraggingOut(false);
+    document.addEventListener("keydown", key);
+    document.addEventListener("dragend", end);
+    document.addEventListener("drop", end);
+    return () => {
+      document.removeEventListener("keydown", key);
+      document.removeEventListener("dragend", end);
+      document.removeEventListener("drop", end);
+    };
+  }, [drawer]);
   const togglePanel = () => {
+    if (!roomy) {
+      setDrawer((d) => !d);
+      return;
+    }
     setPanelOpen((o) => {
       localStorage.setItem(PANEL_KEY, o ? "0" : "1");
       return !o;
     });
   };
+  const inlinePanel = desktop && roomy && panelOpen;
+  const floatingPanel = desktop && !roomy && drawer;
 
   const recipesById = useMemo(() => new Map((recipes ?? []).map((r) => [r.id, r])), [recipes]);
   const groups = useMemo(() => recipeGroups(recipes, catalog), [recipes, catalog]);
@@ -123,13 +164,22 @@ export function MenuScreen() {
   };
   const actionsFor = (ref: SlotRef): CellActions => ({
     onOpenRecipe: (id) => router.push(`/recettes/${id}?depuis=menu`),
-    onToggleDone: () => setSlotDone(householdId, weekId, ref, !getSlot(week, ref)?.done),
-    onAskMove: () => setMoving(ref),
+    onToggleDish: (i) => {
+      const s = getSlot(week, ref);
+      const done = s?.kind === "meal" ? !!mealDishes(s)[i]?.done : !!s?.done;
+      setDishDone(householdId, weekId, week, ref, i, !done);
+    },
+    onMealDone: (done) => {
+      setSlotDone(householdId, weekId, week, ref, done);
+      if (done) say(`${slotTitle(getSlot(week, ref), titleOf)} : cuisiné`);
+    },
+    onAskMove: (index) => setMoving({ ref, index }),
     onAdd: () => (desktop ? setPicker(slotKey(ref)) : setChoose({ ref })),
     onRemoveDish: (i) => removeDish(householdId, weekId, week, ref, i),
     onClear: () => clearSlot(householdId, weekId, ref),
     onServings: (n) => setSlotServings(householdId, weekId, ref, n),
     onDropSlot: (from) => moveSlot(householdId, weekId, week, from, ref),
+    onDropDish: (from, i) => moveDish(householdId, weekId, week, from, i, ref),
     onDropRecipe: (id) => addTo(ref, { recipeId: id }),
   });
 
@@ -301,6 +351,8 @@ export function MenuScreen() {
         key={`${weekId}/${key}`}
         layout={layout}
         slotRef={ref}
+        past={isoDate(dateOf(weekId, ref.day)) < today}
+        cookable={isoDate(dateOf(weekId, ref.day)) <= today}
         slot={getSlot(week, ref)}
         recipesById={recipesById}
         groups={groups}
@@ -338,10 +390,32 @@ export function MenuScreen() {
     );
   };
 
+  const panel = (
+        <aside
+          className={`${styles.panel} ${floatingPanel ? styles.panelFloating : ""} ${floatingPanel && draggingOut ? styles.panelDragging : ""}`}
+          aria-label="Recettes"
+          onDragStartCapture={floatingPanel ? () => setDraggingOut(true) : undefined}
+        >
+          {floatingPanel && (
+            <button type="button" className={`${styles.panelClose} kd-hit`} aria-label="Fermer les recettes" onClick={() => setDrawer(false)}>
+              <Icon name="fermer" size={18} />
+            </button>
+          )}
+          <RecipesPanel
+            mode="panel"
+            recipes={recipes ?? []}
+            groups={groups}
+            stats={stats}
+            artOf={artOf}
+            onPick={(r) => setPlacing({ recipeId: r.id })}
+          />
+        </aside>
+  );
+
   const chooseRef = choose?.ref ?? null;
 
   return (
-    <div className={`${styles.screen} ${desktop && panelOpen ? styles.withPanel : ""}`}>
+    <div ref={screenRef} className={`${styles.screen} ${inlinePanel ? styles.withPanel : ""}`}>
       <div className={styles.main}>
         <header className={styles.header}>
           <div className={styles.titleBlock}>
@@ -354,7 +428,7 @@ export function MenuScreen() {
             <div className={styles.toolbar}>
               {weekNav}
               {share}
-              <button type="button" className={styles.toolButton} aria-pressed={panelOpen} onClick={togglePanel}>
+              <button type="button" className={styles.toolButton} aria-pressed={roomy ? panelOpen : drawer} onClick={togglePanel}>
                 <Icon name="recettes" size={18} />
                 Recettes
               </button>
@@ -481,18 +555,9 @@ export function MenuScreen() {
         </div>
       </div>
 
-      {desktop && panelOpen && (
-        <aside className={styles.panel} aria-label="Recettes">
-          <RecipesPanel
-            mode="panel"
-            recipes={recipes ?? []}
-            groups={groups}
-            stats={stats}
-            artOf={artOf}
-            onPick={(r) => setPlacing({ recipeId: r.id })}
-          />
-        </aside>
-      )}
+      {(inlinePanel || floatingPanel) &&
+        // the drawer is fixed to the window: out of the page, whose containers would hold it
+        (floatingPanel ? createPortal(panel, document.body) : panel)}
 
       <span className={styles.srOnly} role="status" aria-live="polite">
         {announce}
@@ -593,17 +658,20 @@ export function MenuScreen() {
 
       {moving && (
         <SlotPicker
-          etiquette={slotEtiquette(weekId, moving)}
+          etiquette={slotEtiquette(weekId, moving.ref)}
           title="Déplacer vers quel repas ?"
           weekId={weekId}
-          from={moving}
+          from={moving.ref}
           describe={(ref) => {
             const s = getSlot(week, ref);
             if (s?.done) return null;
+            // one dish joins the meal there; a leftover swaps places
+            if (moving.index != null) return !s ? "libre" : s.kind === "leftover" ? "remplace le reste" : `avec ${slotTitle(s, titleOf)}`;
             return s ? `échanger avec ${slotTitle(s, titleOf)}` : "libre";
           }}
           onPick={(to) => {
-            moveSlot(householdId, weekId, week, moving, to);
+            if (moving.index != null) moveDish(householdId, weekId, week, moving.ref, moving.index, to);
+            else moveSlot(householdId, weekId, week, moving.ref, to);
             setMoving(null);
           }}
           onClose={() => setMoving(null)}

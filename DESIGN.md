@@ -144,7 +144,7 @@ components:
   chip-filtre: { backgroundColor: "{colors.blanc}", border: "1px {colors.filet}", rounded: "{rounded.pilule}", height: "32px" }
   barre-laterale: { backgroundColor: "{colors.fond-page}", border-right: "1px {colors.filet}", width: "244px | 68px" }
   barre-laterale-actif: { backgroundColor: "{colors.lavande}", textColor: "{colors.violet}", rounded: "{rounded.m}" }
-  nav-mobile: { background: "glass (white 72% + blur 16)", shadow: "0 8px 24px rgba(26,33,72,.14)", rounded: "{rounded.pilule}", width: "310px" }
+  nav-mobile: { background: "glass (white 72% + blur 16)", shadow: "0 8px 24px rgba(26,33,72,.14)", rounded: "{rounded.pilule}", width: "358px", tabs: "4 × 84px: Menu, Recettes, Mon placard, Mon Kaddy" }
   popover: { backgroundColor: "{colors.blanc}", border: "1px {colors.filet}", rounded: "{rounded.l}", shadow: "0 12px 32px -8px rgba(26,33,72,.12)" }
   case-a-cocher: { backgroundColor: "{colors.blanc}", border: "1.5px {colors.filet-fort}", rounded: "{rounded.xs}" }
   case-a-cocher-cochee: { backgroundColor: "{colors.violet}", textColor: "{colors.blanc}" }
@@ -278,7 +278,7 @@ All three are loaded by `next/font/google` in `src/app/fonts.ts` and exposed as 
 ## Layout
 
 - **Desktop (1440):** sidebar 244px open / 68px closed (icon rail), then the page. Page header: title + mono subtitle on the left, toolbar of M buttons on the right, a 1px rule under it. Menu: 7 day columns × midi/soir with a recipe panel on the right (~250px) and a Bilan + « Ce soir » band at the bottom. Recettes: 4-column photo grid. Recipe page: full page, big photo, Ingrédients and Préparation side by side.
-- **Mobile (390):** one column, 16px gutter. Floating glass nav bar centred at the bottom (310px). Sticky headers use the page at 92% with a 12px blur and a bottom rule. Bottom sheets (« Choisir une recette », « Au menu ») over a 45% ink veil, with a grab handle and « Fermer ».
+- **Mobile (390):** one column, 16px gutter. Floating glass nav bar centred at the bottom (358px). Sticky headers use the page at 92% with a 12px blur and a bottom rule. Bottom sheets (« Choisir une recette », « Au menu ») over a 45% ink veil, with a grab handle and « Fermer ».
 - **Rhythm:** spacing scale 2 · 4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 48 · 64 (`--kd-space-N` = N px).
 - **Targets:** 44 × 44px minimum (`.kd-hit` when the visual is smaller, e.g. S buttons, chevrons). Exception: action-menu rows at `--kd-target-compact` (32px).
 
@@ -338,8 +338,8 @@ Motion explains a state change, it never decorates. Tokens `--kd-ease-out`, `--k
 - White, 1px `filet-fort`, pill for search and single-line fields (radius `m` for multi-line), 40–48px high, `texte-l` on mobile. Focus: 2px violet border plus the focus ring. Search: `chercher` icon first; placeholder « Chercher… ».
 
 ### Navigation
-- **Desktop sidebar** (component « Barre latérale · Kaddy », 62:1518): page background, 1px rule on the right. Open (244px): logo (mascot head + « kaddy » wordmark) and a collapse button; 3 rows Menu, Recettes (count), Mon Kaddy (count); at the bottom the mascot illustration with « Ce soir : … », then the household (ink avatar, name, ⌄ menu) above a rule. Closed (68px): logo, expand button, the 3 icons, the avatar. Active row: lavande fill, radius `m`, violet text, Full icon.
-- **Mobile nav bar** (component « Barre de navigation », 137:1150): floating glass pill 310px wide, centred above the bottom edge, 3 tabs (icon + `texte-xxs` label). Active tab: translucent lavande pill (`--kd-lavande-verre`, lavande at 70 %), violet label and Full icon: 4.7:1 in the worst case (black content behind the glass), so it stays at 70 % minimum. Inactive: encre, Line icon (7.8:1 or more on the glass).
+- **Desktop sidebar** (component « Barre latérale · Kaddy », 62:1518): page background, 1px rule on the right. Open (244px): logo (mascot head + « kaddy » wordmark) and a collapse button; 4 rows Menu, Recettes (count), Mon Kaddy (count), Mon placard (count; provisional jar icon until the doodle set has one); at the bottom the mascot illustration with « Ce soir : … », then the household (ink avatar, name, ⌄ menu) above a rule. Closed (68px): logo, expand button, the 4 icons, the avatar. Active row: lavande fill, radius `m`, violet text, Full icon.
+- **Mobile nav bar** (component « Barre de navigation », 137:1150): floating glass pill 358px wide, centred above the bottom edge, 4 tabs (Menu, Recettes, Mon placard, Mon Kaddy) (icon + `texte-xxs` label). Active tab: translucent lavande pill (`--kd-lavande-verre`, lavande at 70 %), violet label and Full icon: 4.7:1 in the worst case (black content behind the glass), so it stays at 70 % minimum. Inactive: encre, Line icon (7.8:1 or more on the glass).
 
 ### Popovers and action menus
 - White, 1px `filet`, radius `l`, `--kd-ombre-popover`, 4px inner padding. Rows `texte-s`, `--kd-target-compact` (32px) high, hover `fond-creux`. Dropdowns of search show a mono étiquette context (« LUNDI 19 · SOIR »), results with a thumbnail and plate dots, the first one preselected (Enter adds), and a mono keyboard hint line.

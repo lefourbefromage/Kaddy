@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { Icon } from "@/components/icons/Icon";
 import type { GroupId } from "@/lib/foodGroups";
@@ -19,6 +19,9 @@ import {
 } from "./menuModel";
 import { startDragGhost } from "./dragGhost";
 import styles from "./menu.module.css";
+
+/** Recipes shown at first; the next ones come as the list's end scrolls into view. */
+const PAGE = 10;
 
 const CHIPS: GroupId[] = ["veg", "protein", "pulses", "starch", "dairy", "fruit"];
 type Filter = GroupId | "rediscover" | "leftovers";
@@ -105,6 +108,26 @@ export function RecipesPanel({
     if (filters.includes("rediscover")) out = out.filter((r) => isToRediscover(stats, r.id));
     return seed ? shuffled(out, seed) : out;
   }, [recipes, stats, query, filters, groups, seed]);
+
+  // A new search, filter or draw starts again at the first page.
+  const listKey = `${query}|${filters.join(",")}|${seed}`;
+  const [page, setPage] = useState({ key: listKey, count: PAGE });
+  const count = page.key === listKey ? page.count : PAGE;
+  const shown = list.slice(0, count);
+  const more = list.length > count;
+  const endRef = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    const end = endRef.current;
+    if (!more || !end) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setPage({ key: listKey, count: count + PAGE });
+      },
+      { rootMargin: "0px 0px 200px 0px" },
+    );
+    observer.observe(end);
+    return () => observer.disconnect();
+  }, [more, listKey, count]);
 
   // « Restes » stands alone: it swaps the recipes for the leftovers; any other chip leaves it.
   const showLeftovers = filters.includes("leftovers") && !!leftovers?.count;
@@ -194,7 +217,7 @@ export function RecipesPanel({
 
       <ul id={`${uid}-list`} className={styles.recipeList}>
         {showLeftovers && leftovers!.rows(query)}
-        {!showLeftovers && list.map((r) => (
+        {!showLeftovers && shown.map((r) => (
           <li
             key={r.id}
             className={styles.recipeRow}
@@ -231,6 +254,7 @@ export function RecipesPanel({
             </button>
           </li>
         ))}
+        {!showLeftovers && more && <li ref={endRef} className={styles.recipesMore} aria-hidden="true" />}
         {!showLeftovers && after?.(query, list.length)}
       </ul>
       {!showLeftovers && !list.length && !after && <p className={styles.recipesEmpty}>Aucune recette ne correspond.</p>}

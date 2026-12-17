@@ -70,7 +70,8 @@ export const isToRediscover = (stats: CookStats, id: string) => {
 
 /** Drag payloads between the recipe panel and the agenda. */
 export const DRAG_RECIPE = "application/x-kaddy-recipe";
-export const DRAG_SLOT = "application/x-kaddy-slot";
+export const DRAG_SLOT = "application/x-kaddy-slot"; // a leftover: "tue.dinner"
+export const DRAG_DISH = "application/x-kaddy-dish"; // one dish of a meal: "tue.dinner|1"
 
 
 /** Recipes whose title or an ingredient matches what is typed (accents ignored). */

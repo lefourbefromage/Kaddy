@@ -39,10 +39,10 @@ export function AuMenu({ headingId, compact = false }: { headingId: string; comp
   return (
     <div className={styles.auMenu}>
       <Image
-        src="/illustrations/titre-liste-de-courses.webp"
+        src="/illustrations/au-menu.webp"
         alt=""
-        width={351}
-        height={280}
+        width={600}
+        height={400}
         className={compact ? styles.auMenuArtSmall : styles.auMenuArt}
       />
       <h2 id={headingId} className={styles.auMenuTitle}>

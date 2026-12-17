@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AislePicker } from "@/components/AislePicker";
@@ -11,12 +11,15 @@ import { Modal } from "@/components/Modal";
 import { Bouton } from "@/components/ui/Bouton";
 import { fitArt } from "@/lib/aisles";
 import type { KaddyAisle, KaddyItem } from "@/lib/kaddy";
-import { setIngredientAisle, updateExtra } from "@/lib/list";
+import { addExtra, deleteExtra, setIngredientAisle, updateExtra } from "@/lib/list";
+import { addToPantry, checkPantry, rebuy, removeFromPantry, uncheckPantry } from "@/lib/pantry";
 import { formatQty } from "@/lib/recipes";
 import { DESKTOP, useMediaQuery } from "@/lib/useMediaQuery";
 import { ALL_SLOTS, getSlot, weekRange } from "@/lib/weeks";
 import { AddProduct } from "./AddProduct";
 import { AuMenu } from "./AuMenu";
+import { ItemRow } from "./ItemRow";
+import { ItemSheet, PantryCheck, PantryHeld, PantryToast } from "./PantrySections";
 import { removedKeys, restoreRemoved, setRowQty, stepQty, warnings } from "./kaddyModel";
 import styles from "./kaddy.module.css";
 
@@ -26,7 +29,7 @@ export const sourcesLabel = (item: KaddyItem) =>
 
 export const aisleTitle = (a: KaddyAisle) => (a.unclassified ? "Ingrédients à classer" : a.label);
 
-export function AisleIcon({ aisle, size = 32 }: { aisle: KaddyAisle; size?: number }) {
+export function AisleIcon({ aisle, size = 32 }: { aisle: Pick<KaddyAisle, "illustration">; size?: number }) {
   const art = aisle.illustration && fitArt(aisle.illustration, size - 8, size - 8);
   return (
     <span className={styles.aisleIcon} style={{ width: size, height: size }} aria-hidden="true">
@@ -36,15 +39,37 @@ export function AisleIcon({ aisle, size = 32 }: { aisle: KaddyAisle; size?: numb
 }
 
 /** Mon Kaddy, list mode (Figma « Desktop · Mon Kaddy » 66:1287, « Mobile · Mon Kaddy » 142:1276). */
+const BOUNCE_KEY = "kaddy.placard.rebond";
+
 export function KaddyScreen() {
   const householdId = useHouseholdId();
-  const { weekId, week, aisles, total, catalog, own } = useKaddy();
+  const { weekId, week, aisles, total, catalog, own, pantry, pantryUses } = useKaddy();
   const desktop = useMediaQuery(DESKTOP);
   const [sheet, setSheet] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [status, setStatus] = useState("");
   const uid = useId();
   const moreRef = useRef<HTMLDivElement>(null);
+  // Mon placard: the row whose actions are open, the long-press sheet, the « Annuler » toast,
+  // and the products answered in « Vérifie ton placard » during this visit.
+  const [openRow, setOpenRow] = useState<string | null>(null);
+  const [sheetItem, setSheetItem] = useState<KaddyItem | null>(null);
+  const [toast, setToast] = useState<{ text: string; sub: string; undo: () => void } | null>(null);
+  const [answered, setAnswered] = useState<Set<string>>(new Set());
+  const endToast = useCallback(() => setToast(null), []);
+
+  // Once per device, the first row slides a little to show the swipe (Figma 255:1741).
+  const [bounce, setBounce] = useState(false);
+  const hasRows = !!aisles?.length;
+  useEffect(() => {
+    if (desktop || !hasRows || localStorage.getItem(BOUNCE_KEY)) return;
+    localStorage.setItem(BOUNCE_KEY, "vu");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- once, after the list is on screen
+    setBounce(true);
+    const t = window.setTimeout(() => setBounce(false), 2000);
+    return () => clearTimeout(t);
+  }, [desktop, hasRows]);
 
   useEffect(() => {
     if (!moreOpen) return;
@@ -73,6 +98,63 @@ export function KaddyScreen() {
     setRowQty(householdId, weekId, item, next);
     setStatus(next == null ? `${item.name} retiré de la liste.` : `${item.name} : ${formatQty(next, item.unit)}`);
   }
+
+  /** « Je l'ai déjà »: into Mon placard for good, out of the list; « Annuler » puts it all back. */
+  function haveIt(item: KaddyItem) {
+    const wasInPantry = !!pantry?.has(item.key);
+    const wasRebuy = !!week?.pantryRebuy?.[item.key];
+    const wasChecked = !!week?.pantryChecked?.[item.key];
+    const extras = item.sources.filter((s) => s.id.startsWith("extra:"));
+    addToPantry(householdId, { key: item.key, name: item.name, aisleId: item.unclassified ? null : item.aisleId });
+    if (wasRebuy) rebuy(householdId, weekId, item.key, false);
+    checkPantry(householdId, weekId, [item.key]);
+    // Asked for by hand (Hors menu): that ask goes too, the pantry has it.
+    for (const s of extras) deleteExtra(householdId, weekId, s.id.slice(6));
+    setStatus(`${item.name} rangé dans ton placard.`);
+    setToast({
+      text: `${item.name} rangé dans ton placard`,
+      sub: "Kaddy ne te le proposera plus",
+      undo: () => {
+        if (!wasInPantry) removeFromPantry(householdId, item.key);
+        if (wasRebuy) rebuy(householdId, weekId, item.key, true);
+        else if (!wasChecked) uncheckPantry(householdId, weekId, [item.key]);
+        for (const s of extras)
+          addExtra(householdId, weekId, {
+            name: item.name,
+            key: item.key,
+            qty: s.qty,
+            unit: item.unit,
+            aisleId: item.unclassified ? null : item.aisleId,
+          });
+        setStatus(`${item.name} remis dans ta liste.`);
+      },
+    });
+  }
+
+  function removeRow(item: KaddyItem) {
+    setRowQty(householdId, weekId, item, null);
+    setStatus(`${item.name} retiré de la liste.`);
+  }
+
+  const showCheck = pantryUses.some((u) => !u.checked) || pantryUses.some((u) => answered.has(u.key));
+  const pantryCheck = showCheck && (
+    <PantryCheck
+      householdId={householdId}
+      weekId={weekId}
+      uses={pantryUses}
+      answered={answered}
+      onAnswer={(key, on) =>
+        setAnswered((a) => {
+          const next = new Set(a);
+          if (on) next.add(key);
+          else next.delete(key);
+          return next;
+        })
+      }
+      onDone={() => setAnswered(new Set())}
+      onStatus={setStatus}
+    />
+  );
 
   function classify(item: KaddyItem, aisleId: string) {
     setIngredientAisle(householdId, item.key, item.name, aisleId);
@@ -162,6 +244,7 @@ export function KaddyScreen() {
           <Icon name="chevron_droite" size={20} />
         </button>
       )}
+      {pantryCheck}
 
       {total === 0 ? (
         <p className={styles.empty}>
@@ -178,8 +261,19 @@ export function KaddyScreen() {
                 <span className={styles.aisleCount}>{a.items.length}</span>
               </h2>
               <ul className={styles.rows}>
-                {a.items.map((item) => (
-                  <li key={item.itemKey} id={`ligne-${item.itemKey}`} className={styles.row}>
+                {a.items.map((item, i) => (
+                  <ItemRow
+                    key={item.itemKey}
+                    id={`ligne-${item.itemKey}`}
+                    name={item.name}
+                    desktop={desktop}
+                    open={openRow === item.itemKey}
+                    onOpenChange={(o) => setOpenRow((cur) => (o ? item.itemKey : cur === item.itemKey ? null : cur))}
+                    onHaveIt={() => haveIt(item)}
+                    onRemove={() => removeRow(item)}
+                    onLongPress={() => setSheetItem(item)}
+                    bounce={bounce && i === 0 && a === aisles[0]}
+                  >
                     <span className={styles.rowText}>
                       <span className={styles.rowName}>{item.name}</span>
                       <span className={item.sources.every((s) => s.id.startsWith("extra:")) ? styles.rowExtra : styles.rowSrc}>
@@ -200,26 +294,15 @@ export function KaddyScreen() {
                         <Icon name="plus" size={16} />
                       </button>
                     </span>
-                    {desktop && (
-                      <button
-                        type="button"
-                        className={`${styles.remove} kd-hit`}
-                        aria-label={`Retirer ${item.name} de la liste`}
-                        onClick={() => {
-                          setRowQty(householdId, weekId, item, null);
-                          setStatus(`${item.name} retiré de la liste.`);
-                        }}
-                      >
-                        <Icon name="fermer" size={16} />
-                      </button>
-                    )}
-                  </li>
+                  </ItemRow>
                 ))}
               </ul>
             </section>
           ))}
         </div>
       )}
+
+      {!showCheck && <PantryHeld householdId={householdId} weekId={weekId} uses={pantryUses} desktop={desktop} onStatus={setStatus} />}
 
       {removed.length > 0 && (
         <p className={styles.removed}>
@@ -238,6 +321,16 @@ export function KaddyScreen() {
       <p role="status" className={styles.srOnly}>
         {status}
       </p>
+      {sheetItem && (
+        <ItemSheet
+          item={sheetItem}
+          sources={sourcesLabel(sheetItem)}
+          onHaveIt={() => haveIt(sheetItem)}
+          onRemove={() => removeRow(sheetItem)}
+          onClose={() => setSheetItem(null)}
+        />
+      )}
+      {toast && <PantryToast text={toast.text} sub={toast.sub} onUndo={toast.undo} onEnd={endToast} />}
       {desktop ? (
         <div className={styles.layout}>
           <div className={styles.mainCol}>

@@ -179,6 +179,7 @@
 }
 
 .todayPill {
+  white-space: nowrap;
   padding: var(--kd-space-2) var(--kd-space-8);
   border-radius: var(--kd-radius-s);
   background: var(--kd-jaune-cta);
@@ -211,6 +212,59 @@
   min-height: 260px;
 }
 
+/* Narrow week (no Recettes panel, sidebar open, ~900–1040px): tighter cells and cards, so a dish
+   name keeps about 60px and breaks between words rather than inside them */
+@container agenda (max-width: 759px) {
+  .agenda {
+    grid-template-columns: 36px repeat(7, minmax(0, 1fr));
+  }
+
+  .agendaCell {
+    padding-inline: var(--kd-space-4);
+  }
+
+  .card {
+    padding: var(--kd-space-8);
+  }
+
+  .cardPhoto {
+    width: calc(100% + 2 * (var(--kd-space-8) - var(--kd-space-4)));
+    margin: calc(var(--kd-space-4) - var(--kd-space-8)) calc(var(--kd-space-4) - var(--kd-space-8)) 0;
+  }
+
+  /* the group dot gives its room to the name, one size down: whole words fit a ~60px card */
+  .cardDot {
+    display: none;
+  }
+
+  .cardName {
+    font: var(--kd-texte-xs-fort);
+  }
+
+  .cardNameSide {
+    font: var(--kd-texte-xxs);
+  }
+}
+
+/* Narrowest week (a 900px window, sidebar open): cards keep 4px on their sides */
+@container agenda (max-width: 639px) {
+  .agendaCell {
+    padding-inline: var(--kd-space-2);
+  }
+
+  .card {
+    padding-inline: var(--kd-space-4);
+  }
+
+  .cardPhoto {
+    width: 100%;
+    margin-inline: 0;
+  }
+  .dayHead {
+    padding-inline: var(--kd-space-4);
+  }
+}
+
 @container agenda (min-width: 960px) {
   .agenda {
     grid-template-columns: 56px repeat(7, minmax(0, 1fr));
@@ -220,7 +274,7 @@
     padding: var(--kd-space-16) var(--kd-space-12);
   }
 
-  .agendaWrap .agendaCell .addFoot { /* beats the 12px rule further down */
+  .agendaWrap .agendaCell .footRow { /* beats the 12px rule further down */
     margin-bottom: calc(-1 * var(--kd-space-16));
   }
 }
@@ -263,8 +317,9 @@
 }
 
 /* The copy following the pointer while dragging (dragGhost.ts): it lifts and tilts with the
-   pointer's speed. It floats, so it takes the floating shadow. */
-.dragGhost {
+   pointer's speed. It floats, so it takes the floating shadow. [aria-hidden] (set on every ghost)
+   outweighs the position of the copied card or row (.card is position: relative). */
+.dragGhost[aria-hidden="true"] {
   position: fixed;
   z-index: 50;
   margin: 0;
@@ -305,6 +360,36 @@
   padding-block: var(--kd-space-8);
 }
 
+/* Desktop: the recipe's photo at the top of its dish card, 4px from the card's edge (Figma 58:2065) */
+.cardPhoto {
+  display: block;
+  width: calc(100% + 2 * (var(--kd-space-12) - var(--kd-space-4)));
+  margin: calc(var(--kd-space-4) - var(--kd-space-12)) calc(var(--kd-space-4) - var(--kd-space-12)) 0;
+  aspect-ratio: 6 / 5;
+  overflow: hidden;
+  border-radius: var(--kd-radius-s);
+  background: var(--kd-fond-creux);
+}
+
+.cardSide .cardPhoto {
+  margin-top: calc(var(--kd-space-4) - var(--kd-space-8));
+}
+
+.cardPhoto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A past day with nothing planned (phone): no « Ajouter » any more */
+.emptyPast {
+  display: block;
+  padding: var(--kd-space-12) 0;
+  color: var(--kd-encre-discrete);
+  font: var(--kd-texte-s);
+}
+
 .cardLeftover {
   background: var(--kd-fond-creux);
 }
@@ -327,6 +412,7 @@
   align-items: baseline;
   gap: var(--kd-space-8);
   min-width: 0;
+  max-width: 100%; /* the card aligns its children to the start: keep the name inside it */
   padding: 0;
   border: 0;
   background: none;
@@ -366,6 +452,7 @@ button.cardOpen:focus-visible::after {
 }
 
 .cardName {
+  min-width: 0; /* a long word breaks inside the card instead of overflowing it */
   font: var(--kd-texte-s-fort);
   color: var(--kd-encre);
   overflow-wrap: break-word;
@@ -373,6 +460,7 @@ button.cardOpen:focus-visible::after {
 }
 
 .cardNameSide {
+  min-width: 0; /* a long word breaks inside the card instead of overflowing it */
   font: var(--kd-texte-xs);
   font-weight: 500;
   color: var(--kd-encre-douce);
@@ -407,19 +495,26 @@ button.cardOpen:focus-visible::after {
   border-radius: 50%;
 }
 
-/* « + Ajouter un plat » at the foot of a meal, empty or not: a quiet full-width row under a 1px
-   rule, pushed to the bottom of the agenda cell; on the phone it closes the meal's stack of cards */
+/* Foot of a meal, empty or not: « ✓ Repas cuisiné » (today and before) and « + Ajouter un plat »
+   (today and after), a quiet full-width row under a 1px rule, pushed to the bottom of the agenda
+   cell; on the phone it closes the meal's stack of cards */
+.footRow {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin-top: auto;
+  border-top: 1px solid var(--kd-filet);
+}
+
 .addFoot {
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--kd-space-8);
-  width: 100%;
   min-height: var(--kd-target);
-  margin-top: auto;
   padding: 0 var(--kd-space-4);
   border: 0;
-  border-top: 1px solid var(--kd-filet);
   background: none;
   color: var(--kd-encre-discrete);
   font: var(--kd-texte-s);
@@ -430,6 +525,16 @@ button.cardOpen:focus-visible::after {
 
 .addFoot:hover {
   color: var(--kd-violet);
+}
+
+/* a meal still to tick: the action stands out */
+.cookedFoot {
+  color: var(--kd-violet);
+}
+
+/* « Repas cuisiné » above « Ajouter un plat »: the same 1px rule between them */
+.addFoot + .addFoot {
+  border-top: 1px solid var(--kd-filet);
 }
 
 .addFoot > span {
@@ -443,7 +548,7 @@ button.cardOpen:focus-visible::after {
 
 /* in the agenda the 44px row eats the cell's bottom padding: the label sits as far from the rule
    as from the cell's bottom edge */
-.agendaCell .addFoot {
+.agendaCell .footRow {
   margin-bottom: calc(-1 * var(--kd-space-12));
 }
 
@@ -453,11 +558,23 @@ button.cardOpen:focus-visible::after {
   }
 }
 
-.days .addFoot {
+.days .footRow {
   margin-top: var(--kd-space-4);
 }
 
 @media (hover: hover) {
+  /* the foot of a meal (its rule and both buttons) shows on hover or keyboard focus only */
+  .agendaCell .footRow {
+    border-top-color: transparent;
+    transition: border-color var(--kd-dur-feedback) var(--kd-ease-out);
+  }
+
+  .agendaCell:hover .footRow,
+  .agendaCell:has(:focus-visible) .footRow,
+  .agendaCell:has([aria-expanded="true"]) .footRow {
+    border-top-color: var(--kd-filet);
+  }
+
   .agendaCell .addFoot {
     opacity: 0;
     transition:
@@ -800,6 +917,47 @@ button.cardOpen:focus-visible::after {
   border-left: 1px solid var(--kd-filet);
 }
 
+/* Medium screens: the panel floats over the week as a drawer (MenuScreen PANEL_ROOM), so the 7 day
+   columns keep their width. A floating element: it takes the floating shadow. */
+.panelFloating {
+  position: fixed;
+  top: var(--kd-space-16);
+  right: var(--kd-space-16);
+  bottom: var(--kd-space-16);
+  z-index: 40;
+  width: min(320px, calc(100vw - 2 * var(--kd-space-16)));
+  max-height: none;
+  align-self: stretch; /* .panel's « start » would size the fixed drawer to its content */
+  padding: var(--kd-space-48) var(--kd-space-20) var(--kd-space-20);
+  border: 1px solid var(--kd-filet);
+  border-radius: var(--kd-radius-xl);
+  background: var(--kd-blanc);
+  box-shadow: var(--kd-ombre-flottante);
+  transition: opacity var(--kd-dur-feedback) var(--kd-ease-out);
+}
+
+/* a recipe dragged out of the drawer: the drawer steps aside so every meal can take it */
+.panelDragging {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.panelClose {
+  position: absolute;
+  top: var(--kd-space-8);
+  right: var(--kd-space-8);
+  display: grid;
+  place-items: center;
+  width: var(--kd-bouton-s);
+  height: var(--kd-bouton-s);
+  padding: 0;
+  border: 0;
+  border-radius: var(--kd-radius-pilule);
+  background: transparent;
+  color: var(--kd-encre-douce);
+  cursor: pointer;
+}
+
 .recipes {
   display: flex;
   flex-direction: column;
@@ -923,6 +1081,11 @@ button.cardOpen:focus-visible::after {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* end of the shown recipes: reaching it shows the next ones (RecipesPanel PAGE) */
+.recipesMore {
+  height: var(--kd-space-8);
 }
 
 .recipeRow {
@@ -1631,7 +1794,9 @@ button.cardOpen:focus-visible::after {
   .dayChip,
   .bar span,
   .actionBar,
-  .addFoot {
+  .addFoot,
+  .footRow,
+  .panelFloating {
     transition: none;
   }
 }

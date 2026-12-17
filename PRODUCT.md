@@ -51,8 +51,12 @@ The catalogue only contains the household's own recipes. The list follows the me
    - **Recettes panel** (desktop, right of the week): search, food-group filters and "Aléatoire", which shuffles the filtered recipes (new draw at each click). On a phone it is a bottom sheet "Choisir une recette", opened by "Ajouter" on a meal (it adds straight to that meal) or by the search button of the header (the + then asks for the meal).
    - **Phone:** the Menu opens scrolled to today; a sticky header holds the week selector, the 7-day strip, search and share; tapping a day scrolls to it, and the highlighted day follows the scroll.
    - A recipe can be opened from its meal.
-   - A meal can be ticked **Fait** (done): it stays in the menu, faded, and is locked: it can't be changed, moved, swapped or removed until it is unticked.
-   - A meal can be **moved** to another slot of the same week: drag & drop on a computer, "Déplacer…" in the "…" menu on a phone. Onto a filled slot, the two meals swap; a "Reste" of a moved dish follows it.
+   - **Cuisiné (done), dish by dish:** each dish is ticked on its own (the ✓ of its bar on a computer, "Plat cuisiné" in its "…" menu); the meal is cooked once all its dishes are. "✓ Repas cuisiné" ticks every dish at once: at the foot of a meal of today or before that is not cooked yet, and in every "…" menu ("Repas pas encore cuisiné" unticks). A cooked dish stays in the menu, tagged "cuisiné", and can't be moved; nothing can be added or moved onto a cooked meal.
+   - **Past days:** no "Ajouter un plat" on a day before today; an empty meal of a past day reads "Rien de prévu" on a phone.
+   - **Moving a dish** to another meal of the same week: drag & drop of its card on a computer, "Déplacer…" in its "…" menu. The dish alone moves and joins the meal there (a "Reste" there is replaced); a meal of a single dish moved to a free meal keeps its people. A "Reste" of the moved dish follows it. A leftover moves whole; onto a filled meal, the two swap.
+   - **Photos:** on a computer, a dish whose recipe has a photo shows it at the top of its card.
+   - The Recettes panel shows 10 recipes, then 10 more each time its end is reached.
+   - **Medium screens** (a Menu narrower than 1008px, e.g. a 1024px window with the sidebar open): the Recettes panel no longer narrows the week; "Recettes" opens it as a drawer over the week (✕ or Échap closes it), and it steps aside while a recipe is dragged out of it. Narrow day columns tighten their cards (no group dot, names one size down).
    - **Partager** (share) turns the displayed week into a portrait picture (7 rows, midi | soir, food-group dots and legend), to send in a chat app. On a phone it opens the share sheet; on a computer it copies the picture to the clipboard (then a download if copying is refused).
 2. **Shop (Mon Kaddy), in three moments.** The former "Liste de courses" page is merged into Mon Kaddy.
    - **List (prepare):** Mon Kaddy opens on an editable list by aisle: add an off-menu item (the only place where Hors menu items are added), remove an item, change a quantity with − / +. These changes apply to this week only; the recipe does not change. Quantities are the sum over the meals of each recipe's quantities scaled to the meal's people (× N / recipe base), leftovers counted through their source meal, never twice. "Au menu cette semaine" opens the week's meals day by day (a slider on desktop, a bottom sheet on a phone).
@@ -60,6 +64,14 @@ The catalogue only contains the household's own recipes. The list follows the me
    - **Recap:** once everything is ticked, a recap of the whole list lets you untick what was ticked by mistake, then "Terminer les courses".
    - A recipe with no ingredients is flagged "à compléter" in Recettes. The Menu never shows that status: a dish typed there can simply be "Indien" (a restaurant night).
    - A product Kaddy cannot file goes into "Ingrédients à classer", last in the list, with "Choisir un rayon". A product filed in an aisle is never "sans rayon".
+   - **Mon placard** (decided 17/12/2026, GitHub issue #13, Figma « Desktop · Mon placard » 203:1445 and « Mobile · Mon placard » 203:2400): a page listing what the household always has at home (flour, soy sauce, oil…). No quantity, just « j'en ai ».
+     - **The list leaves pantry products out**, whatever the unit, unless the week rebuys them. A product added by hand as Hors menu stays in the list.
+     - **In Mon Kaddy, « Déjà dans ton placard »** folds at the foot of the list (count and names); open, each product has « + Racheter », which puts it back in this week's list and keeps it in the pantry.
+     - **« Vérifie ton placard »**: while the week's menu uses pantry products nobody has checked yet, that section opens at the top instead (on a phone under « Au menu cette semaine »). « Plus assez » puts one back in the list (« ✓ Dans ta liste »), « Tout est là » checks the rest. Once a week per household, synced; it comes back only for a pantry product new to the menu, and never blocks the list.
+     - **« Je l'ai déjà »** files a list item in the pantry for good (« Retirer cette semaine » removes it for this week only). Computer: the row's « … » menu (it replaces the × of each row). Phone: swipe the row left (« Je l'ai déjà », « Retirer »), or keep a finger on it for a sheet with both actions. A toast says « <produit> rangé dans ton placard · Kaddy ne te le proposera plus » with « Annuler ». The first time Mon Kaddy opens on a phone, the first row slides a little to show the swipe (once per device; not with reduced motion).
+     - **The page:** add a product (same autocomplete as the list), products by aisle, « au menu : <recettes> » when the week uses one, × to take one out (« N retirés du placard · Remettre »). A line says how many menu products the pantry holds this week, with a link to Mon Kaddy.
+     - **Navigation:** a row « Mon placard » (with its count) under Mon Kaddy in the sidebar; a 4th tab on the phone bar, before Mon Kaddy (Menu, Recettes, Mon placard, Mon Kaddy).
+     - Shared by the whole household. The jar icon and the page illustration are provisional (the aisle-order one) until the doodle set and the illustration series have theirs.
 3. **Aisles.** Items are sorted aisle by aisle:
    - Aisles (27, default order, see `data/aisles.json`, modelled on how a French supermarket is laid out): Viandes & volailles, Poissonnerie, Fruits & légumes, Boulangerie, Lait & œufs, Crèmerie & yaourts, Desserts, Fromages, Charcuterie, Produits cuisinés, Surgelés, Conserves de légumes, Plats cuisinés, Assaisonnements & condiments, Pâtes, riz & féculents, Apéritif, Produits du monde, Bio & végétal, Boissons chaudes, Épicerie sucrée, Aide à la cuisine, Friandises, Boissons, Hygiène, Entretien & nettoyage, Maison & loisirs, Autres.
      - Produits cuisinés is the chilled ready-made aisle (pastry doughs, pizza, fresh pasta, steak végétal, soja pané, tofu, houmous); Plats cuisinés is the tinned one (cassoulet, raviolis en conserve, tinned fish and meat).
@@ -76,13 +88,14 @@ The catalogue only contains the household's own recipes. The list follows the me
 
 ## Capabilities and Constraints
 
-- **Pages, in navigation order:** Menu, Recettes, Mon Kaddy (plus the sign-in pages, Réglages › Mon foyer and the aisle-order setting). Desktop: a sidebar that opens (244px) or closes (icon rail). Phone: a floating bottom navigation bar.
+- **Pages, in navigation order:** Menu, Recettes, Mon Kaddy, Mon placard (on the phone bar Mon placard comes before Mon Kaddy) (plus the sign-in pages, Réglages › Mon foyer and the aisle-order setting). Desktop: a sidebar that opens (244px) or closes (icon rail). Phone: a floating bottom navigation bar.
 - **Interface language:** French, addressing the user as "tu".
 - **Product vocabulary:**
   - "repas" (a meal of the week; the code calls it a slot, the interface never says "créneau"): midi (lunch) / soir (dinner);
   - "plat" (a dish inside a meal);
   - "Reste" (leftovers);
   - "Hors menu" (off-menu);
+  - "Mon placard" (what the household always has at home), "Je l'ai déjà", "Racheter", "Vérifie ton placard";
   - "Ingrédients à classer" (ingredients with no aisle yet);
   - "Pas cuisinées depuis longtemps" (not cooked in a long time);
   - "foyer" (household), "code foyer" (the invitation code), "membre".
