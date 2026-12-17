@@ -446,7 +446,7 @@ button.cardOpen:focus-visible::after {
    cell; on the phone it closes the meal's stack of cards */
 .footRow {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   width: 100%;
   margin-top: auto;
   border-top: 1px solid var(--kd-filet);
@@ -473,9 +473,14 @@ button.cardOpen:focus-visible::after {
   color: var(--kd-violet);
 }
 
-/* a meal still to tick: the action stands out, and stays shown without hovering */
+/* a meal still to tick: the action stands out */
 .cookedFoot {
   color: var(--kd-violet);
+}
+
+/* « Repas cuisiné » above « Ajouter un plat »: the same 1px rule between them */
+.addFoot + .addFoot {
+  border-top: 1px solid var(--kd-filet);
 }
 
 .addFoot > span {
@@ -504,7 +509,19 @@ button.cardOpen:focus-visible::after {
 }
 
 @media (hover: hover) {
-  .agendaCell .addFoot:not(.cookedFoot) {
+  /* the foot of a meal (its rule and both buttons) shows on hover or keyboard focus only */
+  .agendaCell .footRow {
+    border-top-color: transparent;
+    transition: border-color var(--kd-dur-feedback) var(--kd-ease-out);
+  }
+
+  .agendaCell:hover .footRow,
+  .agendaCell:has(:focus-visible) .footRow,
+  .agendaCell:has([aria-expanded="true"]) .footRow {
+    border-top-color: var(--kd-filet);
+  }
+
+  .agendaCell .addFoot {
     opacity: 0;
     transition:
       opacity var(--kd-dur-feedback) var(--kd-ease-out),
@@ -1682,7 +1699,8 @@ button.cardOpen:focus-visible::after {
   .dayChip,
   .bar span,
   .actionBar,
-  .addFoot {
+  .addFoot,
+  .footRow {
     transition: none;
   }
 }
