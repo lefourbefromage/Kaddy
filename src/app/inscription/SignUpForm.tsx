@@ -7,7 +7,6 @@ import { PASSWORD_MIN, signUp, type AuthError } from "@/lib/auth";
 import { formatCode, isCodeShape, normalizeCode } from "@/lib/householdCode";
 import { AuthField } from "@/components/auth/AuthField";
 import { useLeaveWhenSignedIn } from "@/components/auth/useLeaveWhenSignedIn";
-import { Icon } from "@/components/icons/Icon";
 import { Bouton } from "@/components/ui/Bouton";
 import styles from "@/components/auth/authForm.module.css";
 
@@ -119,31 +118,22 @@ export function SignUpForm() {
         describedBy="inscription-erreur"
       />
 
-      <div className={styles.box}>
-        <p className={styles.boxTitle}>
-          <Icon name="personnes" size={22} />
-          Tu as un code foyer&nbsp;?
-        </p>
-        <p className={styles.note}>
-          Si quelqu’un de ton foyer t’a invité, colle son code&nbsp;: tu rejoindras son menu et sa liste. Sinon, laisse
-          vide, tu créeras ton foyer juste après.
-        </p>
-        <AuthField
-          label="Code foyer (facultatif)"
-          autoComplete="off"
-          autoCapitalize="characters"
-          spellCheck={false}
-          placeholder="ex. 7Q4M-X2KP"
-          maxLength={11}
-          value={code}
-          onChange={(e) => {
-            setCode(formatCode(normalizeCode(e.target.value)));
-            setError(null);
-          }}
-          invalid={error === "code"}
-          describedBy="inscription-erreur"
-        />
-      </div>
+      <AuthField
+        label="Code foyer (facultatif)"
+        autoComplete="off"
+        autoCapitalize="characters"
+        spellCheck={false}
+        placeholder="ex. 7Q4M-X2KP"
+        maxLength={11}
+        hint="Si quelqu’un de ton foyer t’a invité. Sinon, laisse vide : tu créeras ton foyer juste après."
+        value={code}
+        onChange={(e) => {
+          setCode(formatCode(normalizeCode(e.target.value)));
+          setError(null);
+        }}
+        invalid={error === "code"}
+        describedBy="inscription-erreur"
+      />
 
       <Bouton type="submit" variante="primaire" taille="L" className={styles.submit} disabled={busy}>
         {busy ? "Création du compte…" : "Créer mon compte"}
