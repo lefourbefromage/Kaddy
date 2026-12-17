@@ -145,3 +145,32 @@ Termine par un message court :
 
 Le JSON reste dans `data/recipes/` (il sert d'archive et peut être réimporté) ; les photos de
 `data/recipes/photos/` ne sont pas versionnées.
+
+## Corriger une recette déjà envoyée
+
+Pour corriger une recette déjà dans Kaddy (quantités, ingrédient oublié, étape, temps, nouvelle
+photo…), ne relance pas un ajout : ça créerait un doublon. Mets-la à jour avec `--update` et
+l'id que le script a renvoyé à l'ajout (« Recipe added to <foyer>: "…" (**id**) »). Si tu ne l'as
+plus, demande à l'utilisateur l'URL de la recette dans l'appli : l'id suit `/recettes/`.
+
+1. Modifie `data/recipes/<slug>.json` : c'est lui qui fait foi, la mise à jour réécrit tout ce
+   qu'il décrit (titre, lien, type, personnes, temps, ingrédients, étapes). Garde les `id` des
+   ingrédients existants pour que les mentions `@[id]` restent valables.
+2. Vérifie sans rien écrire :
+
+```bash
+node scripts/add-recipe.mjs Grosciflette data/recipes/<slug>.json --update <id> --dry
+```
+
+3. Montre à l'utilisateur ce qui change et attends son OK, comme pour un ajout.
+4. Envoie (depuis `C:\code\kaddy`, pour les clés Firebase), avec `--photo` seulement si la photo
+   change :
+
+```bash
+node scripts/add-recipe.mjs Grosciflette data/recipes/<slug>.json --update <id> [--photo data/recipes/photos/<slug>.png]
+```
+
+Sans `--photo`, la photo actuelle est gardée ; avec, la grande photo et la miniature sont
+remplacées. Les tags d'assiette, les doublons ignorés et la date de création ne bougent pas.
+Le contrôle des titres proches ne s'applique pas. « No recipe "…" in household » : l'id ou le
+foyer est faux, vérifie-le avec l'utilisateur.
