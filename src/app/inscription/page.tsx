@@ -1,17 +1,14 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { AuthFrame } from "@/components/auth/AuthFrame";
 import { SignUpForm } from "./SignUpForm";
 
-export const metadata: Metadata = { title: "Créer un compte" };
+export const metadata: Metadata = { title: "Rejoindre ton foyer" };
 
-// Figma « Mobile · Auth · Créer un compte » / « Desktop · Auth · Créer un compte ».
+// Figma « Mobile · Auth · Rejoindre ton foyer (inscription) » / Desktop: the household code first.
 export default function InscriptionPage() {
   return (
-    <AuthFrame title="Créer ton compte" intro="Ton compte à toi, ton foyer en commun." compact backHref="/connexion" art="planifier">
-      <Suspense>
-        <SignUpForm />
-      </Suspense>
-    </AuthFrame>
+    <Suspense>
+      <SignUpForm mode="join" />
+    </Suspense>
   );
 }

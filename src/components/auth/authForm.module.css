@@ -345,3 +345,22 @@
   flex: none;
   color: var(--kd-encre);
 }
+
+/* Sign-up « Pas de code ? »: the other way in, below a rule (Figma « Auth · Rejoins ton foyer »). */
+.separator {
+  height: 1px;
+  margin-top: var(--kd-space-8);
+  background: var(--kd-filet);
+}
+
+.alt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-8);
+}
+
+.altTitle {
+  margin: 0;
+  font: var(--kd-titre-xs);
+  color: var(--kd-encre);
+}

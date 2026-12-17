@@ -6,7 +6,7 @@ import { createHousehold, refreshMembership } from "@/lib/householdApi";
 import type { CreatedHousehold, FoyerErrorCode } from "@/lib/foyerTypes";
 import { AuthFrame } from "@/components/auth/AuthFrame";
 import { AuthField } from "@/components/auth/AuthField";
-import { InviteCode } from "@/components/foyer/InviteCode";
+import { HouseholdReady } from "@/components/foyer/HouseholdReady";
 import { useNoHousehold } from "@/components/foyer/useNoHousehold";
 import { LoadingScreen } from "@/components/LoadingCards";
 import { Icon } from "@/components/icons/Icon";
@@ -60,26 +60,7 @@ export function CreateHousehold() {
     await refreshMembership(); // the app now opens on this household
   }
 
-  if (created) {
-    return (
-      <AuthFrame title="Ton foyer est prêt !" intro={`${created.name} · invite les autres avec ce code.`} compact art="cuisiner">
-        <div className={styles.form}>
-          <InviteCode code={created.invite.code} householdName={created.name} />
-          <p className={styles.note}>
-            Le lien d’invitation ouvre Kaddy avec le code déjà rempli. Le code reste valable 7&nbsp;jours&nbsp;; tu peux en
-            générer un nouveau à tout moment dans Réglages › Mon foyer, l’ancien ne marche alors plus.
-          </p>
-          <p className={styles.info}>
-            Partage-le seulement avec les personnes de ton foyer&nbsp;: avec ce code, on voit et on modifie votre menu et
-            votre liste.
-          </p>
-          <Bouton href="/menu" variante="primaire" taille="L" className={styles.submit}>
-            Aller à mon menu
-          </Bouton>
-        </div>
-      </AuthFrame>
-    );
-  }
+  if (created) return <HouseholdReady created={created} />;
 
   if (state.status !== "noHousehold") return <LoadingScreen label="Ouverture de ton compte…" />;
 
