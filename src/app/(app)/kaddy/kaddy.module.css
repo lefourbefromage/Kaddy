@@ -1364,7 +1364,7 @@
   /* desktop list: no card, the aisle reads as a title over ruled rows (Figma 66:1287) */
   .aisles {
     display: block;
-    columns: 2;
+    columns: 2 340px; /* two columns only when each keeps 340px: name + stepper + « … » */
     column-gap: var(--kd-space-32);
   }
 
