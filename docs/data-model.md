@@ -13,6 +13,7 @@
 - **New household ids are Firestore auto ids**, not slugs (a slug can be guessed and collides). Households created before 17/12/2026 keep their slug id (`froon`): their data does not move.
 - "Rester connecté sur cet appareil": `browserLocalPersistence` when checked, `browserSessionPersistence` otherwise.
 - Emails (verification, forgotten password) are sent by Firebase Auth, with its templates set to French in the console (`auth.languageCode = "fr"` in the app).
+  - Their links open Kaddy's `/auth/action` (confirm the address, new password, undo an email change). The free plan refuses a custom action URL in the templates (`EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED`, console and API alike), so the app sends them with `handleCodeInApp: true` and a continue URL `/auth/action?next=…`: Firebase's own page hands the code over instead of using it (`src/lib/auth.ts`, `continueTo`).
 
 ## Route handlers (Vercel, Admin SDK)
 The free Firebase plan (Spark) has no Cloud Functions, so the trusted household operations are Next.js route handlers under `src/app/api/`. The service account is the Vercel environment variable `FIREBASE_SERVICE_ACCOUNT` (JSON, never committed); locally the routes fall back to `./service-account.json` (`src/lib/server/admin.ts`). Every route reads `Authorization: Bearer <ID token>`, checks it with `verifyIdToken`, writes in a transaction, updates the claim, and answers with the household.

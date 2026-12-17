@@ -31,11 +31,11 @@ const FAILED: Partial<Record<AuthError, string>> = {
   unknown: "Ce lien n’a pas pu être ouvert. Demande-en un nouveau.",
 };
 
-/** The continue link Firebase passes along, kept only when it points back to Kaddy (no open redirect). */
-function safeContinue(continueUrl: string) {
+/** The page to open afterwards, kept only when it is a page of Kaddy (no open redirect). */
+function safeNext(next: string) {
   try {
-    const url = new URL(continueUrl);
-    return url.origin === window.location.origin ? `${url.pathname}${url.search}` : "/";
+    const url = new URL(next, window.location.origin);
+    return url.origin === window.location.origin && !url.pathname.startsWith("/auth/") ? `${url.pathname}${url.search}` : "/";
   } catch {
     return "/";
   }
@@ -43,12 +43,12 @@ function safeContinue(continueUrl: string) {
 
 const MODES: ActionMode[] = ["verifyEmail", "resetPassword", "recoverEmail"];
 
-/** Reads ?mode=&oobCode=&continueUrl= as Firebase writes them in its links. */
+/** Reads ?mode=&oobCode= as Firebase hands them over, and ?next= (or Firebase's own continueUrl). */
 export function ActionHandler() {
   const params = useSearchParams();
   const mode = MODES.find((m) => m === params.get("mode")) ?? null;
   const oobCode = params.get("oobCode") ?? "";
-  const continueUrl = params.get("continueUrl") ?? "";
+  const next = params.get("next") ?? params.get("continueUrl") ?? "/";
   const [view, setView] = useState<View>(() =>
     mode && oobCode ? { kind: "working" } : { kind: "failed", error: "unknown" },
   );
@@ -87,7 +87,7 @@ export function ActionHandler() {
         <AuthFrame title="Adresse confirmée !" intro="Merci, ton compte est protégé." compact art="planifier">
           <div className={styles.form}>
             <p className={styles.text}>Tu pourras changer ton mot de passe par e-mail si tu l’oublies.</p>
-            <Bouton href={safeContinue(continueUrl)} variante="primaire" taille="L" className={styles.submit}>
+            <Bouton href={safeNext(next)} variante="primaire" taille="L" className={styles.submit}>
               Ouvrir Kaddy
             </Bouton>
           </div>

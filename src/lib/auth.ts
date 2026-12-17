@@ -62,8 +62,16 @@ function errorKind(e: unknown): AuthError {
   }
 }
 
-/** Where the links of the emails lead back to (the page that opens them is /auth/action). */
-const continueTo = (path: string) => ({ url: `${window.location.origin}${path}` });
+/**
+ * The links of the emails come back to Kaddy's /auth/action, with `next` the page to open afterwards.
+ * The free plan refuses a custom action URL in the email templates (EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED),
+ * so the link goes through Firebase's page, and handleCodeInApp makes that page hand the code over
+ * (?mode=&oobCode=) instead of using it. It comes back to the address the email was sent from.
+ */
+const continueTo = (next: string) => ({
+  url: `${window.location.origin}/auth/action?next=${encodeURIComponent(next)}`,
+  handleCodeInApp: true,
+});
 
 /** Signs in. Resolves to null on success, or the error kind. */
 export async function signIn(email: string, password: string, remember: boolean): Promise<AuthError | null> {
@@ -144,6 +152,9 @@ export async function confirmEmail(oobCode: string): Promise<AuthError | null> {
     await auth.currentUser?.reload().catch(() => {});
     return null;
   } catch (e) {
+    // Already used (twice opened, or used on Firebase's page): fine if the address is now verified.
+    await auth.currentUser?.reload().catch(() => {});
+    if (auth.currentUser?.emailVerified) return null;
     return errorKind(e);
   }
 }
