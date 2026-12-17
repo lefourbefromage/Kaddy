@@ -76,7 +76,8 @@ function useDismiss(open: boolean, ref: React.RefObject<HTMLElement | null>, clo
 
 /**
  * The « … » menu of a meal or a leftover (Figma « Menu · Repas · nombre de personnes » 134:1074):
- * Personnes − N +, Déplacer…, Ajouter un plat, Retirer un plat ›, Retirer le repas / le reste.
+ * Personnes − N +, Déplacer…, Retirer un plat ›, Retirer le repas / le reste.
+ * « Ajouter un plat » is the button at the foot of the meal, not a menu row.
  */
 function SlotMenu({
   slot,
@@ -136,11 +137,6 @@ function SlotMenu({
       {!slot.done && (
         <button type="button" className={styles.menuItem} onClick={run(actions.onAskMove)}>
           Déplacer…
-        </button>
-      )}
-      {isMeal && (
-        <button type="button" className={styles.menuItem} onClick={run(actions.onAdd)}>
-          Ajouter un plat
         </button>
       )}
       {isMeal && dishIndex != null && dishes.length > 1 && (
@@ -235,6 +231,16 @@ export function MealCell(props: Props) {
     </div>
   );
 
+  // « + Ajouter un plat » at the foot of a meal (desktop: empty or filled; phone: filled)
+  const addFoot = (
+    <button type="button" className={styles.addFoot} onClick={props.onAdd} aria-label="Ajouter un plat">
+      <Icon name="ajouter" size={16} />
+      <span>
+        Ajouter<span className={styles.addFootMore}> un plat</span>
+      </span>
+    </button>
+  );
+
   // ---- Empty ----
   if (!slot) {
     return (
@@ -250,10 +256,7 @@ export function MealCell(props: Props) {
             Ajouter
           </button>
         ) : (
-          <button type="button" className={`${styles.addDish} kd-hit`} onClick={props.onAdd}>
-            <Icon name="ajouter" size={16} />
-            Ajouter
-          </button>
+          addFoot
         )}
         {props.picker}
       </div>
@@ -337,14 +340,8 @@ export function MealCell(props: Props) {
           </div>
         );
       })}
-      {!mobile && (
-        <>
-          <button type="button" className={`${styles.addDish} kd-hit`} onClick={props.onAdd}>
-            <Icon name="ajouter" size={16} />
-            Ajouter un plat
-          </button>
-        </>
-      )}
+      {/* at the foot of the meal, phone and desktop: adding a dish is not a « … » action of one dish */}
+      {addFoot}
       {props.picker}
     </div>
   );

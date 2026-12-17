@@ -153,7 +153,7 @@
 
 /* The agenda's width depends on the sidebar and the Recettes panel: it adapts to its own width. */
 .agendaWrap {
-  container-type: inline-size;
+  container: agenda / inline-size;
 }
 
 .agendaHead,
@@ -211,13 +211,17 @@
   min-height: 260px;
 }
 
-@container (min-width: 960px) {
+@container agenda (min-width: 960px) {
   .agenda {
     grid-template-columns: 56px repeat(7, minmax(0, 1fr));
   }
 
   .agendaCell {
     padding: var(--kd-space-16) var(--kd-space-12);
+  }
+
+  .agendaWrap .agendaCell .addFoot { /* beats the 12px rule further down */
+    margin-bottom: calc(-1 * var(--kd-space-16));
   }
 }
 
@@ -403,31 +407,67 @@ button.cardOpen:focus-visible::after {
   border-radius: 50%;
 }
 
-/* « + Ajouter » of an empty meal and « + Ajouter un plat » under the dishes: one sober doux S button */
-.addDish {
-  display: inline-flex;
+/* « + Ajouter un plat » at the foot of a meal, empty or not: a quiet full-width row under a 1px
+   rule, pushed to the bottom of the agenda cell; on the phone it closes the meal's stack of cards */
+.addFoot {
+  display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--kd-space-8);
-  min-height: var(--kd-bouton-s);
-  padding: 0 var(--kd-space-12);
+  width: 100%;
+  min-height: var(--kd-target);
+  margin-top: auto;
+  padding: 0 var(--kd-space-4);
   border: 0;
-  border-radius: var(--kd-radius-pilule);
-  background: var(--kd-lavande);
-  color: var(--kd-violet);
-  font: var(--kd-texte-s-fort);
+  border-top: 1px solid var(--kd-filet);
+  background: none;
+  color: var(--kd-encre-discrete);
+  font: var(--kd-texte-s);
+  text-align: center;
   cursor: pointer;
+  transition: color var(--kd-dur-feedback) var(--kd-ease-out);
+}
+
+.addFoot:hover {
+  color: var(--kd-violet);
+}
+
+.addFoot > span {
+  white-space: nowrap;
+}
+
+/* a narrow day column (Recettes panel open) keeps the row on one line: « + Ajouter » */
+.agendaCell > .cell {
+  container: meal / inline-size;
+}
+
+/* in the agenda the 44px row eats the cell's bottom padding: the label sits as far from the rule
+   as from the cell's bottom edge */
+.agendaCell .addFoot {
+  margin-bottom: calc(-1 * var(--kd-space-12));
+}
+
+@container meal (max-width: 119px) {
+  .addFootMore {
+    display: none;
+  }
+}
+
+.days .addFoot {
+  margin-top: var(--kd-space-4);
 }
 
 @media (hover: hover) {
-  .agendaCell .addDish {
+  .agendaCell .addFoot {
     opacity: 0;
-    transition: opacity var(--kd-dur-feedback) var(--kd-ease-out);
+    transition:
+      opacity var(--kd-dur-feedback) var(--kd-ease-out),
+      color var(--kd-dur-feedback) var(--kd-ease-out);
   }
 
-  .agendaCell:hover .addDish,
-  .agendaCell:has(:focus-visible) .addDish,
-  .agendaCell:has([aria-expanded="true"]) .addDish {
+  .agendaCell:hover .addFoot,
+  .agendaCell:has(:focus-visible) .addFoot,
+  .agendaCell:has([aria-expanded="true"]) .addFoot {
     opacity: 1;
   }
 }
@@ -1591,7 +1631,7 @@ button.cardOpen:focus-visible::after {
   .dayChip,
   .bar span,
   .actionBar,
-  .addDish {
+  .addFoot {
     transition: none;
   }
 }
