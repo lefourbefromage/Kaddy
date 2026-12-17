@@ -6,11 +6,16 @@ import {
   confirmPasswordReset,
   createUserWithEmailAndPassword,
   deleteUser,
+  getAdditionalUserInfo,
+  isSignInWithEmailLink,
   sendEmailVerification,
   sendPasswordResetEmail,
+  sendSignInLinkToEmail,
   setPersistence,
   signInWithEmailAndPassword,
+  signInWithEmailLink,
   signOut,
+  updatePassword,
   updateProfile,
   verifyPasswordResetCode,
 } from "firebase/auth";
@@ -83,6 +88,61 @@ export async function signIn(email: string, password: string, remember: boolean)
   } catch (e) {
     const kind = errorKind(e);
     return kind === "invalidEmail" ? "bad" : kind;
+  }
+}
+
+// ---- Sign-up by email link: code foyer + email first, first name and password after the link ----
+
+const SIGNUP_EMAIL_KEY = "kaddy.inscription.email";
+
+/**
+ * Sends the sign-up link. `next` is the Kaddy page the link opens (/inscription/finaliser?…).
+ * The address is kept on this device so the link opens without typing it again.
+ */
+export async function sendSignUpLink(email: string, next: string): Promise<AuthError | null> {
+  try {
+    await sendSignInLinkToEmail(auth, email.trim(), { url: `${window.location.origin}${next}`, handleCodeInApp: true });
+    window.localStorage.setItem(SIGNUP_EMAIL_KEY, email.trim());
+    return null;
+  } catch (e) {
+    return errorKind(e);
+  }
+}
+
+/** Whether the current page was opened from a sign-up link. */
+export const isSignUpLink = () => isSignInWithEmailLink(auth, window.location.href);
+
+/** The address the link was sent to from this device, if it was. */
+export const rememberedSignUpEmail = () => window.localStorage.getItem(SIGNUP_EMAIL_KEY) ?? "";
+
+/**
+ * Signs in with the link (creates the account the first time). `isNew` says whether the account
+ * still needs its first name and password; an existing account that has them just signs in.
+ */
+export async function openSignUpLink(email: string): Promise<{ isNew: boolean } | { error: AuthError }> {
+  try {
+    await setPersistence(auth, browserLocalPersistence);
+    const credential = await signInWithEmailLink(auth, email.trim(), window.location.href);
+    window.localStorage.removeItem(SIGNUP_EMAIL_KEY);
+    const isNew = Boolean(getAdditionalUserInfo(credential)?.isNewUser) || !credential.user.displayName;
+    return { isNew };
+  } catch (e) {
+    const kind = errorKind(e);
+    return { error: kind === "bad" ? "expired" : kind };
+  }
+}
+
+/** Gives the account opened by the link its first name and password (signing in later uses them). */
+export async function finishAccount(firstName: string, password: string): Promise<AuthError | null> {
+  const user = auth.currentUser;
+  if (!user) return "expired";
+  if (password.length < PASSWORD_MIN) return "weakPassword";
+  try {
+    await updatePassword(user, password);
+    await updateProfile(user, { displayName: firstName.trim() });
+    return null;
+  } catch (e) {
+    return errorKind(e);
   }
 }
 

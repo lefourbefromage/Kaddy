@@ -6,13 +6,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { formatCode, isCodeShape, normalizeCode } from "@/lib/householdCode";
 import { joinHousehold, previewCode, refreshMembership } from "@/lib/householdApi";
 import type { FoyerErrorCode, HouseholdPreview } from "@/lib/foyerTypes";
+import { HouseholdFound } from "@/components/foyer/HouseholdFound";
 import { AuthFrame } from "@/components/auth/AuthFrame";
 import { AuthField } from "@/components/auth/AuthField";
 import { useNoHousehold } from "@/components/foyer/useNoHousehold";
 import { LoadingScreen } from "@/components/LoadingCards";
 import { Bouton } from "@/components/ui/Bouton";
 import styles from "@/components/auth/authForm.module.css";
-import foyer from "@/components/foyer/foyer.module.css";
 
 const MESSAGES: Partial<Record<FoyerErrorCode, string>> = {
   badCode: "Ce code ne correspond à aucun foyer, ou il a expiré. Demande un nouveau code à un membre du foyer.",
@@ -21,19 +21,6 @@ const MESSAGES: Partial<Record<FoyerErrorCode, string>> = {
   network: "Pas de connexion internet. Réessaie dès que le réseau revient.",
   unknown: "Ça n’a pas abouti. Réessaie dans un instant.",
 };
-
-const initialsOf = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]!.toUpperCase())
-    .join("");
-
-function membersLine(p: HouseholdPreview) {
-  const count = p.memberCount === 1 ? "1 membre" : `${p.memberCount} membres`;
-  return p.firstNames.length ? `${count} · ${p.firstNames.join(", ")}` : count;
-}
 
 export function JoinHousehold() {
   const router = useRouter();
@@ -113,22 +100,7 @@ export function JoinHousehold() {
           </p>
         )}
 
-        {found && (
-          <div className={foyer.found}>
-            <div className={foyer.foundHead}>
-              <span className={foyer.initials} aria-hidden="true">
-                {initialsOf(found.name)}
-              </span>
-              <div>
-                <p className={foyer.foundName}>{found.name}</p>
-                <p className={foyer.foundMeta}>{membersLine(found)}</p>
-              </div>
-            </div>
-            <p className={styles.note}>
-              Tu verras et modifieras leur menu, leur liste et leur Kaddy. Tu pourras quitter ce foyer depuis les Réglages.
-            </p>
-          </div>
-        )}
+        {found && <HouseholdFound household={found} />}
 
         <div id="rejoindre-erreur" className={styles.errorSlot}>
           {error && (
