@@ -180,10 +180,23 @@
 }
 
 .cardArt {
+  position: relative;
+  display: block;
   width: 150px;
   transition: transform var(--kd-dur-relais) var(--kd-ease-in-out);
-  height: auto;
   margin-top: calc(-1 * var(--kd-space-24));
+}
+
+.cardArtImage {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The looping illustration of the active card, laid over its still first frame */
+.cardArtAnimated {
+  position: absolute;
+  inset: 0;
 }
 
 .cardText {
