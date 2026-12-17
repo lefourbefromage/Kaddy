@@ -18,6 +18,7 @@ type Option = { name: string; key: string; aisleId: string | null; matched?: str
  * « Ajouter un produit » (Hors menu, this week only): « 2 pots de crème » or « 500 g farine »
  * keep their quantity, the name is completed from the catalogue and the household's products.
  * WAI-ARIA combobox; Enter adds the highlighted product, or what is typed.
+ * With `onPick` (Mon placard), no quantity is read and the product goes to `onPick` instead.
  */
 export function AddProduct({
   householdId,
@@ -26,6 +27,8 @@ export function AddProduct({
   own,
   placeholder,
   onAdded,
+  onPick,
+  label = "Ajouter un produit hors menu",
 }: {
   householdId: string;
   weekId: string;
@@ -33,13 +36,15 @@ export function AddProduct({
   own: HouseholdIngredients | null;
   placeholder: string;
   onAdded?: (label: string) => void;
+  onPick?: (product: { name: string; key: string; aisleId: string | null }) => void;
+  label?: string;
 }) {
   const uid = useId();
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
-  const parsed = parseTyped(text);
+  const parsed = onPick ? { qty: null, unit: null, name: text.trim() } : parseTyped(text);
 
   const options = useMemo<Option[]>(() => {
     const q = parsed.name.trim();
@@ -57,8 +62,10 @@ export function AddProduct({
   function add(o: Option | undefined) {
     if (!o) return;
     const aisleId = knownAisle(o.aisleId) ?? aisleOf(o.key, own, catalog);
-    addExtra(householdId, weekId, {
-      name: o.name.charAt(0).toUpperCase() + o.name.slice(1),
+    const name = o.name.charAt(0).toUpperCase() + o.name.slice(1);
+    if (onPick) onPick({ name, key: o.key, aisleId });
+    else addExtra(householdId, weekId, {
+      name,
       key: o.key,
       qty: parsed.qty,
       unit: parsed.unit,
@@ -94,7 +101,7 @@ export function AddProduct({
   return (
     <div className={styles.add}>
       <label htmlFor={`${uid}-input`} className={styles.srOnly}>
-        Ajouter un produit hors menu
+        {label}
       </label>
       <input
         ref={input}

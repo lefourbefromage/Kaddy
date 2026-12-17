@@ -1,0 +1,146 @@
+/* Mon placard (Figma « Desktop · Mon placard » 203:1445, « Mobile · Mon placard » 203:2400).
+   The add field, the aisle blocks and their rows come from kaddy.module.css; this file holds
+   what only this page has. V2 tokens only. */
+
+/* « Cette semaine, 5 ingrédients du menu sont déjà dans ton placard » (desktop) */
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-12);
+  margin: 0;
+  padding: var(--kd-space-4) var(--kd-space-4) var(--kd-space-4) var(--kd-space-16);
+  border-radius: var(--kd-radius-m);
+  background: var(--kd-brume);
+  font: var(--kd-texte-m-fort);
+}
+
+.banner > span {
+  flex: 1;
+}
+
+.bannerLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--kd-target);
+  padding: 0 var(--kd-space-12);
+  color: var(--kd-violet);
+  font: var(--kd-texte-m-fort);
+  text-decoration: none;
+}
+
+/* « 5 ingrédients du menu déjà là » (phone) */
+.usesCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kd-space-12);
+  padding: var(--kd-space-12) var(--kd-space-16);
+  border-radius: var(--kd-radius-l);
+  background: var(--kd-brume);
+  color: var(--kd-encre);
+  text-decoration: none;
+}
+
+.usesCard > span {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-2);
+}
+
+.usesTitle {
+  font: var(--kd-texte-l-fort);
+}
+
+.usesSub {
+  font: var(--kd-texte-xs);
+  color: var(--kd-encre-douce);
+}
+
+.rowMenu {
+  font: var(--kd-mono-xxs);
+  color: var(--kd-encre-discrete);
+  overflow-wrap: anywhere;
+}
+
+.emptyCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--kd-space-12);
+  padding: var(--kd-space-24);
+  border: 1px dashed var(--kd-filet-fort);
+  border-radius: var(--kd-radius-l);
+  text-align: center;
+}
+
+.emptyTitle {
+  margin: 0;
+  font: var(--kd-titre-xs);
+  letter-spacing: var(--kd-tracking-titre);
+}
+
+.emptyText {
+  margin: 0;
+  max-width: 44ch;
+  font: var(--kd-texte-m);
+  color: var(--kd-encre-douce);
+}
+
+.emptyArt {
+  width: 200px;
+  height: auto;
+}
+
+/* « Comment ça marche » (desktop, right) */
+.help {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--kd-space-12);
+  padding: 0 var(--kd-space-24) var(--kd-space-24);
+  border-radius: var(--kd-radius-xl);
+  background: var(--kd-brume);
+}
+
+.helpArt {
+  align-self: center;
+  width: 292px;
+  height: auto;
+  margin-top: -40px;
+}
+
+.helpTitle {
+  margin: 0;
+  font: var(--kd-titre-xs);
+  letter-spacing: var(--kd-tracking-titre);
+}
+
+.helpList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+  margin: 0 0 var(--kd-space-8);
+  padding: 0;
+  list-style: none;
+  font: var(--kd-texte-m);
+  color: var(--kd-encre-douce);
+}
+
+.helpList li::before {
+  content: "· ";
+}
+
+@media (min-width: 900px) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: var(--kd-space-32);
+    align-items: start;
+  }
+
+  .side {
+    position: sticky;
+    top: var(--kd-space-32);
+    margin-top: 72px;
+  }
+}

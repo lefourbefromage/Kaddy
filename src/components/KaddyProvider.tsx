@@ -6,6 +6,7 @@ import { useCatalog, type Catalog } from "@/lib/catalog";
 import { useHouseholdIngredients, type HouseholdIngredients } from "@/lib/ingredients";
 import { applyChecks, byAisle, kaddyItems, nextWeekOf, useChecks, type Check, type KaddyAisle } from "@/lib/kaddy";
 import { useExtras } from "@/lib/list";
+import { splitPantry, usePantry, type Pantry, type PantryUse } from "@/lib/pantry";
 import { useRecipes } from "@/lib/recipes";
 import { useWeeks, weekIdOf, type Week } from "@/lib/weeks";
 
@@ -23,6 +24,10 @@ type Kaddy = {
   done: number;
   catalog: Catalog | null;
   own: HouseholdIngredients | null;
+  /** Mon placard; null while loading */
+  pantry: Pantry | null;
+  /** the menu's products the pantry holds this week, one per product (rebought ones included) */
+  pantryUses: PantryUse[];
 };
 
 const KaddyContext = createContext<Kaddy | null>(null);
@@ -30,6 +35,7 @@ const KaddyContext = createContext<Kaddy | null>(null);
 /**
  * This week's shopping list, computed once for the whole shell: Mon Kaddy shows it and the
  * navigation badge counts what is left. Firestore shares the listeners with the other screens.
+ * What Mon placard holds is left out of the list (PRODUCT.md, Mon placard).
  */
 export function KaddyProvider({ children }: { children: ReactNode }) {
   const householdId = useHouseholdId();
@@ -43,25 +49,20 @@ export function KaddyProvider({ children }: { children: ReactNode }) {
   const checks = useChecks(householdId, weekId);
   const catalog = useCatalog();
   const own = useHouseholdIngredients(householdId);
+  const pantry = usePantry(householdId);
 
   const value = useMemo<Kaddy>(() => {
     const stored = checks ?? new Map<string, Check>();
+    const week = weeks?.get(weekId);
     // Without the catalogue and the household's aisles, every product would land in "Autres".
-    if (!recipes || !weeks || !extras || !checks || !catalog || !own)
-      return { weekId, week: weeks?.get(weekId), aisles: null, checked: new Set<string>(), checks: stored, total: 0, done: 0, catalog, own };
-    const items = kaddyItems(
-      weeks.get(weekId),
-      nextWeekOf(weeks, weekId),
-      new Map(recipes.map((r) => [r.id, r])),
-      extras,
-      own,
-      catalog,
-      defaultServings,
-    );
+    if (!recipes || !weeks || !extras || !checks || !catalog || !own || !pantry)
+      return { weekId, week, aisles: null, checked: new Set<string>(), checks: stored, total: 0, done: 0, catalog, own, pantry, pantryUses: [] };
+    const all = kaddyItems(week, nextWeekOf(weeks, weekId), new Map(recipes.map((r) => [r.id, r])), extras, own, catalog, defaultServings);
+    const { toBuy: items, held } = splitPantry(all, pantry, week);
     const checked = applyChecks(items, stored);
     const aisles = byAisle(items, aisleOrder ?? []);
-    return { weekId, week: weeks.get(weekId), aisles, checked, checks: stored, total: items.length, done: checked.size, catalog, own };
-  }, [weekId, recipes, weeks, extras, checks, own, catalog, aisleOrder, defaultServings]);
+    return { weekId, week, aisles, checked, checks: stored, total: items.length, done: checked.size, catalog, own, pantry, pantryUses: held };
+  }, [weekId, recipes, weeks, extras, checks, own, catalog, pantry, aisleOrder, defaultServings]);
 
   return <KaddyContext.Provider value={value}>{children}</KaddyContext.Provider>;
 }

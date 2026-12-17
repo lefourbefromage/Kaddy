@@ -88,6 +88,9 @@ export type Week = {
   id: string;
   slots: Partial<Record<Day, Partial<Record<Meal, Slot>>>>;
   itemOverrides?: Record<string, ItemOverride>;
+  /** Mon placard this week (src/lib/pantry.ts, WeekPantry). */
+  pantryRebuy?: Record<string, true>;
+  pantryChecked?: Record<string, true>;
 };
 
 /** People of a new leftover until the menu asks. */

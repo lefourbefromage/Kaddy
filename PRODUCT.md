@@ -63,6 +63,14 @@ The catalogue only contains the household's own recipes. The list follows the me
    - **Recap:** once everything is ticked, a recap of the whole list lets you untick what was ticked by mistake, then "Terminer les courses".
    - A recipe with no ingredients is flagged "à compléter" in Recettes. The Menu never shows that status: a dish typed there can simply be "Indien" (a restaurant night).
    - A product Kaddy cannot file goes into "Ingrédients à classer", last in the list, with "Choisir un rayon". A product filed in an aisle is never "sans rayon".
+   - **Mon placard** (decided 17/12/2026, GitHub issue #13, Figma « Desktop · Mon placard » 203:1445 and « Mobile · Mon placard » 203:2400): a page listing what the household always has at home (flour, soy sauce, oil…). No quantity, just « j'en ai ».
+     - **The list leaves pantry products out**, whatever the unit, unless the week rebuys them. A product added by hand as Hors menu stays in the list.
+     - **In Mon Kaddy, « Déjà dans ton placard »** folds at the foot of the list (count and names); open, each product has « + Racheter », which puts it back in this week's list and keeps it in the pantry.
+     - **« Vérifie ton placard »**: while the week's menu uses pantry products nobody has checked yet, that section opens at the top instead (on a phone under « Au menu cette semaine »). « Plus assez » puts one back in the list (« ✓ Dans ta liste »), « Tout est là » checks the rest. Once a week per household, synced; it comes back only for a pantry product new to the menu, and never blocks the list.
+     - **« Je l'ai déjà »** files a list item in the pantry for good (« Retirer cette semaine » removes it for this week only). Computer: the row's « … » menu (it replaces the × of each row). Phone: swipe the row left (« Je l'ai déjà », « Retirer »), or keep a finger on it for a sheet with both actions. A toast says « <produit> rangé dans ton placard · Kaddy ne te le proposera plus » with « Annuler ». The first time Mon Kaddy opens on a phone, the first row slides a little to show the swipe (once per device; not with reduced motion).
+     - **The page:** add a product (same autocomplete as the list), products by aisle, « au menu : <recettes> » when the week uses one, × to take one out (« N retirés du placard · Remettre »). A line says how many menu products the pantry holds this week, with a link to Mon Kaddy.
+     - **Navigation:** a row « Mon placard » (with its count) under Mon Kaddy in the sidebar; a 4th tab on the phone bar, before Mon Kaddy (Menu, Recettes, Mon placard, Mon Kaddy).
+     - Shared by the whole household. The jar icon and the page illustration are provisional (the aisle-order one) until the doodle set and the illustration series have theirs.
 3. **Aisles.** Items are sorted aisle by aisle:
    - Aisles (27, default order, see `data/aisles.json`, modelled on how a French supermarket is laid out): Viandes & volailles, Poissonnerie, Fruits & légumes, Boulangerie, Lait & œufs, Crèmerie & yaourts, Desserts, Fromages, Charcuterie, Produits cuisinés, Surgelés, Conserves de légumes, Plats cuisinés, Assaisonnements & condiments, Pâtes, riz & féculents, Apéritif, Produits du monde, Bio & végétal, Boissons chaudes, Épicerie sucrée, Aide à la cuisine, Friandises, Boissons, Hygiène, Entretien & nettoyage, Maison & loisirs, Autres.
      - Produits cuisinés is the chilled ready-made aisle (pastry doughs, pizza, fresh pasta, steak végétal, soja pané, tofu, houmous); Plats cuisinés is the tinned one (cassoulet, raviolis en conserve, tinned fish and meat).
@@ -79,13 +87,14 @@ The catalogue only contains the household's own recipes. The list follows the me
 
 ## Capabilities and Constraints
 
-- **Pages, in navigation order:** Menu, Recettes, Mon Kaddy (plus the sign-in pages, Réglages › Mon foyer and the aisle-order setting). Desktop: a sidebar that opens (244px) or closes (icon rail). Phone: a floating bottom navigation bar.
+- **Pages, in navigation order:** Menu, Recettes, Mon Kaddy, Mon placard (on the phone bar Mon placard comes before Mon Kaddy) (plus the sign-in pages, Réglages › Mon foyer and the aisle-order setting). Desktop: a sidebar that opens (244px) or closes (icon rail). Phone: a floating bottom navigation bar.
 - **Interface language:** French, addressing the user as "tu".
 - **Product vocabulary:**
   - "repas" (a meal of the week; the code calls it a slot, the interface never says "créneau"): midi (lunch) / soir (dinner);
   - "plat" (a dish inside a meal);
   - "Reste" (leftovers);
   - "Hors menu" (off-menu);
+  - "Mon placard" (what the household always has at home), "Je l'ai déjà", "Racheter", "Vérifie ton placard";
   - "Ingrédients à classer" (ingredients with no aisle yet);
   - "Pas cuisinées depuis longtemps" (not cooked in a long time);
   - "foyer" (household), "code foyer" (the invitation code), "membre".

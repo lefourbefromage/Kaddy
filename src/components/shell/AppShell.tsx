@@ -9,10 +9,11 @@ import aisles from "../../../data/aisles.json";
 import { useHousehold, useHouseholdId } from "../HouseholdProvider";
 import { KaddyProvider, useKaddy } from "../KaddyProvider";
 import { Icon } from "@/components/icons/Icon";
+import { JarIcon } from "@/components/icons/JarIcon";
 import { signOutAccount } from "@/lib/auth";
 import { useRecipes } from "@/lib/recipes";
 import { DAYS, getSlot, slotTitle, useWeeks, weekIdOf } from "@/lib/weeks";
-import { NAV_LINKS, isActive } from "./nav";
+import { MOBILE_LINKS, NAV_LINKS, isActive, type NavLink } from "./nav";
 import { IconAisles, IconSignOut } from "./icons";
 import styles from "./shell.module.css";
 
@@ -86,7 +87,8 @@ function Logo({ withName }: { withName: boolean }) {
   );
 }
 
-function NavIcon({ icon, active, size = 24 }: { icon: (typeof NAV_LINKS)[number]["icon"]; active: boolean; size?: number }) {
+function NavIcon({ icon, active, size = 24 }: { icon: NavLink["icon"]; active: boolean; size?: number }) {
+  if (icon === "placard") return <JarIcon variant={active ? "full" : "line"} size={size} />;
   return <Icon name={icon} variant={active ? "full" : "line"} size={size} />;
 }
 
@@ -115,10 +117,11 @@ function Sidebar({
 }) {
   const householdId = useHouseholdId();
   const recipes = useRecipes(householdId);
-  const { aisles: kaddyAisles, total, done } = useKaddy();
+  const { aisles: kaddyAisles, total, done, pantry } = useKaddy();
   const counts: Record<string, number | null> = {
     "/recettes": recipes ? recipes.length : null,
     "/kaddy": kaddyAisles ? total - done : null,
+    "/placard": pantry ? pantry.size : null,
   };
 
   return (
@@ -346,7 +349,7 @@ function MobileTopBar({ name, aislePreview }: { name: string; aislePreview: stri
 function MobileNav({ pathname }: { pathname: string }) {
   return (
     <nav aria-label="Navigation principale" className={styles.mobileNav} data-bottom-bar>
-      {NAV_LINKS.map((link) => {
+      {MOBILE_LINKS.map((link) => {
         const active = isActive(pathname, link);
         return (
           <Link
