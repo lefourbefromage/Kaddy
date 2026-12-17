@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { onIdTokenChanged, type User } from "firebase/auth";
-import { doc, onSnapshot } from "firebase/firestore";
+import { doc, onSnapshot, type Timestamp } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 
 export type Household = {
@@ -10,6 +10,10 @@ export type Household = {
   slug?: string;
   aisleOrder: string[];
   defaultServings?: number;
+  /** Households created by the route handlers (legacy ones have none until migrated). */
+  createdBy?: string;
+  memberCount?: number;
+  invite?: { code: string; expiresAt: Timestamp };
 };
 
 /** The signed-in person (their Auth account, not a Firestore document). */

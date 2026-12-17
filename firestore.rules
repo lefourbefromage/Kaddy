@@ -2,8 +2,13 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Members of a household: the `households` claim set by the route handlers (src/app/api/foyers),
+    // or the former one-account-per-household claim `householdId`, until those accounts are migrated
+    // (docs/data-model.md, « Migration: household password → personal accounts »).
     function isMember(hid) {
-      return request.auth != null && request.auth.token.householdId == hid;
+      return request.auth != null
+        && (hid in request.auth.token.get('households', [])
+            || request.auth.token.get('householdId', '') == hid);
     }
 
     // Shared catalogue of common products → aisle (seeded by scripts/seed-catalog.mjs)
@@ -12,20 +17,52 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Invitation codes: server only (route handlers, Admin SDK).
+    match /inviteCodes/{code} {
+      allow read, write: if false;
+    }
+
+    // The signed-in account's own document. householdIds is written by the server only, and
+    // activeHouseholdId must be one of the households of the token.
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys()
+             .hasOnly(['displayName', 'email', 'activeHouseholdId', 'createdAt', 'updatedAt'])
+        && (!('activeHouseholdId' in request.resource.data)
+            || request.resource.data.activeHouseholdId == null
+            || request.resource.data.activeHouseholdId in request.auth.token.get('households', []));
+      allow delete: if false;
+
+      match /private/{doc} {
+        allow read, write: if false;
+      }
+    }
+
     match /households/{hid} {
       allow read: if isMember(hid);
-      // The household itself: only the aisle order and the default number of people (V2)
-      // can be changed from the app.
+      // From the app: the name, the aisle order and the default number of people only.
       allow update: if isMember(hid)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['aisleOrder', 'defaultServings', 'updatedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'aisleOrder', 'defaultServings', 'updatedAt'])
+        && (!('name' in request.resource.data)
+            || (request.resource.data.name is string
+                && request.resource.data.name.size() >= 1
+                && request.resource.data.name.size() <= 40))
         && (!('defaultServings' in request.resource.data)
             || (request.resource.data.defaultServings is int
                 && request.resource.data.defaultServings >= 1
                 && request.resource.data.defaultServings <= 20));
-      allow create, delete: if false; // reserved to scripts/create-household.mjs (Admin SDK)
+      allow create, delete: if false; // route handlers (Admin SDK)
 
-      match /{document=**} {
-        allow read, write: if isMember(hid);
+      // Members: read by the members, written by the route handlers only.
+      match /members/{uid} {
+        allow read: if isMember(hid);
+        allow write: if false;
+      }
+
+      // Everything else (recipes, weeks, checks, extras, ingredients, recipePhotos).
+      match /{collection}/{document=**} {
+        allow read, write: if isMember(hid) && collection != 'members';
       }
     }
   }

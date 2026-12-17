@@ -222,6 +222,10 @@ function HouseholdMenu({ pathname, name, compact }: { pathname: string; name: st
         )}
       </summary>
       <div className={styles.householdMenu}>
+        <Link href="/reglages/foyer" className={styles.householdItem}>
+          <Icon name="personnes" size={16} />
+          Mon foyer
+        </Link>
         <Link href="/reglages/rayons" className={styles.householdItem}>
           <IconAisles size={16} />
           Ordre des rayons
@@ -255,6 +259,7 @@ function OfflineBanner() {
 /* ---------- Mobile ---------- */
 
 function MobileTopBar({ name, aislePreview }: { name: string; aislePreview: string }) {
+  const state = useHousehold();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
 
@@ -307,10 +312,18 @@ function MobileTopBar({ name, aislePreview }: { name: string; aislePreview: stri
             </span>
             <span className={styles.sheetHouseholdText}>
               <strong>{name}</strong>
-              <span>Connecté sur cet appareil</span>
+              <span>{state.status === "signedIn" ? state.account.email : "Connecté sur cet appareil"}</span>
             </span>
           </div>
           <nav aria-label="Réglages" className={styles.sheetNav}>
+            <Link href="/reglages/foyer" className={styles.sheetRow}>
+              <Icon name="personnes" size={20} />
+              <span className={styles.sheetRowText}>
+                Mon foyer
+                <span>Membres, code foyer, compte</span>
+              </span>
+              <Icon name="chevron_droite" size={18} />
+            </Link>
             <Link href="/reglages/rayons" className={styles.sheetRow}>
               <IconAisles size={20} />
               <span className={styles.sheetRowText}>

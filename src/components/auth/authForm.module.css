@@ -322,3 +322,26 @@
   font: var(--kd-titre-xs);
   letter-spacing: var(--kd-tracking-titre);
 }
+
+/* « Ton foyer démarre avec » (Créer ton foyer) */
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--kd-texte-m);
+  color: var(--kd-encre-douce);
+}
+
+.checklist li {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-8);
+}
+
+.checklist svg {
+  flex: none;
+  color: var(--kd-encre);
+}
