@@ -111,13 +111,16 @@ households/{hid}/weeks/{weekId}              // weekId = ISO "2026-W43"
   slots: {                                    // nested by day then meal: slots.mon.lunch
     mon: {
       lunch: { kind: "meal",                                     // one or more dishes
-               dishes: ({ recipeId } | { name: "Indien" })[],    // order of addition; shown sorted by recipe type
+               dishes: (({ recipeId } | { name: "Indien" }) & { done?: true })[],  // order of addition; shown sorted by recipe type; done: this dish was cooked
                servings?: number } |                             // absent = household.defaultServings
              { kind: "leftover", recipeId, of: "sun.dinner",     // a dish of an earlier meal of the same week;
                servings: number },                               // on Monday also last Sunday: of: "2026-W42/sun.dinner"
                                                                  // servings: people eating the leftover, added to
                                                                  // the source meal's quantity to cook
-                                                          // both kinds may carry done: true (ticked "Fait")
+                                                          // both kinds may carry done: true (cooked). On a meal it is
+                                                          // written equal to « every dish done » (src/lib/weeks.ts
+                                                          // withDishes); a meal ticked before 17/12/2026 has only the
+                                                          // meal flag, read as every dish done (mealDishes)
       dinner: …
     },
     ...                                       // absent key = empty slot

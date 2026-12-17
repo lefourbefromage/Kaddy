@@ -26,11 +26,14 @@ import {
   isoDate,
   leftoverOf,
   mondayOf,
+  mealDishes,
+  moveDish,
   moveSlot,
   parseSlotKey,
   recipeIdsOf,
   relativeWeek,
   removeDish,
+  setDishDone,
   setSlot,
   setSlotDone,
   setSlotServings,
@@ -80,7 +83,8 @@ export function MenuScreen() {
   const [picker, setPicker] = useState<string | null>(null); // desktop: slotKey of the open « Ajouter »
   const [choose, setChoose] = useState<{ ref: SlotRef | null } | null>(null); // mobile sheet
   const [placing, setPlacing] = useState<Dish | null>(null); // a recipe chosen without a meal
-  const [moving, setMoving] = useState<SlotRef | null>(null);
+  // « Déplacer… »: a leftover (no index) or one dish of a meal
+  const [moving, setMoving] = useState<{ ref: SlotRef; index?: number } | null>(null);
   const [announce, setAnnounce] = useState("");
 
   useEffect(() => {
@@ -123,13 +127,22 @@ export function MenuScreen() {
   };
   const actionsFor = (ref: SlotRef): CellActions => ({
     onOpenRecipe: (id) => router.push(`/recettes/${id}?depuis=menu`),
-    onToggleDone: () => setSlotDone(householdId, weekId, ref, !getSlot(week, ref)?.done),
-    onAskMove: () => setMoving(ref),
+    onToggleDish: (i) => {
+      const s = getSlot(week, ref);
+      const done = s?.kind === "meal" ? !!mealDishes(s)[i]?.done : !!s?.done;
+      setDishDone(householdId, weekId, week, ref, i, !done);
+    },
+    onMealDone: (done) => {
+      setSlotDone(householdId, weekId, week, ref, done);
+      if (done) say(`${slotTitle(getSlot(week, ref), titleOf)} : cuisiné`);
+    },
+    onAskMove: (index) => setMoving({ ref, index }),
     onAdd: () => (desktop ? setPicker(slotKey(ref)) : setChoose({ ref })),
     onRemoveDish: (i) => removeDish(householdId, weekId, week, ref, i),
     onClear: () => clearSlot(householdId, weekId, ref),
     onServings: (n) => setSlotServings(householdId, weekId, ref, n),
     onDropSlot: (from) => moveSlot(householdId, weekId, week, from, ref),
+    onDropDish: (from, i) => moveDish(householdId, weekId, week, from, i, ref),
     onDropRecipe: (id) => addTo(ref, { recipeId: id }),
   });
 
@@ -301,6 +314,8 @@ export function MenuScreen() {
         key={`${weekId}/${key}`}
         layout={layout}
         slotRef={ref}
+        past={isoDate(dateOf(weekId, ref.day)) < today}
+        cookable={isoDate(dateOf(weekId, ref.day)) <= today}
         slot={getSlot(week, ref)}
         recipesById={recipesById}
         groups={groups}
@@ -593,17 +608,20 @@ export function MenuScreen() {
 
       {moving && (
         <SlotPicker
-          etiquette={slotEtiquette(weekId, moving)}
+          etiquette={slotEtiquette(weekId, moving.ref)}
           title="Déplacer vers quel repas ?"
           weekId={weekId}
-          from={moving}
+          from={moving.ref}
           describe={(ref) => {
             const s = getSlot(week, ref);
             if (s?.done) return null;
+            // one dish joins the meal there; a leftover swaps places
+            if (moving.index != null) return !s ? "libre" : s.kind === "leftover" ? "remplace le reste" : `avec ${slotTitle(s, titleOf)}`;
             return s ? `échanger avec ${slotTitle(s, titleOf)}` : "libre";
           }}
           onPick={(to) => {
-            moveSlot(householdId, weekId, week, moving, to);
+            if (moving.index != null) moveDish(householdId, weekId, week, moving.ref, moving.index, to);
+            else moveSlot(householdId, weekId, week, moving.ref, to);
             setMoving(null);
           }}
           onClose={() => setMoving(null)}

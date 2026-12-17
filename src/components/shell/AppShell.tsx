@@ -173,7 +173,7 @@ function Tonight() {
 
   return (
     <figure className={styles.tonight}>
-      <Image src="/illustrations/titre-recettes.webp" alt="" width={721} height={450} className={styles.tonightArt} />
+      <Image src="/illustrations/sidebar-ce-soir.webp" alt="" width={600} height={400} className={styles.tonightArt} />
       <figcaption className={styles.tonightText}>
         {weeks && recipes ? (dish ? `Ce soir : ${dish}` : "Rien de prévu ce soir") : " "}
       </figcaption>
