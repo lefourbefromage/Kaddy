@@ -1,7 +1,9 @@
 // Add a recipe (V2) to a household's recipes (households/{hid}/recipes), from a JSON file,
-// with an optional photo. Used by the « ajouter-recette » skill (.claude/skills/ajouter-recette).
+// with an optional photo, or correct one already added (--update). Used by the
+// « ajouter-recette » skill (.claude/skills/ajouter-recette).
 // Usage:
 //   node scripts/add-recipe.mjs <householdId|"Nom du foyer"> <recipe.json> [--photo <image>] [--dry] [--force]
+//   node scripts/add-recipe.mjs <householdId|"Nom du foyer"> <recipe.json> --update <recipeId> [--photo <image>] [--dry]
 // (reads ./service-account.json, or the key named by GOOGLE_APPLICATION_CREDENTIALS)
 //
 // JSON input (see data/recipes/*.json):
@@ -26,6 +28,12 @@
 //          thumbnail in recipe.photo, a ~800 px picture in households/{hid}/recipePhotos/{id}).
 // --dry    prints what would be written, writes nothing (no credentials needed).
 // --force  adds the recipe even when a recipe with a close title already exists.
+// --update <recipeId>  rewrites households/{hid}/recipes/{recipeId} (the id printed when the
+//          recipe was added) instead of creating a recipe: title/titleWords, sourceUrl, type,
+//          timeMinutes, servings, ingredients, steps, status and updatedAt. photo, createdAt,
+//          plateTags and dismissedDuplicates are kept, unless --photo is given: then the
+//          recipePhotos doc and recipe.photo are replaced too. The recipe must exist; no
+//          close-title check. Ingredients without an "id" get a new one, as on creation.
 //
 // The stored shape follows src/lib/recipes.ts (toFields + createRecipe). The
 // normalisation helpers below copy src/lib/normalize.ts: keep them identical.
@@ -76,13 +84,27 @@ function fail(msg) {
 }
 
 const args = process.argv.slice(2);
-const photoIndex = args.indexOf('--photo');
-const photoPath = photoIndex >= 0 ? args[photoIndex + 1] : null;
-if (photoIndex >= 0 && !photoPath) fail('--photo needs an image path.');
-const positional = args.filter((a, i) => !a.startsWith('--') && !(photoIndex >= 0 && i === photoIndex + 1));
+/** The value following an option such as --photo <image>, and its index in args. */
+function option(name, what) {
+  const index = args.indexOf(name);
+  if (index < 0) return { index, value: null };
+  const value = args[index + 1];
+  if (!value || value.startsWith('--')) fail(`${name} needs ${what}.`);
+  return { index, value };
+}
+const { index: photoIndex, value: photoPath } = option('--photo', 'an image path');
+const { index: updateIndex, value: updateId } = option('--update', 'a recipe id');
+if (updateId !== null && !/^[\w-]+$/.test(updateId)) fail(`Bad recipe id "${updateId}".`);
+const valueIndexes = new Set([photoIndex, updateIndex].filter((i) => i >= 0).map((i) => i + 1));
+const positional = args.filter((a, i) => !a.startsWith('--') && !valueIndexes.has(i));
 const flags = new Set(args.filter((a) => a.startsWith('--')));
 const [target, file] = positional;
-if (!target || !file) fail('Usage: node scripts/add-recipe.mjs <householdId|name> <recipe.json> [--photo <image>] [--dry] [--force]');
+if (!target || !file) {
+  fail(
+    'Usage: node scripts/add-recipe.mjs <householdId|name> <recipe.json> [--photo <image>] [--dry] [--force]\n' +
+      '       node scripts/add-recipe.mjs <householdId|name> <recipe.json> --update <recipeId> [--photo <image>] [--dry]',
+  );
+}
 
 const input = JSON.parse(await readFile(file, 'utf8'));
 if (!input.title?.trim()) fail('The recipe needs a "title".');
@@ -174,12 +196,23 @@ const fields = {
   dismissedDuplicates: [],
 };
 
+// --update: only what the JSON describes. photo only with --photo; createdAt, plateTags and
+// dismissedDuplicates (set by the app) stay as they are.
+const KEPT_ON_UPDATE = ['description', 'plateTags', 'dismissedDuplicates', ...(photo ? [] : ['photo'])];
+const written = updateId
+  ? Object.fromEntries(Object.entries(fields).filter(([k]) => !KEPT_ON_UPDATE.includes(k)))
+  : fields;
+
 if (flags.has('--dry')) {
-  const shown = photo
-    ? { ...fields, photo: { ...photo, thumb: `<${photo.thumb.length} chars>` } }
-    : fields;
-  console.log(JSON.stringify({ household: target, ...shown }, null, 2));
-  if (full) console.log(`Full photo: ${full.width}×${full.height}, ${full.data.length} chars.`);
+  const shown = written.photo
+    ? { ...written, photo: { ...written.photo, thumb: `<${written.photo.thumb.length} chars>` } }
+    : written;
+  if (updateId) {
+    console.log(`Would update recipe ${updateId} of household "${target}" (neither checked by --dry).`);
+    console.log(`Kept as they are: createdAt, ${KEPT_ON_UPDATE.join(', ')}.`);
+  }
+  console.log(JSON.stringify(updateId ? shown : { household: target, ...shown }, null, 2));
+  if (full) console.log(`Full photo${updateId ? ` (replaces recipePhotos/${updateId})` : ''}: ${full.width}×${full.height}, ${full.data.length} chars.`);
   process.exit(0);
 }
 
@@ -199,6 +232,22 @@ if (!hh.exists) {
 const householdId = hh.id;
 
 const recipesRef = db.collection(`households/${householdId}/recipes`);
+
+if (updateId) {
+  const ref = recipesRef.doc(updateId);
+  const current = await ref.get();
+  if (!current.exists) fail(`No recipe "${updateId}" in household "${householdId}". Check the id printed when it was added.`);
+  // The full photo first, like the editor: the recipe never points to a picture that is missing.
+  if (full) await db.doc(`households/${householdId}/recipePhotos/${updateId}`).set(full);
+  await ref.update({ ...written, updatedAt: FieldValue.serverTimestamp() });
+  console.log(
+    `Recipe updated in ${householdId}: "${fields.title}" (${updateId}, was "${current.data().title}"), ` +
+      `${ingredients.length} ingredients, ${servings} pers., ${timeMinutes ?? '?'} min, ` +
+      `photo ${photo ? 'replaced' : 'kept'}, status ${fields.status}.`,
+  );
+  process.exit(0);
+}
+
 const existing = await recipesRef.get();
 const dup = existing.docs.find((d) => {
   const words = d.data().titleWords ?? titleWords(d.data().title ?? '');
