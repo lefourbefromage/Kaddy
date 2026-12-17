@@ -58,28 +58,46 @@ export const ALL_SLOTS: SlotRef[] = DAYS.flatMap((day) => MEALS.map((meal) => ({
 
 /* ---------- Firestore ---------- */
 
-/**
- * A dish of a meal: one of the household's recipes, or a plain name ("Indien", "Picnic plage").
- * done: this dish was cooked (each dish of a meal is ticked on its own).
- */
-export type Dish = ({ recipeId: string } | { name: string }) & { done?: true };
-
-export type MealSlot = {
-  kind: "meal";
-  dishes: Dish[]; // order of addition; shown sorted by recipe type
-  servings?: number; // absent = household.defaultServings
-};
-
-export type LeftoverSlot = {
-  kind: "leftover";
+/** A leftover eaten in a meal: a dish cooked earlier, whose people add to that meal's quantities. */
+export type Leftover = {
   recipeId: string;
   of: string; // "tue.dinner" (same week), or "2026-W42/sun.dinner" on a Monday (last Sunday)
   servings: number; // people eating the leftover, added to the source meal's quantity to cook
 };
 
-// done: the meal (every dish) or the leftover was cooked. On a meal it is kept equal to « every
-// dish done »; a meal ticked before dishes had their own flag has only this one (see mealDishes).
-export type Slot = (MealSlot | LeftoverSlot) & { done?: boolean };
+/**
+ * A dish of a meal: one of the household's recipes, a plain name ("Indien", "Picnic plage"), or a
+ * leftover (« Reste », next to cooked dishes: a leftover and a dessert).
+ * done: this dish was cooked (each dish of a meal is ticked on its own).
+ */
+export type Dish = ({ recipeId: string } | { name: string } | { leftover: Leftover }) & { done?: true };
+
+export type MealSlot = {
+  kind: "meal";
+  dishes: Dish[]; // order of addition; shown sorted by recipe type
+  servings?: number; // people of the cooked dishes; absent = household.defaultServings
+};
+
+/** Before leftovers became dishes, a slot held one leftover alone. Read only: see normalizeSlot. */
+type LegacyLeftoverSlot = Leftover & { kind: "leftover"; done?: boolean };
+
+// done: every dish was cooked. Kept equal to « every dish done »; a meal ticked before dishes had
+// their own flag has only this one (see mealDishes).
+export type Slot = MealSlot & { done?: boolean };
+
+/** A slot as stored: a legacy leftover slot becomes a meal of one leftover dish. */
+export function normalizeSlot(stored: Slot | LegacyLeftoverSlot): Slot {
+  if (stored.kind !== "leftover") return stored;
+  const { recipeId, of, servings, done } = stored;
+  return { kind: "meal", dishes: [done ? { leftover: { recipeId, of, servings }, done: true } : { leftover: { recipeId, of, servings } }] };
+}
+
+export const isLeftover = (d: Dish): d is { leftover: Leftover } & { done?: true } => "leftover" in d;
+/** The recipe a dish serves: its own, or the leftover's (none for a plain name). */
+export const dishRecipeId = (d: Dish): string | null => ("recipeId" in d ? d.recipeId : "leftover" in d ? d.leftover.recipeId : null);
+/** Leftovers of a slot, with their index among its dishes. */
+export const slotLeftovers = (slot: Slot | undefined) =>
+  (slot?.dishes ?? []).flatMap((d, index) => (isLeftover(d) ? [{ index, leftover: d.leftover }] : []));
 
 /** A Mon Kaddy list edit for this week only, on a merged item (`itemKey`). */
 export type ItemOverride = { qty?: number | null; removed?: true };
@@ -99,19 +117,30 @@ export const DEFAULT_LEFTOVER_SERVINGS = 2;
 export const recipeDish = (recipeId: string): MealSlot => ({ kind: "meal", dishes: [{ recipeId }] });
 export const namedDish = (name: string): MealSlot => ({ kind: "meal", dishes: [{ name }] });
 
-/** Recipe ids of a meal's dishes (plain names left out). */
+/** Recipe ids of a meal's cooked dishes (plain names and leftovers left out): what is shopped for. */
 export const recipeIdsOf = (slot: Slot | undefined): string[] =>
-  slot?.kind === "meal" ? slot.dishes.flatMap((d) => ("recipeId" in d ? [d.recipeId] : [])) : [];
+  (slot?.dishes ?? []).flatMap((d) => ("recipeId" in d ? [d.recipeId] : []));
 
-/** Every recipe a slot serves: the meal's recipe dishes, or the leftover's recipe. */
+/** Every recipe a slot serves: its cooked dishes and its leftovers. */
 export const slotRecipeIds = (slot: Slot | undefined): string[] =>
-  slot?.kind === "leftover" ? [slot.recipeId] : recipeIdsOf(slot);
+  (slot?.dishes ?? []).flatMap((d) => {
+    const id = dishRecipeId(d);
+    return id ? [id] : [];
+  });
+
+/** A slot made only of leftovers (nothing cooked there). */
+export const onlyLeftovers = (slot: Slot | undefined) => !!slot?.dishes.length && slot.dishes.every(isLeftover);
 
 /** "Gnocchi + Salade verte": the names of a slot's dishes (a deleted recipe says so). */
 export function slotTitle(slot: Slot | undefined, titleOf: (recipeId: string) => string | undefined): string {
   if (!slot) return "";
-  const dishes: Dish[] = slot.kind === "leftover" ? [{ recipeId: slot.recipeId }] : slot.dishes;
-  return dishes.map((d) => ("name" in d ? d.name : (titleOf(d.recipeId) ?? "Recette supprimée"))).join(" + ");
+  return slot.dishes
+    .map((d) => {
+      if ("name" in d) return d.name;
+      const title = titleOf(dishRecipeId(d)!) ?? "Recette supprimée";
+      return isLeftover(d) ? `Reste : ${title}` : title;
+    })
+    .join(" + ");
 }
 
 /** "of" of a leftover pointing at a slot of `weekId`, seen from a slot of `fromWeekId`. */
@@ -119,6 +148,18 @@ export const leftoverOf = (weekId: string, ref: SlotRef, fromWeekId: string) =>
   weekId === fromWeekId ? slotKey(ref) : `${weekId}/${slotKey(ref)}`;
 
 export const getSlot = (week: Week | undefined, ref: SlotRef) => week?.slots?.[ref.day]?.[ref.meal];
+
+/** The week's slots with every legacy leftover slot read as a meal (useWeeks). */
+function normalizeSlots(slots: Week["slots"] | undefined): Week["slots"] {
+  const out: Week["slots"] = {};
+  for (const [day, meals] of Object.entries(slots ?? {}) as [Day, Partial<Record<Meal, Slot | LegacyLeftoverSlot>>][]) {
+    out[day] = {};
+    for (const [meal, slot] of Object.entries(meals ?? {}) as [Meal, Slot | LegacyLeftoverSlot][]) {
+      if (slot) out[day]![meal] = normalizeSlot(slot);
+    }
+  }
+  return out;
+}
 
 const weeksOf = (householdId: string) => collection(db, "households", householdId, "weeks");
 
@@ -137,7 +178,7 @@ export function useWeeks(householdId: string) {
             new Map(
               snap.docs.map((d) => {
                 const data = d.data() as Omit<Week, "id">;
-                return [d.id, { ...data, id: d.id, slots: data.slots ?? {} }];
+                return [d.id, { ...data, id: d.id, slots: normalizeSlots(data.slots) }];
               }),
             ),
           ),
@@ -164,8 +205,7 @@ const slotPath = ({ day, meal }: SlotRef) => `slots.${day}.${meal}`;
 export const mealDishes = (slot: MealSlot & { done?: boolean }): Dish[] =>
   slot.done ? slot.dishes.map((d) => ({ ...d, done: true as const })) : slot.dishes;
 
-export const isDishDone = (slot: Slot, index: number) =>
-  slot.kind === "meal" ? !!mealDishes(slot)[index]?.done : !!slot.done;
+export const isDishDone = (slot: Slot, index: number) => !!mealDishes(slot)[index]?.done;
 
 /** A meal rebuilt from its dishes: done when every dish is (Firestore takes no undefined field). */
 function withDishes(slot: MealSlot & { done?: boolean }, dishes: Dish[]): Slot {
@@ -178,68 +218,78 @@ function withDishes(slot: MealSlot & { done?: boolean }, dishes: Dish[]): Slot {
   return clean.length && clean.every((d) => d.done) ? { ...rest, dishes: clean, done: true } : { ...rest, dishes: clean };
 }
 
-/** Ticks or unticks a whole slot: the leftover, or every dish of the meal (« Repas cuisiné »). */
+/** Ticks or unticks every dish of a meal (« Repas cuisiné »). Writes the slot whole (a legacy one too). */
 export function setSlotDone(householdId: string, weekId: string, week: Week | undefined, ref: SlotRef, done: boolean) {
   const slot = getSlot(week, ref);
   if (!slot) return;
-  if (slot.kind === "meal") {
-    return setSlot(householdId, weekId, ref, withDishes(slot, slot.dishes.map((d) => ({ ...d, done: done ? true : undefined }))));
-  }
-  return updateDoc(doc(weeksOf(householdId), weekId), {
-    [`${slotPath(ref)}.done`]: done ? true : deleteField(),
-    updatedAt: serverTimestamp(),
-  }).catch((e) => console.error("setSlotDone", e));
+  return setSlot(householdId, weekId, ref, withDishes(slot, slot.dishes.map((d) => ({ ...d, done: done ? true : undefined }))));
 }
 
 /** Ticks or unticks one dish of a meal; the meal is done once all its dishes are. */
 export function setDishDone(householdId: string, weekId: string, week: Week | undefined, ref: SlotRef, index: number, done: boolean) {
   const slot = getSlot(week, ref);
-  if (slot?.kind !== "meal") return setSlotDone(householdId, weekId, week, ref, done);
+  if (!slot) return;
   const dishes = mealDishes(slot).map((d, i) => (i === index ? { ...d, done: done ? (true as const) : undefined } : d));
   return setSlot(householdId, weekId, ref, withDishes(slot, dishes));
 }
 
 /**
+ * Leftovers stay after their dish: once a move changed the week's slots, each leftover pointing at a
+ * renamed slot follows it, and one that would come before (or on) its dish is removed.
+ * `renamed`: old slot key → new slot key of the moved meals; `follow`: a moved dish
+ * (`${oldKey}|${recipeId}` → new key) whose leftovers follow it alone.
+ */
+function fixLeftovers(slots: Map<string, Slot | undefined>, renamed: Map<string, string>, follow?: { from: string; recipeId: string; to: string }) {
+  const order = ALL_SLOTS.map(slotKey);
+  for (const [here, slot] of slots) {
+    if (!slot || !slotLeftovers(slot).length) continue;
+    const dishes = slot.dishes.flatMap((d) => {
+      if (!isLeftover(d) || d.leftover.of.includes("/")) return [d];
+      const { of, recipeId } = d.leftover;
+      const newOf = follow ? (of === follow.from && recipeId === follow.recipeId ? follow.to : of) : (renamed.get(of) ?? of);
+      if (order.indexOf(newOf) >= order.indexOf(here)) return [];
+      return newOf === of ? [d] : [{ ...d, leftover: { ...d.leftover, of: newOf } }];
+    });
+    if (dishes.length === slot.dishes.length && dishes.every((d, i) => d === slot.dishes[i])) continue;
+    slots.set(here, dishes.length ? withDishes(slot, dishes) : undefined);
+  }
+}
+
+/** Writes the slots that changed between `before` and `after` (whole, or deleted when emptied). */
+function writeSlots(householdId: string, weekId: string, before: Map<string, Slot | undefined>, after: Map<string, Slot | undefined>, label: string) {
+  const fields: Record<string, unknown> = { updatedAt: serverTimestamp() };
+  for (const [key, slot] of after) {
+    if (slot === before.get(key)) continue;
+    fields[slotPath(parseSlotKey(key))] = slot ?? deleteField();
+  }
+  if (Object.keys(fields).length === 1) return;
+  return updateDoc(doc(weeksOf(householdId), weekId), fields).catch((e) => console.error(label, e));
+}
+
+const slotsOf = (week: Week | undefined) => new Map(ALL_SLOTS.map((r) => [slotKey(r), getSlot(week, r)]));
+
+/**
  * Moves a meal to another slot of the same week; a meal already there takes the freed place
- * (swap). Leftovers pointing at a moved dish follow it.
+ * (swap). Leftovers pointing at a moved meal follow it.
  */
 export function moveSlot(householdId: string, weekId: string, week: Week | undefined, from: SlotRef, to: SlotRef) {
   const moving = getSlot(week, from);
   const other = getSlot(week, to);
   // A ticked meal was eaten: it never moves, neither dragged nor swapped away.
   if (!moving || moving.done || other?.done || slotKey(from) === slotKey(to)) return;
-  const fields: Record<string, unknown> = {
-    [slotPath(to)]: moving,
-    [slotPath(from)]: other ?? deleteField(),
-    updatedAt: serverTimestamp(),
-  };
+  const before = slotsOf(week);
+  const after = new Map(before);
+  after.set(slotKey(to), moving);
+  after.set(slotKey(from), other);
   const renamed = new Map<string, string>([[slotKey(from), slotKey(to)]]);
   if (other) renamed.set(slotKey(to), slotKey(from));
-  const order = ALL_SLOTS.map(slotKey);
-  for (const ref of ALL_SLOTS) {
-    const s = getSlot(week, ref);
-    if (s?.kind !== "leftover") continue;
-    const here = slotKey(ref);
-    const newHere = renamed.get(here) ?? here;
-    const newOf = renamed.get(s.of) ?? s.of;
-    if (newOf === s.of && newHere === here) continue;
-    // A leftover can't come before (or on) its dish: it is removed when a move puts it there.
-    if (order.indexOf(newOf) >= order.indexOf(newHere)) {
-      fields[slotPath(parseSlotKey(newHere))] = deleteField();
-      continue;
-    }
-    if (newOf === s.of) continue;
-    // A moved slot is written whole above: patch its value rather than add a conflicting child path.
-    if (here === slotKey(from)) fields[slotPath(to)] = { ...s, of: newOf };
-    else if (here === slotKey(to)) fields[slotPath(from)] = { ...s, of: newOf };
-    else fields[`${slotPath(ref)}.of`] = newOf;
-  }
-  return updateDoc(doc(weeksOf(householdId), weekId), fields).catch((e) => console.error("moveSlot", e));
+  fixLeftovers(after, renamed);
+  return writeSlots(householdId, weekId, before, after, "moveSlot");
 }
 
 /**
- * Adds a dish to a slot: appended to the meal already there, or a new meal (a leftover there is
- * replaced). Not awaited by the UI.
+ * Adds a dish to a slot: appended to the meal already there (a leftover too), or a new meal.
+ * Not awaited by the UI.
  */
 export function addDish(
   householdId: string,
@@ -247,65 +297,70 @@ export function addDish(
   week: Week | undefined,
   ref: SlotRef,
   dish: Dish,
-  /** People of a new meal (the recipe page's « N pers. »); a meal already there keeps its own. */
+  /** People of a new meal (the recipe page's « N pers. »); a meal already cooking keeps its own. */
   servings?: number,
 ) {
   const slot = getSlot(week, ref);
-  if (slot?.kind === "meal") return setSlot(householdId, weekId, ref, withDishes(slot, [...mealDishes(slot), dish]));
+  if (slot) {
+    // a meal of leftovers only had nothing cooked yet: the first cooked dish brings its people
+    const withPeople = servings && onlyLeftovers(slot) && !isLeftover(dish) ? { ...slot, servings } : slot;
+    return setSlot(householdId, weekId, ref, withDishes(withPeople, [...mealDishes(slot), dish]));
+  }
   return setSlot(householdId, weekId, ref, { kind: "meal", dishes: [dish], ...(servings ? { servings } : {}) });
 }
 
 /** Removes one dish of a meal; the last one empties the slot (its leftovers stay, pointing at nothing). */
 export function removeDish(householdId: string, weekId: string, week: Week | undefined, ref: SlotRef, index: number) {
   const slot = getSlot(week, ref);
-  if (slot?.kind !== "meal") return;
+  if (!slot) return;
   const dishes = mealDishes(slot).filter((_, i) => i !== index);
   if (!dishes.length) return clearSlot(householdId, weekId, ref);
   return setSlot(householdId, weekId, ref, withDishes(slot, dishes));
 }
 
 /**
- * Moves one dish of a meal to another meal of the same week: added to the meal there (a leftover
- * there is replaced), never onto a cooked meal. A meal of a single dish going to a free meal moves
- * whole (its people and leftovers follow). Leftovers of the moved recipe follow it.
+ * Moves one dish of a meal to another meal of the same week: added to the meal there, never onto a
+ * cooked meal. A meal of a single dish going to a free meal moves whole (its people and leftovers
+ * follow). Leftovers of the moved recipe follow it; a leftover never goes before (or on) its dish.
  */
 export function moveDish(householdId: string, weekId: string, week: Week | undefined, from: SlotRef, index: number, to: SlotRef) {
   const source = getSlot(week, from);
   const target = getSlot(week, to);
-  if (source?.kind !== "meal" || slotKey(from) === slotKey(to) || target?.done) return;
+  if (!source || slotKey(from) === slotKey(to) || target?.done) return;
   const dishes = mealDishes(source);
   const dish = dishes[index];
   if (!dish || dish.done) return;
+  const order = ALL_SLOTS.map(slotKey);
+  if (isLeftover(dish) && !dish.leftover.of.includes("/") && order.indexOf(dish.leftover.of) >= order.indexOf(slotKey(to))) return;
   if (!target && dishes.length === 1) return moveSlot(householdId, weekId, week, from, to);
 
   const { done: _done, ...moved } = dish;
   void _done;
   const rest = dishes.filter((_, i) => i !== index);
-  const fields: Record<string, unknown> = {
-    [slotPath(from)]: rest.length ? withDishes(source, rest) : deleteField(),
-    [slotPath(to)]: target?.kind === "meal" ? withDishes(target, [...mealDishes(target), moved]) : { kind: "meal", dishes: [moved] },
-    updatedAt: serverTimestamp(),
-  };
-  const recipeId = "recipeId" in moved ? moved.recipeId : null;
-  if (recipeId) {
-    const order = ALL_SLOTS.map(slotKey);
-    for (const ref of ALL_SLOTS) {
-      const s = getSlot(week, ref);
-      const here = slotKey(ref);
-      if (s?.kind !== "leftover" || s.recipeId !== recipeId || s.of !== slotKey(from) || here === slotKey(to)) continue;
-      // A leftover can't come before (or on) its dish.
-      fields[slotPath(ref)] = order.indexOf(slotKey(to)) < order.indexOf(here) ? { ...s, of: slotKey(to) } : deleteField();
-    }
-  }
-  return updateDoc(doc(weeksOf(householdId), weekId), fields).catch((e) => console.error("moveDish", e));
+  const before = slotsOf(week);
+  const after = new Map(before);
+  after.set(slotKey(from), rest.length ? withDishes(source, rest) : undefined);
+  after.set(slotKey(to), target ? withDishes(target, [...mealDishes(target), moved as Dish]) : { kind: "meal", dishes: [moved as Dish] });
+  if ("recipeId" in moved) fixLeftovers(after, new Map(), { from: slotKey(from), recipeId: moved.recipeId, to: slotKey(to) });
+  return writeSlots(householdId, weekId, before, after, "moveDish");
 }
 
-/** People of a meal or a leftover; null (a meal back to the household default) removes the field. */
-export function setSlotServings(householdId: string, weekId: string, ref: SlotRef, servings: number | null) {
-  return updateDoc(doc(weeksOf(householdId), weekId), {
-    [`${slotPath(ref)}.servings`]: servings ?? deleteField(),
-    updatedAt: serverTimestamp(),
-  }).catch((e) => console.error("setSlotServings", e));
+/** People of a meal's cooked dishes; null (back to the household default) removes the field. */
+export function setSlotServings(householdId: string, weekId: string, week: Week | undefined, ref: SlotRef, servings: number | null) {
+  const slot = getSlot(week, ref);
+  if (!slot) return;
+  const { servings: _old, ...rest } = slot;
+  void _old;
+  return setSlot(householdId, weekId, ref, servings == null ? rest : { ...rest, servings });
+}
+
+/** People eating one leftover of a meal (0 to 20). */
+export function setLeftoverServings(householdId: string, weekId: string, week: Week | undefined, ref: SlotRef, index: number, servings: number) {
+  const slot = getSlot(week, ref);
+  const dish = slot?.dishes[index];
+  if (!slot || !dish || !isLeftover(dish)) return;
+  const dishes = slot.dishes.map((d, i) => (i === index ? { ...dish, leftover: { ...dish.leftover, servings } } : d));
+  return setSlot(householdId, weekId, ref, { ...slot, dishes });
 }
 
 /** Mon Kaddy list edit of this week (null removes it). setDoc: the week may not exist yet. */

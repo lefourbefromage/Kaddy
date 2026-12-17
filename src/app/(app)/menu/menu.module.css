@@ -294,6 +294,279 @@
   background: var(--kd-brume);
 }
 
+/* ================= Desktop list view ================= */
+
+/* Calendrier | Liste, in the toolbar: two equal segments on a sunken track, 44px high like its
+   neighbours; a white knob slides under the chosen one */
+.viewSwitch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: var(--kd-target);
+  padding: var(--kd-space-4);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-fond-creux);
+}
+
+.viewSwitch::before {
+  content: "";
+  position: absolute;
+  top: var(--kd-space-4);
+  bottom: var(--kd-space-4);
+  left: var(--kd-space-4);
+  width: calc(50% - var(--kd-space-4));
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-blanc);
+  box-shadow: var(--kd-ombre-legere);
+  transition: transform var(--kd-dur-enter) var(--kd-ease-in-out);
+}
+
+.viewSwitch:has(input[value="liste"]:checked)::before {
+  transform: translateX(100%);
+}
+
+.viewOption {
+  position: relative;
+  display: flex;
+}
+
+.viewOption input {
+  position: absolute;
+  inset: calc(-1 * var(--kd-space-4)) 0; /* the segment + the track's padding: a 44px hit area */
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.viewIcon {
+  position: relative; /* above the knob */
+  flex: 1;
+  display: grid;
+  place-items: center;
+  width: var(--kd-target);
+  border-radius: var(--kd-radius-pilule);
+  color: var(--kd-encre-discrete);
+  transition: color var(--kd-dur-state) var(--kd-ease-out);
+}
+
+.viewOption input:checked + .viewIcon {
+  color: var(--kd-encre);
+}
+
+@media (hover: hover) {
+  .viewOption:hover .viewIcon {
+    color: var(--kd-encre);
+  }
+}
+
+.viewOption input:focus-visible + .viewIcon {
+  outline: var(--kd-focus);
+  outline-offset: 1px;
+}
+
+/* The segment's name, in a small ink bubble under it on hover or keyboard focus (it floats: shadow) */
+.viewTip {
+  position: absolute;
+  top: calc(100% + var(--kd-space-8));
+  left: 50%;
+  z-index: 25;
+  padding: var(--kd-space-4) var(--kd-space-8);
+  border-radius: var(--kd-radius-s);
+  background: var(--kd-encre);
+  color: var(--kd-blanc);
+  font: var(--kd-texte-xs);
+  white-space: nowrap;
+  box-shadow: var(--kd-ombre-popover);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, calc(-1 * var(--kd-space-4)));
+  transition:
+    opacity var(--kd-dur-feedback) var(--kd-ease-out),
+    transform var(--kd-dur-feedback) var(--kd-ease-out);
+}
+
+@media (hover: hover) {
+  .viewOption:hover .viewTip {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition-delay: 300ms; /* a pointer passing by does not flash it */
+  }
+}
+
+.viewOption:has(:focus-visible) .viewTip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* One row per day: the day, then midi | soir side by side */
+.lineup {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--kd-filet);
+}
+
+.lineupHead,
+.lineupRow {
+  display: grid;
+  grid-template-columns: 96px repeat(2, minmax(0, 1fr));
+}
+
+.lineupRow {
+  border-top: 1px solid var(--kd-filet);
+}
+
+.lineupMeal {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 var(--kd-space-12);
+  font: var(--kd-mono-xs);
+  color: var(--kd-encre-discrete);
+}
+
+.lineupDay {
+  padding: var(--kd-space-20) var(--kd-space-8) 0 0;
+  font: var(--kd-mono-s);
+  color: var(--kd-encre-douce);
+}
+
+.lineupToday {
+  background: var(--kd-brume);
+}
+
+.lineupCell {
+  position: relative;
+  display: flex;
+  min-height: 72px;
+  padding: var(--kd-space-12);
+  border-left: 1px solid var(--kd-filet);
+  transition: background var(--kd-dur-feedback) var(--kd-ease-out);
+}
+
+.lineupCell:hover,
+.lineupCell:has(:focus-visible) {
+  background: var(--kd-fond-creux);
+}
+
+.lineupToday .lineupCell:hover,
+.lineupToday .lineupCell:has(:focus-visible) {
+  background: var(--kd-brume);
+}
+
+/* the dishes stack on the left, the foot of the meal (Repas cuisiné · Ajouter un plat) on their right */
+.lineupCell > .cell {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  column-gap: var(--kd-space-8);
+}
+
+/* like the calendar's cards, without the photo: « cuisiné » / « reste » tag on top, the name on
+   one line, the people pill under it */
+.lineupCell .card {
+  grid-column: 1;
+  gap: var(--kd-space-4);
+  padding: var(--kd-space-8) var(--kd-space-12);
+}
+
+.lineupCell .cardInner {
+  gap: var(--kd-space-4);
+}
+
+.lineupCell .footRow {
+  grid-column: 2;
+  grid-row: 1;
+  flex-direction: row;
+  width: auto;
+  margin: 0;
+  border-top: 0;
+}
+
+.lineupCell .cellEmpty .footRow {
+  grid-column: 1 / -1;
+}
+
+.lineupCell .cellEmpty .addFoot {
+  justify-content: flex-start;
+}
+
+.lineupCell .addFoot {
+  padding: 0 var(--kd-space-12);
+}
+
+/* beside the dishes, the two foot buttons keep their icon only (the name is their tooltip and label) */
+.lineupCell .cell:not(.cellEmpty) .addFoot {
+  flex: none;
+  width: var(--kd-target);
+  padding: 0;
+}
+
+.lineupCell .cell:not(.cellEmpty) .addFoot > span {
+  display: none;
+}
+
+.lineupCell .addFoot + .addFoot {
+  border-top: 0;
+}
+
+/* the bar sits inside its dish, on the right, so it never covers the meal above */
+.lineupCell .actionBar {
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+
+.lineupRow:nth-child(n + 6) .picker {
+  top: auto;
+  bottom: 0;
+}
+
+.lineupCell:last-child .picker {
+  left: auto;
+  right: 0;
+}
+
+/* The recipe's photo, floating above its dish while the dish is hovered (or focused) */
+.cardPeek {
+  position: absolute;
+  bottom: calc(100% + var(--kd-space-8));
+  left: 0;
+  z-index: 4;
+  width: 168px;
+  aspect-ratio: 6 / 5;
+  padding: var(--kd-space-4);
+  border-radius: var(--kd-radius-m);
+  background: var(--kd-blanc);
+  box-shadow: var(--kd-ombre-flottante);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(var(--kd-space-4));
+  transition:
+    opacity var(--kd-dur-feedback) var(--kd-ease-out),
+    transform var(--kd-dur-feedback) var(--kd-ease-out);
+}
+
+.cardPeek img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--kd-radius-s);
+}
+
+.card:hover > .cardPeek,
+.card:has(:focus-visible) > .cardPeek {
+  opacity: 1;
+  transform: none;
+}
+
+/* no photo over an open « … » menu or while a dish is dragged */
+.card:has([aria-expanded="true"]) > .cardPeek,
+.card[draggable="true"]:active > .cardPeek {
+  opacity: 0;
+}
+
 /* ================= Meal cell ================= */
 
 .cell {
@@ -451,21 +724,24 @@ button.cardOpen:focus-visible::after {
   transform: translateY(-1px);
 }
 
+/* A dish name keeps one line: a long one ends with « … » (the whole name is its tooltip) */
+.cardName,
+.cardNameSide {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .cardName {
-  min-width: 0; /* a long word breaks inside the card instead of overflowing it */
   font: var(--kd-texte-s-fort);
   color: var(--kd-encre);
-  overflow-wrap: break-word;
-  hyphens: auto;
 }
 
 .cardNameSide {
-  min-width: 0; /* a long word breaks inside the card instead of overflowing it */
   font: var(--kd-texte-xs);
   font-weight: 500;
   color: var(--kd-encre-douce);
-  overflow-wrap: break-word;
-  hyphens: auto;
 }
 
 .people {
@@ -564,7 +840,8 @@ button.cardOpen:focus-visible::after {
 
 @media (hover: hover) {
   /* the foot of a meal (its rule and both buttons) shows on hover or keyboard focus only */
-  .agendaCell .footRow {
+  .agendaCell .footRow,
+  .lineupCell .footRow {
     border-top-color: transparent;
     transition: border-color var(--kd-dur-feedback) var(--kd-ease-out);
   }
@@ -575,7 +852,8 @@ button.cardOpen:focus-visible::after {
     border-top-color: var(--kd-filet);
   }
 
-  .agendaCell .addFoot {
+  .agendaCell .addFoot,
+  .lineupCell .addFoot {
     opacity: 0;
     transition:
       opacity var(--kd-dur-feedback) var(--kd-ease-out),
@@ -584,7 +862,10 @@ button.cardOpen:focus-visible::after {
 
   .agendaCell:hover .addFoot,
   .agendaCell:has(:focus-visible) .addFoot,
-  .agendaCell:has([aria-expanded="true"]) .addFoot {
+  .agendaCell:has([aria-expanded="true"]) .addFoot,
+  .lineupCell:hover .addFoot,
+  .lineupCell:has(:focus-visible) .addFoot,
+  .lineupCell:has([aria-expanded="true"]) .addFoot {
     opacity: 1;
   }
 }
@@ -666,6 +947,12 @@ button.cardOpen:focus-visible::after {
   background: var(--kd-blanc);
   box-shadow: var(--kd-ombre-popover);
   animation: pop var(--kd-dur-state) var(--kd-ease-out) both;
+}
+
+/* Monday's column: the menu opens to the right, so it never slides under the sidebar */
+.agendaRow > .agendaCell:nth-child(2) .slotMenu {
+  right: auto;
+  left: 0;
 }
 
 .peopleRow {
@@ -1669,13 +1956,11 @@ button.cardOpen:focus-visible::after {
   margin-top: var(--kd-space-4);
 }
 
-.days .tag,
-.days .cardLeftover > .people {
+.days .tag {
   flex-basis: 100%;
 }
 
 .days .cardLeftover > .people {
-  flex-basis: auto;
   order: 3;
 }
 
@@ -1791,6 +2076,11 @@ button.cardOpen:focus-visible::after {
   }
 
   .agendaCell,
+  .lineupCell,
+  .viewSwitch::before,
+  .viewIcon,
+  .viewTip,
+  .cardPeek,
   .dayChip,
   .bar span,
   .actionBar,
