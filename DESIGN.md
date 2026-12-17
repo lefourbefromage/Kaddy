@@ -104,6 +104,7 @@ typography:
   texte-xs: { fontFamily: "Figtree, system-ui, sans-serif", fontSize: "12px", fontWeight: 400, lineHeight: 1.3 }
   texte-xxs: { fontFamily: "Figtree, system-ui, sans-serif", fontSize: "11px", fontWeight: 500, lineHeight: 1.25 }
   chiffre: { fontFamily: "Figtree, system-ui, sans-serif", fontSize: "56px", fontWeight: 500, lineHeight: 1 }
+  mono-code: { fontFamily: "'IBM Plex Mono', monospace", fontSize: "32px", fontWeight: 500, lineHeight: 1.1 }
   mono-xl: { fontFamily: "'IBM Plex Mono', monospace", fontSize: "22px", fontWeight: 500, lineHeight: 1.2 }
   mono-l: { fontFamily: "'IBM Plex Mono', monospace", fontSize: "18px", fontWeight: 500, lineHeight: 1.2 }
   mono-m: { fontFamily: "'IBM Plex Mono', monospace", fontSize: "14px", fontWeight: 400, lineHeight: 1.3 }
@@ -272,7 +273,7 @@ All three are loaded by `next/font/google` in `src/app/fonts.ts` and exposed as 
 - **Mono** 18 / 14 / 13 / 12 / 11px: dates (« lun 19 »), quantities (« 600 g »), counters (« 10/14 », « 22 portions »), durations, « 2 pers. ». **Étiquette** mono Medium 11px uppercase, tracking 6%: « LUNDI 19 · SOIR », « 2 RECETTES ». An ingredient group name uses the étiquette mono and tracking but keeps the case it was typed in (« Pour la sauce »): it is the user's text, not a label. **Champ** mono 16px: a household name or code typed in a field (16px so iOS does not zoom).
 
 ### Named Rules
-**The Three Voices Rule.** Exactly three families, each with its job: Bricolage speaks the titles, Figtree the content, Plex Mono the numbers and dates. No fourth family (the V1 Titan One avatar initial must go).
+**The Three Voices Rule.** Exactly three families, each with its job: Bricolage speaks the titles, Figtree the content, Plex Mono the numbers and dates. No fourth family.
 
 ## Layout
 
@@ -314,7 +315,7 @@ Motion explains a state change, it never decorates. Tokens `--kd-ease-out`, `--k
 
 ### Bouton (Figma component « Bouton », 116:1015)
 - **Shape:** pill; the icon always comes first, the label after. Exception: the ⌄ of a button that opens a menu sits at the end; the ‹ › of « Cette semaine » frame the label.
-- **Types:** **Primaire** (encre, white text, icon in `jaune-cta`; one main action per screen), **Secondaire** (white, 1px `filet-fort`, encre text and icon), **Doux** (lavande, violet text and icon; additions inside content: « Ajouter un plat », « Choisir un rayon »).
+- **Types:** **Primaire** (encre, white text, icon in `jaune-cta`; one main action per screen), **Secondaire** (white, 1px `filet-fort`, encre text and icon), **Doux** (lavande, violet text and icon; additions inside content: « Choisir un rayon »).
 - **Sizes:** **L** 48px (main action of a page), **M** 40px (toolbars), **S** 32px (inside content, menus; with `.kd-hit`).
 - **CTA jaune:** `jaune-cta` background, encre text and icon, L size (« Lancer les courses »).
 - **Icon only:** round, same types and sizes, with an `aria-label` (« Aléatoire » on mobile).
@@ -347,7 +348,7 @@ Motion explains a state change, it never decorates. Tokens `--kd-ease-out`, `--k
 - Page background (`fond-page`), radius `xl` on top, grab handle, mono étiquette context, title, round « Fermer », over `--kd-voile`, at most 88 % of the height; slides up with `--kd-dur-overlay` (fade only under reduced motion). Component: `Modal` with `sheet` (a narrow centred card on a desktop).
 
 ### Menu
-- **Desktop agenda:** 7 day columns × midi / soir separated by 1px `filet` rules; today's column on `brume` with its date on a yellow pill. A hovered meal (or one holding keyboard focus, `:focus-visible`, never a leftover mouse focus) turns `fond-creux` and shows one sober doux S button, « + Ajouter » on an empty meal and « + Ajouter un plat » under the dishes, and, over the hovered dish card only, its own floating bar (Valider the meal · that dish's Recette · that dish's « … »); nothing shows on the other meals or dishes. Dragging a meal or a Recettes row: a copy of the card follows the pointer, lifts and tilts with its speed (`dragGhost.ts`, floating shadow; the browser's own image under reduced motion); the whole meal cell is the drop zone (`brume` wash, dashed violet outline). On a touch screen without hover they stay visible.
+- **Desktop agenda:** 7 day columns × midi / soir separated by 1px `filet` rules; today's column on `brume` with its date on a yellow pill. A hovered meal (or one holding keyboard focus, `:focus-visible`, never a leftover mouse focus) turns `fond-creux` and shows « + Ajouter un plat » at the foot of the meal, empty or filled (a quiet full-width 44px row under a 1px `filet` rule, `encre-discrete` texte S, violet on hover, pushed to the bottom of the cell and eating its bottom padding so the label sits as far from the rule as from the cell's edge, always one line: « + Ajouter » when the day column is under 120px), and, over the hovered dish card only, its own floating bar (Valider the meal · that dish's Recette · that dish's « … »); nothing shows on the other meals or dishes. Dragging a meal or a Recettes row: a copy of the card follows the pointer, lifts and tilts with its speed (`dragGhost.ts`, floating shadow; the browser's own image under reduced motion); the whole meal cell is the drop zone (`brume` wash, dashed violet outline). On a touch screen without hover they stay visible.
 - **Meal cards:** one card per dish, 5px apart, sorted entrée → plat → dessert; the first is `texte-s-fort` with a dot of its first plate group, the next ones `texte-xs` encre douce. Ticked meal: `brume`, `violet-casquette` border, « ✓ cuisiné » mono tag. Leftover: `fond-creux`, « reste » mono tag with the loop icon in its Full style (also in the leftover rows of « Choisir une recette » and the add search), no photo. People pill (`brume`, violet mono) only when the meal differs from the household default, « 4 + 2 pers. » when leftovers add to it.
 - **Recettes panel** (desktop, toggled by « Recettes », remembered): search + « Aléatoire » (shuffles the filtered list on each press), plate-group chips (pressed = the group's background, border and text), rows dragged into a meal or clicked (then « Pour quel repas ? »).
 - **Mobile:** sticky header (week selector, magnifier, share, then the 7-day strip whose yellow day follows the scroll; today keeps a `brume` wash with its date in violet when another day is yellow); one section per day, today on `brume`; « + Ajouter » dashed row opens the « Choisir une recette » sheet, whose leftovers sit behind a « Restes · N » chip (Full loop icon) that swaps the recipe list for them.

@@ -11,7 +11,7 @@ Kaddy is a household web app (installable PWA). You plan the week's lunches and 
 ## Stack
 - Next.js (App Router, TypeScript, `src/` directory), React Server Components where useful, client components for everything real-time.
 - Plain CSS: **CSS Modules + `styles/tokens.css`**. No Tailwind, no component library.
-- Firebase: Auth (one email/password user per household, see `docs/data-model.md`) + Firestore (one multi-tenant database).
+- Firebase: Auth (one personal email/password account per person; household membership in the `households` claim, see `docs/data-model.md`) + Firestore (one multi-tenant database). Household operations (create, join with a code, new code, leave) are route handlers in `src/app/api/` with the Admin SDK: never from the client.
 - Hosting: Vercel. Environment variables in `.env.local` (see `.env.example`).
 - Fonts: `next/font/google` → Bricolage Grotesque (variable, axes `wdth` + `wght`, titles), Figtree (text) and IBM Plex Mono (400/500: dates, quantities, counters), exposed as `--font-display`, `--font-body` and `--font-mono`.
 
@@ -25,7 +25,7 @@ Kaddy is a household web app (installable PWA). You plan the week's lunches and 
 - Every page title is paired with its illustration (`public/illustrations/titre-*.webp`).
 - Every animation has a `prefers-reduced-motion` alternative.
 - Images: `next/image` with explicit `width`/`height`; `preload` (Next 16 replacement for the deprecated `priority`) only for the logo and the title illustration.
-- Firestore: every read/write goes through `households/{householdId}/…`; never a query outside the household. Single exception: the shared product catalogue `catalog/`, read-only.
+- Firestore: every read/write goes through `households/{householdId}/…`; never a query outside the household. Exceptions: the shared product catalogue `catalog/`, read-only, and the signed-in user's own `users/{uid}` document.
 - Real-time (Mon Kaddy ticks, menu): `onSnapshot`, one document per ticked item (see the model), optimistic updates.
 
 ## Working method

@@ -22,6 +22,7 @@ const firebaseConfig: FirebaseOptions = {
 // One instance per page, including across Fast Refresh reloads.
 export const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 export const auth = getAuth(app);
+auth.languageCode = "fr"; // verification and reset emails in French
 export const db = openFirestore();
 
 /**
@@ -37,7 +38,3 @@ function openFirestore(): Firestore {
     return getFirestore(app); // already initialised (Fast Refresh)
   }
 }
-
-// Technical domain of the household Auth users (see docs/data-model.md).
-export const HOUSEHOLD_EMAIL_DOMAIN =
-  process.env.NEXT_PUBLIC_HOUSEHOLD_EMAIL_DOMAIN ?? "foyers.kaddy.app";

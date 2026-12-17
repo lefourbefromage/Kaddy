@@ -9,7 +9,7 @@ import aisles from "../../../data/aisles.json";
 import { useHousehold, useHouseholdId } from "../HouseholdProvider";
 import { KaddyProvider, useKaddy } from "../KaddyProvider";
 import { Icon } from "@/components/icons/Icon";
-import { signOutHousehold } from "@/lib/auth";
+import { signOutAccount } from "@/lib/auth";
 import { useRecipes } from "@/lib/recipes";
 import { DAYS, getSlot, slotTitle, useWeeks, weekIdOf } from "@/lib/weeks";
 import { NAV_LINKS, isActive } from "./nav";
@@ -222,11 +222,15 @@ function HouseholdMenu({ pathname, name, compact }: { pathname: string; name: st
         )}
       </summary>
       <div className={styles.householdMenu}>
+        <Link href="/reglages/foyer" className={styles.householdItem}>
+          <Icon name="personnes" size={16} />
+          Mon foyer
+        </Link>
         <Link href="/reglages/rayons" className={styles.householdItem}>
           <IconAisles size={16} />
           Ordre des rayons
         </Link>
-        <button type="button" className={styles.householdItem} onClick={() => signOutHousehold()}>
+        <button type="button" className={styles.householdItem} onClick={() => signOutAccount()}>
           <IconSignOut size={16} />
           Se déconnecter
         </button>
@@ -255,6 +259,7 @@ function OfflineBanner() {
 /* ---------- Mobile ---------- */
 
 function MobileTopBar({ name, aislePreview }: { name: string; aislePreview: string }) {
+  const state = useHousehold();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
 
@@ -307,10 +312,18 @@ function MobileTopBar({ name, aislePreview }: { name: string; aislePreview: stri
             </span>
             <span className={styles.sheetHouseholdText}>
               <strong>{name}</strong>
-              <span>Connecté sur cet appareil</span>
+              <span>{state.status === "signedIn" ? state.account.email : "Connecté sur cet appareil"}</span>
             </span>
           </div>
           <nav aria-label="Réglages" className={styles.sheetNav}>
+            <Link href="/reglages/foyer" className={styles.sheetRow}>
+              <Icon name="personnes" size={20} />
+              <span className={styles.sheetRowText}>
+                Mon foyer
+                <span>Membres, code foyer, compte</span>
+              </span>
+              <Icon name="chevron_droite" size={18} />
+            </Link>
             <Link href="/reglages/rayons" className={styles.sheetRow}>
               <IconAisles size={20} />
               <span className={styles.sheetRowText}>
@@ -319,7 +332,7 @@ function MobileTopBar({ name, aislePreview }: { name: string; aislePreview: stri
               </span>
               <Icon name="chevron_droite" size={18} />
             </Link>
-            <button type="button" className={styles.sheetRow} onClick={() => signOutHousehold()}>
+            <button type="button" className={styles.sheetRow} onClick={() => signOutAccount()}>
               <IconSignOut size={20} />
               <span className={styles.sheetRowText}>Se déconnecter</span>
             </button>

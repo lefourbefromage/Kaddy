@@ -1,0 +1,179 @@
+/* Household screens: code box, « Foyer trouvé » card, members list
+   (Figma « Foyer créé », « Rejoindre un foyer », « Réglages · Mon foyer »). */
+
+.invite {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+}
+
+.codeBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--kd-space-8);
+  padding: var(--kd-space-20) var(--kd-space-16);
+  border-radius: var(--kd-radius-l);
+  background: var(--kd-brume);
+  color: var(--kd-encre);
+}
+
+.codeBox[data-expired] .code {
+  color: var(--kd-encre-discrete);
+  text-decoration: line-through;
+}
+
+.codeLabel {
+  font: var(--kd-mono-etiquette);
+  text-transform: uppercase;
+  letter-spacing: var(--kd-tracking-etiquette);
+  color: var(--kd-encre-douce);
+}
+
+.code {
+  font: var(--kd-mono-code);
+  letter-spacing: 0.08em;
+  user-select: all;
+}
+
+.validity {
+  margin: 0;
+  font: var(--kd-texte-xs);
+  color: var(--kd-encre-douce);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--kd-space-12);
+}
+
+.actions > * {
+  width: 100%;
+}
+
+.feedback {
+  min-height: 1.3em;
+  margin: 0;
+  font: var(--kd-texte-xs-fort);
+  color: var(--kd-violet);
+}
+
+.feedback:empty {
+  min-height: 0;
+}
+
+/* « Foyer trouvé » (Rejoindre) */
+.found {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+  padding: var(--kd-space-16);
+  border: 1.5px solid var(--kd-filet);
+  border-radius: var(--kd-radius-l);
+  background: var(--kd-blanc);
+  color: var(--kd-encre);
+}
+
+.foundHead {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-12);
+}
+
+.foundName {
+  margin: 0;
+  font: var(--kd-titre-xs);
+  letter-spacing: var(--kd-tracking-titre);
+}
+
+.foundMeta {
+  margin: 0;
+  font: var(--kd-texte-m);
+  color: var(--kd-encre-douce);
+}
+
+.initials {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-jaune-cta);
+  color: var(--kd-encre);
+  font: var(--kd-texte-fort);
+}
+
+/* Members (Mon foyer) */
+.members {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: var(--kd-space-8) var(--kd-space-16);
+  border: 1px solid var(--kd-filet);
+  border-radius: var(--kd-radius-l);
+  background: var(--kd-blanc);
+  list-style: none;
+}
+
+.member {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-12);
+  min-height: 56px;
+}
+
+.member + .member {
+  border-top: 1px solid var(--kd-filet);
+}
+
+.memberAvatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-lavande);
+  color: var(--kd-encre);
+  font: var(--kd-texte-m-fort);
+}
+
+.member[data-self] .memberAvatar {
+  background: var(--kd-violet-casquette);
+}
+
+.memberText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.memberName {
+  font: var(--kd-texte-fort);
+}
+
+.memberRole {
+  font: var(--kd-texte-s);
+  color: var(--kd-encre-douce);
+}
+
+.remove {
+  min-height: var(--kd-target);
+  padding: 0 var(--kd-space-8);
+  border: 0;
+  background: none;
+  color: var(--kd-orange-texte);
+  font: var(--kd-texte-s-fort);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.remove:focus-visible {
+  outline: var(--kd-focus);
+  outline-offset: 2px;
+  border-radius: var(--kd-radius-s);
+}

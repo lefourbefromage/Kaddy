@@ -1,6 +1,9 @@
-/* Sign-in, V2 (Figma « Desktop · Connexion » 63:1158, « Mobile · Connexion » 143:1312).
-   Phone: yellow header on top, form below. Desktop from 900px: logo, then one white frame
-   with the yellow panel on the left and the form on the right. */
+/* Frame of the sign-in pages (Figma « Desktop · Connexion » 63:1158, « Mobile · Connexion » 143:1312,
+   and the section « Tunnel connexion & foyer · déc. 2026 »).
+   Phone: /connexion has the big yellow header (pitch and cards) above the form; the other pages
+   have a compact yellow header (back, title, illustration) that is the page head itself.
+   Desktop from 900px: logo, then one white frame with the yellow panel on the left and the
+   form on the right, on every page. */
 
 .page {
   min-height: 100dvh;
@@ -203,12 +206,39 @@
   }
 }
 
-/* ---------- Form ---------- */
+/* ---------- Form side ---------- */
 
 .formSide {
   display: flex;
   flex-direction: column;
-  padding: var(--kd-space-24) var(--kd-space-16) var(--kd-space-24);
+  padding: var(--kd-space-24) var(--kd-space-16) var(--kd-space-32);
+}
+
+/* Head of the form: title and intro. On a phone, the compact pages turn it into the yellow
+   header (back button, title, illustration), bleeding to the screen edges. */
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-16);
+}
+
+.headRow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--kd-space-12);
+}
+
+.headText {
+  flex: 1;
+  min-width: 0;
+}
+
+.back {
+  display: none;
+}
+
+.headArt {
+  display: none;
 }
 
 .title {
@@ -222,154 +252,54 @@
   font: var(--kd-texte-m);
 }
 
-.form {
+.body {
   display: flex;
   flex-direction: column;
-  gap: var(--kd-space-16);
-  margin-top: var(--kd-space-16);
 }
 
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--kd-space-8);
-}
+@media (max-width: 899px) {
+  .page[data-compact] .panel {
+    display: none;
+  }
 
-.label {
-  font: var(--kd-texte-m-fort);
-}
+  .page[data-compact] .head {
+    margin: calc(-1 * var(--kd-space-24)) calc(-1 * var(--kd-space-16)) var(--kd-space-8);
+    padding: max(var(--kd-space-48), calc(env(safe-area-inset-top) + var(--kd-space-16))) var(--kd-space-16) var(--kd-space-24);
+    border-radius: 0 0 var(--kd-radius-xl) var(--kd-radius-xl);
+    background: var(--kd-jaune-cta);
+  }
 
-.input {
-  display: flex;
-  align-items: center;
-  height: var(--kd-bouton-l);
-  border: 2px solid transparent;
-  border-radius: var(--kd-radius-m);
-  background: var(--kd-fond-creux);
-  transition: border-color var(--kd-dur-feedback) var(--kd-ease-out);
-}
+  .page[data-compact] .back {
+    display: grid;
+    place-items: center;
+    align-self: flex-start;
+    width: var(--kd-target);
+    height: var(--kd-target);
+    border-radius: var(--kd-radius-pilule);
+    background: var(--kd-blanc);
+    color: var(--kd-encre);
+  }
 
-.input:focus-within {
-  border-color: var(--kd-violet);
-}
+  .page[data-compact] .back:focus-visible {
+    outline: var(--kd-focus);
+    outline-offset: 2px;
+  }
 
-.input[data-invalid] {
-  border-color: var(--kd-orange-texte);
-}
+  .page[data-compact] .headArt {
+    display: block;
+    flex: none;
+    width: 120px;
+    height: auto;
+  }
 
-.input input {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  padding: 0 var(--kd-space-16);
-  border: 0;
-  background: transparent;
-  color: var(--kd-encre);
-  font: var(--kd-mono-champ);
-  outline: none;
-}
+  .page[data-compact] .title {
+    font: var(--kd-titre-m);
+  }
 
-.input input::placeholder {
-  color: var(--kd-encre-discrete);
-}
-
-/* The ring is on the box (focus-within), not on the bare input */
-.input input:focus-visible {
-  outline: none;
-}
-
-.eye {
-  position: relative;
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: var(--kd-target);
-  height: var(--kd-target);
-  margin-right: var(--kd-space-2);
-  border: 0;
-  border-radius: var(--kd-radius-pilule);
-  background: transparent;
-  color: var(--kd-encre);
-  cursor: pointer;
-}
-
-.eyeSlash {
-  position: absolute;
-  width: 24px;
-  height: 2px;
-  border-radius: var(--kd-radius-pilule);
-  background: currentColor;
-  transform: rotate(45deg);
-}
-
-.remember {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--kd-space-12);
-  min-height: var(--kd-target);
-  margin: calc(-1 * var(--kd-space-8)) 0;
-  font: var(--kd-texte-m);
-  cursor: pointer;
-}
-
-.rememberInput {
-  position: absolute;
-  opacity: 0;
-  width: 20px;
-  height: 20px;
-  margin: 0;
-}
-
-.rememberBox {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border: 1.5px solid var(--kd-filet-fort);
-  border-radius: var(--kd-radius-xs);
-  background: var(--kd-blanc);
-  color: transparent;
-}
-
-.rememberInput:checked + .rememberBox {
-  border-color: var(--kd-violet-casquette);
-  background: var(--kd-violet-casquette);
-  color: var(--kd-encre);
-}
-
-.rememberInput:focus-visible + .rememberBox {
-  outline: var(--kd-focus);
-  outline-offset: 2px;
-}
-
-.errorSlot:empty {
-  display: none;
-}
-
-.error {
-  padding: var(--kd-space-12) var(--kd-space-16);
-  border-radius: var(--kd-radius-m);
-  background: var(--kd-orange-doux);
-  color: var(--kd-orange-texte);
-  font: var(--kd-texte-m-fort);
-  animation: shake var(--kd-dur-overlay) var(--kd-ease-out) both;
-}
-
-@keyframes shake {
-  0%, 100% { transform: none; }
-  25% { transform: translateX(-5px); }
-  75% { transform: translateX(5px); }
-}
-
-.submit {
-  width: 100%;
-}
-
-.note {
-  margin-top: var(--kd-space-16);
-  color: var(--kd-encre-douce);
-  font: var(--kd-texte-xs);
+  .page[data-compact] .intro {
+    color: var(--kd-encre);
+    font: var(--kd-mono-s);
+  }
 }
 
 .footer {
@@ -404,6 +334,7 @@
 
   .panel {
     flex: 0 0 51%;
+    align-self: center; /* keeps its height beside a taller form (sign-up) */
     min-height: 560px;
     justify-content: center;
     gap: var(--kd-space-32);
@@ -464,10 +395,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .error {
-    animation: none;
-  }
-
   .card,
   .card::before,
   .cardArt {

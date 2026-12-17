@@ -10,6 +10,7 @@ web
 
 - **Front end:** Next.js (App Router, TypeScript) + plain CSS based on `styles/tokens.css`.
 - **Database:** Firebase Firestore, one database shared by all households (multi-tenant).
+- **Accounts:** Firebase Auth, one personal email/password account per person. The household operations that must be trusted (create, join with a code, new code, leave) run in Next.js route handlers on Vercel with the Admin SDK, because the free Firebase plan has no Cloud Functions.
 - **Hosting:** Vercel.
 - **Starting point:** a new build from scratch. The former `lefourbefromage/courses` repo imposes no code, data or backend constraints.
 
@@ -17,7 +18,7 @@ web
 
 - Vincent, who plans the week's meals and does the shopping. Primary user today.
 - His household, soon. They share the same menu and the same grocery list, and can tick items in the shop.
-- Kaddy is meant for a few households (2 or 3 at first), each completely separate from the others.
+- Testers (December 2026): a few households who sign up on their own, create their household and invite their members with a code. Each household is completely separate from the others.
 - Usage is mostly on the phone (installable web app), especially in the shop. The desktop is used to plan the week and manage recipes.
 
 ## Product Purpose
@@ -39,13 +40,14 @@ The catalogue only contains the household's own recipes. The list follows the me
 
 ## Operating Context
 
-> **V2 (December 2026).** This section describes the V2 product decided in Figma (`MO6gf4e44FLHSRbU29TMry`). The code catches up screen by screen; until a screen is redone it still behaves as in V1 (git history).
+> **V2 (December 2026).** This section describes the V2 product, drawn in Figma (`MO6gf4e44FLHSRbU29TMry`) and shipped: every screen is V2 and the data is in the V2 shape. The V1 behaviour is in git history.
 
 1. **Plan (Menu).** On a desktop or a phone, fill the week's 14 meals: lunch and dinner from Monday to Sunday.
    - **A meal holds one or more dishes** (for example a starter, a main and a dessert). Each dish is a recipe or a name without recipe ("Indien", "Picnic plage"). The dishes are ordered by the recipe's **type** (Entrée, Plat, Dessert, Autre); the type is a field of the recipe, never a label in the meal.
    - **People per meal:** every meal is cooked for the household's default number of people (4 for now), changeable per meal in its "…" menu (Personnes − N +). A Menu card shows "N pers." only when it differs from the default.
    - **Leftovers ("Reste"):** a leftover is a meal that eats a dish cooked earlier in the week (on Monday, last Sunday's too). It has its own number of people, which is **added to the source meal's quantity to cook** (source card "4 + 2 pers.", leftover card "2 pers."). Its "…" menu: Personnes, "ajoutés à jeu. midi", Déplacer…, Retirer le reste. There is no "Garder un reste" action any more; a leftover is added like a dish. A leftover never shows a photo.
-   - **Adding** (desktop): a "+ Ajouter" button on a hovered or focused meal opens a search (recipe name or ingredient; the first result is preselected, Enter adds; "Ajouter « … »" adds a dish without recipe). Its last row, "Créer une recette", opens an empty recipe, added to this meal once saved. Recipes can also be dragged from the Recettes panel on the right.
+   - **Adding a dish to a filled meal:** "+ Ajouter un plat" at the foot of the meal, on a phone (always visible, under its cards) and on a computer (at the bottom of the hovered meal); it is no longer in a dish's "…" menu.
+   - **Adding** (desktop): "+ Ajouter un plat" at the foot of a hovered or focused meal, empty or filled, opens a search (recipe name or ingredient; the first result is preselected, Enter adds; "Ajouter « … »" adds a dish without recipe). Its last row, "Créer une recette", opens an empty recipe, added to this meal once saved. Recipes can also be dragged from the Recettes panel on the right.
    - **Recettes panel** (desktop, right of the week): search, food-group filters and "Aléatoire", which shuffles the filtered recipes (new draw at each click). On a phone it is a bottom sheet "Choisir une recette", opened by "Ajouter" on a meal (it adds straight to that meal) or by the search button of the header (the + then asks for the meal).
    - **Phone:** the Menu opens scrolled to today; a sticky header holds the week selector, the 7-day strip, search and share; tapping a day scrolls to it, and the highlighted day follows the scroll.
    - A recipe can be opened from its meal.
@@ -62,7 +64,7 @@ The catalogue only contains the household's own recipes. The list follows the me
    - Aisles (27, default order, see `data/aisles.json`, modelled on how a French supermarket is laid out): Viandes & volailles, Poissonnerie, Fruits & légumes, Boulangerie, Lait & œufs, Crèmerie & yaourts, Desserts, Fromages, Charcuterie, Produits cuisinés, Surgelés, Conserves de légumes, Plats cuisinés, Assaisonnements & condiments, Pâtes, riz & féculents, Apéritif, Produits du monde, Bio & végétal, Boissons chaudes, Épicerie sucrée, Aide à la cuisine, Friandises, Boissons, Hygiène, Entretien & nettoyage, Maison & loisirs, Autres.
      - Produits cuisinés is the chilled ready-made aisle (pastry doughs, pizza, fresh pasta, steak végétal, soja pané, tofu, houmous); Plats cuisinés is the tinned one (cassoulet, raviolis en conserve, tinned fish and meat).
      - Smoked fish, surimi and tarama sit in Poissonnerie; nuts, dried fruit and seeds in Fruits & légumes; every chocolate bar (eating or baking) in Friandises; coffee, tea and cocoa powder in Boissons chaudes; sugar, flour, raising agents and vanilla in Aide à la cuisine; plant milks and dry plant protein in Bio & végétal.
-4. **Manage the catalogue (Recettes).** A photo grid (4 columns on desktop, 2 on a phone) with search and filters (type, "Dans l'assiette").
+4. **Manage the catalogue (Recettes).** A photo grid (4 columns on desktop, 2 on a phone) with search, filters (type, "Dans l'assiette", time, "À compléter · N") and a sort; on a phone, search, "Aléatoire" and the "Dans l'assiette" chips.
    - **A recipe** has a title, a **type** (Entrée, Plat, Dessert, Autre), an optional **photo**, an optional **time**, a **number of people** (the base its quantities are written for), "Dans l'assiette" tags, ingredients, steps, and an optional link to a video or website.
    - **Units** are a closed list: g, cl, ml, càc, càs, cm, pincée, pièce (long label in grey: grammes, centilitres…). Older units are converted once (kg → g, l → cl, CC → càc, CS → càs, gousse and bouquet → pièce).
    - **Ingredient groups:** ingredients can be grouped under a name ("Pour la marinade"). On the recipe page the ungrouped ingredients come first, then each group under its subtitle. The grocery list ignores groups (the same product is one line).
@@ -74,7 +76,7 @@ The catalogue only contains the household's own recipes. The list follows the me
 
 ## Capabilities and Constraints
 
-- **Pages, in navigation order:** Menu, Recettes, Mon Kaddy (plus Connexion and the aisle-order setting). Desktop: a sidebar that opens (244px) or closes (icon rail). Phone: a floating bottom navigation bar.
+- **Pages, in navigation order:** Menu, Recettes, Mon Kaddy (plus the sign-in pages, Réglages › Mon foyer and the aisle-order setting). Desktop: a sidebar that opens (244px) or closes (icon rail). Phone: a floating bottom navigation bar.
 - **Interface language:** French, addressing the user as "tu".
 - **Product vocabulary:**
   - "repas" (a meal of the week; the code calls it a slot, the interface never says "créneau"): midi (lunch) / soir (dinner);
@@ -82,16 +84,25 @@ The catalogue only contains the household's own recipes. The list follows the me
   - "Reste" (leftovers);
   - "Hors menu" (off-menu);
   - "Ingrédients à classer" (ingredients with no aisle yet);
-  - "Pas cuisinées depuis longtemps" (not cooked in a long time).
-- **Accounts per household:**
-  - Sign-in page with the household name and a password, shared by all its members; there is no individual account.
+  - "Pas cuisinées depuis longtemps" (not cooked in a long time);
+  - "foyer" (household), "code foyer" (the invitation code), "membre".
+- **Accounts and households** (decided 17/12/2026, screens in Figma, section « Tunnel connexion & foyer · déc. 2026 » on the Mobile and Desktop pages):
+  - **A personal account per person:** first name, email and password. Signing in uses the email and the password; the shared household password is gone.
+  - **Sign-up is open:** anyone can create an account ("Créer un compte" on the sign-in page). Password: 10 characters minimum; the form suggests a passphrase.
+  - **Sign-up asks two things: the email and an optional household code.** "Créer un compte" opens one form: "E-mail" and "Code foyer (facultatif)", then "Recevoir mon lien". The email link (Firebase email-link sign-in) opens "Finalise ton compte": first name or nickname, password, and the household. With a code: the code (editable) and the household found, then "Rejoindre <foyer>"; "Je crée plutôt mon foyer" switches to creating. Without a code: the household name, then "Ton foyer est prêt !" with the code to invite the others; "J'ai un code foyer, finalement" switches to joining. A refused code says so on the same screen. The email is confirmed by the link itself; a link opened on another device asks the email again. The invitation link fills the code in. "Bienvenue", "Créer un foyer" and "Rejoindre un foyer" stay for a signed-in account with no household.
+  - **Creating a household:** a separate form with only the household name. The creator becomes its owner ("Créateur du foyer") and gets the household code to share.
+  - **The household code:** 8 characters without 0, O, 1, I or L, shown as `7Q4M-X2KP`. Valid 7 days. Any member can make a new one in Réglages › Mon foyer, which kills the old one at once. "Partager l'invitation" sends a link `/rejoindre?code=…` that opens Kaddy with the code filled in (on a computer, "Copier le lien").
+  - **Joining:** after the code is typed, Kaddy shows the household found (name, first names of its members) and the person confirms "Rejoindre <foyer>". A wrong or expired code says so without telling which.
+  - **One account = one household, for now.** The data model already allows several households per account (a household switcher later); until then joining a second household is refused.
+  - **Email verification:** done by the sign-up link itself (accounts created before it get a non-blocking verification link). A verified email is required only to change the email address.
+  - **Forgotten password:** a link by email, valid 1 hour. The message is the same whether or not the address has an account.
+  - **Réglages › Mon foyer:** the household name (any member can rename it), the members, the household code (share, new code), the account (email, change password, sign out) and "Quitter le foyer".
+  - **Leaving and removing:** any member can leave; only the owner can remove another member. Leaving deletes nothing for the others. When the last member leaves, the household and all its data are deleted. An owner who leaves hands the role to the oldest member.
   - **Separate for each household:** everything, for now: recipes, menu, Mon Kaddy (list, ticks, off-menu items) and the aisle-order setting. This avoids one household editing another household's recipes.
   - **One database for everyone:** a single database, each record tied to its household. This avoids one database per household and must scale as more households join.
-  - **No personal account:** members don't create an account; they only type the household name and the household password.
-  - **Households are provisioned by Vincent:** for now, Vincent creates each household himself (name and password) with an admin tool; there is no public sign-up.
   - **Option for later:** share the catalogue, with each recipe editable only by the household that created it.
-  - Expected volume: 2 or 3 households.
-  - Hosting and database must be free at first.
+  - Expected volume: a handful of test households.
+  - Hosting, database and accounts must stay free (Firebase Spark, Vercel Hobby).
 - **Sync:** within a household, the menu, the list and the ticked items are kept in sync across devices. This is a priority.
 - **Real-time sync in the shop:**
   - Two members in the shop, each on their own phone, tick items at the same time.
@@ -118,10 +129,12 @@ The catalogue only contains the household's own recipes. The list follows the me
   - **A tick holds what was taken.** If the list asks for more of an item already ticked (shopping in two goes: 200 g of feta taken on Monday, a recipe added on Thursday asks for 200 g more), the item comes back unticked, as an ordinary row whose quantity is only what is left to buy ("200 g"), with no alert or special style. When the quantities cannot be compared (no quantity), the item comes back as soon as a new recipe or Hors menu item asks for it. Ticks made before this rule stay ticked.
   - "Tout décocher" can be undone for a few seconds ("Rétablir"), so a mis-tap in the shop does not lose every tick.
 - **Planning horizon:** Mon Kaddy shows the current week; future weeks are planned in the Menu.
-- **Recipe photos** are stored in Firebase Storage, under the household (see `docs/data-model.md`).
+- **Recipe photos** are stored in Firestore, under the household (a thumbnail in the recipe, the full picture in `recipePhotos/`; see `docs/data-model.md`).
 - **Open questions:**
   - whether to share the catalogue later (creator-only editing);
-  - the household's default number of people: fixed at 4, or a household setting.
+  - the household's default number of people: fixed at 4, or a household setting;
+  - several households per account: when, and how to switch between them;
+  - deleting one's account (needed before opening Kaddy beyond testers).
 
 ## Brand Commitments
 

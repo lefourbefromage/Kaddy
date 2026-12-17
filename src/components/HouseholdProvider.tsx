@@ -1,30 +1,44 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { onIdTokenChanged } from "firebase/auth";
-import { doc, onSnapshot } from "firebase/firestore";
+import { onIdTokenChanged, type User } from "firebase/auth";
+import { doc, onSnapshot, type Timestamp } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
-import { signOutHousehold } from "@/lib/auth";
 
 export type Household = {
   name: string;
-  slug: string;
+  slug?: string;
   aisleOrder: string[];
-  defaultServings?: number; // people a meal is cooked for unless it says otherwise (4 when absent)
+  defaultServings?: number;
+  /** Households created by the route handlers (legacy ones have none until migrated). */
+  createdBy?: string;
+  memberCount?: number;
+  invite?: { code: string; expiresAt: Timestamp };
+};
+
+/** The signed-in person (their Auth account, not a Firestore document). */
+export type Account = {
+  uid: string;
+  firstName: string;
+  email: string;
+  emailVerified: boolean;
 };
 
 type HouseholdState =
   | { status: "loading" }
   | { status: "signedOut" }
-  | { status: "signedIn"; householdId: string; household: Household | null };
+  /** Signed in, but in no household yet: /bienvenue (create or join one). */
+  | { status: "noHousehold"; account: Account }
+  | { status: "signedIn"; account: Account; householdId: string; household: Household | null };
 
 const HouseholdContext = createContext<HouseholdState>({ status: "loading" });
 
 // The household of the signed-in Auth user, for an offline start (storage may be unavailable).
 const storageKey = (uid: string) => `kaddy.household.${uid}`;
-function remember(uid: string, hid: string) {
+function remember(uid: string, hid: string | null) {
   try {
-    localStorage.setItem(storageKey(uid), hid);
+    if (hid) localStorage.setItem(storageKey(uid), hid);
+    else localStorage.removeItem(storageKey(uid));
   } catch {}
 }
 function recall(uid: string) {
@@ -35,11 +49,29 @@ function recall(uid: string) {
   }
 }
 
+const accountOf = (user: User): Account => ({
+  uid: user.uid,
+  firstName: user.displayName ?? "",
+  email: user.email ?? "",
+  emailVerified: user.emailVerified,
+});
+
+/**
+ * The household the app shows, from the token's claims (docs/data-model.md): `households`, the
+ * list set by the route handlers; `householdId`, the former one-account-per-household claim,
+ * until those accounts are migrated. One household per account for now: the first one.
+ */
+function householdFromClaims(claims: Record<string, unknown>): string | null {
+  const list = claims.households;
+  if (Array.isArray(list) && typeof list[0] === "string") return list[0];
+  return typeof claims.householdId === "string" ? claims.householdId : null;
+}
+
 export function HouseholdProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<HouseholdState>({ status: "loading" });
   const householdId = state.status === "signedIn" ? state.householdId : null;
 
-  // Who is signed in: the householdId comes from the token's custom claim.
+  // Who is signed in, and in which household.
   useEffect(
     () =>
       onIdTokenChanged(auth, async (user) => {
@@ -50,23 +82,22 @@ export function HouseholdProvider({ children }: { children: ReactNode }) {
         let hid: string | null;
         try {
           const { claims } = await user.getIdTokenResult();
-          hid = typeof claims.householdId === "string" ? claims.householdId : null;
-          if (hid) remember(user.uid, hid);
+          hid = householdFromClaims(claims);
+          remember(user.uid, hid);
         } catch {
           // Offline with an expired token (it lasts an hour): keep the last known household,
           // Firestore serves its cache meanwhile.
           hid = recall(user.uid);
-          if (!hid) return;
         }
+        const account = accountOf(user);
         if (!hid) {
-          // An Auth user without a household cannot read anything: sign it out.
-          await signOutHousehold();
+          setState({ status: "noHousehold", account });
           return;
         }
         setState((s) =>
           s.status === "signedIn" && s.householdId === hid
-            ? s
-            : { status: "signedIn", householdId: hid, household: null },
+            ? { ...s, account }
+            : { status: "signedIn", account, householdId: hid, household: null },
         );
       }),
     [],
