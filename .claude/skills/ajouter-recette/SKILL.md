@@ -9,7 +9,7 @@ L'utilisateur t'envoie une recette (lien vidéo, site, texte, capture). Tu en fa
 avec une photo qu'il génère lui-même dans l'appli Gemini, tu la lui fais valider, puis tu l'envoies.
 Tout ce que tu lui écris est en français, en le tutoyant.
 
-Foyer par défaut : **froon**. Un autre foyer seulement si l'utilisateur le nomme.
+Foyer par défaut : **Grosciflette** (le script trouve le foyer par son nom ou son identifiant). Un autre foyer seulement si l'utilisateur le nomme.
 
 ## 1. Récupérer la recette
 
@@ -82,7 +82,7 @@ Règles :
 Vérifie la fiche sans rien écrire dans Firestore :
 
 ```bash
-node scripts/add-recipe.mjs froon data/recipes/<slug>.json --dry
+node scripts/add-recipe.mjs Grosciflette data/recipes/<slug>.json --dry
 ```
 
 Corrige jusqu'à ce que la commande passe (unités, mentions inconnues, ids en double…).
@@ -128,7 +128,7 @@ Une fois l'OK reçu :
    `GOOGLE_APPLICATION_CREDENTIALS` avec son chemin absolu.
 
 ```bash
-node scripts/add-recipe.mjs froon data/recipes/<slug>.json --photo data/recipes/photos/<slug>.png
+node scripts/add-recipe.mjs Grosciflette data/recipes/<slug>.json --photo data/recipes/photos/<slug>.png
 ```
 
 - « A close recipe already exists » : ne force pas. Dis à l'utilisateur quelle recette ressemble et
@@ -139,7 +139,7 @@ node scripts/add-recipe.mjs froon data/recipes/<slug>.json --photo data/recipes/
 
 Termine par un message court :
 
-- ✅ « *Titre* » est dans Kaddy (foyer froon) : N ingrédients, N étapes, N pers., N min, photo oui/non.
+- ✅ « *Titre* » est dans Kaddy (foyer Grosciflette) : N ingrédients, N étapes, N pers., N min, photo oui/non.
 - Ce qui a été estimé ou deviné (personnes, temps, une quantité illisible…), pour qu'il vérifie.
 - Où la retrouver : Recettes, puis la recette (id renvoyé par le script).
 

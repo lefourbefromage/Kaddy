@@ -48,11 +48,10 @@ const inviteOut = (i: { code: string; expiresAt: Timestamp }): Invite => ({
   expiresAt: i.expiresAt.toDate().toISOString(),
 });
 
-/** Sets the `households` claim from the list, keeping the other claims (legacy `householdId` aside). */
-async function setHouseholdsClaim(uid: string, households: string[], dropLegacy?: string) {
+/** Sets the `households` claim from the list, keeping the other claims. */
+async function setHouseholdsClaim(uid: string, households: string[]) {
   const auth = adminAuth();
   const claims: Record<string, unknown> = { ...((await auth.getUser(uid)).customClaims ?? {}), households };
-  if (dropLegacy && claims.householdId === dropLegacy) delete claims.householdId;
   await auth.setCustomUserClaims(uid, claims);
 }
 
@@ -207,7 +206,7 @@ export async function removeMember(uid: string, current: string[], hid: string, 
     const household = await tx.get(householdRef(hid));
     const byId = new Map(members.docs.map((d) => [d.id, d.data() as Member]));
     if (!self && byId.get(uid)?.role !== "owner") throw new ApiError(403, "notOwner");
-    // Not in members: unknown target, or a legacy household account (never deletes its household).
+    // Not in members: unknown target.
     const leaving = byId.get(target);
     if (!leaving) throw new ApiError(403, "notMember");
 
@@ -228,7 +227,7 @@ export async function removeMember(uid: string, current: string[], hid: string, 
     if (outcome.inviteCode) await codeRef(outcome.inviteCode).delete();
     await db().recursiveDelete(householdRef(hid));
   }
-  await setHouseholdsClaim(target, [], hid);
+  await setHouseholdsClaim(target, []);
   // A removed member loses access now, not when their hour-long token runs out.
   if (!self) await adminAuth().revokeRefreshTokens(target);
 }

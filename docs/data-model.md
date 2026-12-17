@@ -10,13 +10,15 @@
   - Limit: a removed member keeps access until their ID token expires (1 hour at most; the server also revokes their refresh tokens). Acceptable for a household.
   - Claims are limited to 1000 bytes: about 40 household ids, far above the need.
 - **Several households per account later:** `users/{uid}.householdIds` and the claim are lists from day one, and `activeHouseholdId` says which one the app shows. For now the server refuses a second household.
-- **New household ids are Firestore auto ids**, not slugs (a slug can be guessed and collides). Households created before 17/12/2026 keep their slug id (`froon`): their data does not move.
+- **Household ids are Firestore auto ids**, not slugs (a slug can be guessed and collides).
 - "Rester connecté sur cet appareil": `browserLocalPersistence` when checked, `browserSessionPersistence` otherwise.
 - Emails (verification, forgotten password) are sent by Firebase Auth, with its templates set to French in the console (`auth.languageCode = "fr"` in the app).
   - Their links open Kaddy's `/auth/action` (confirm the address, new password, undo an email change). The free plan refuses a custom action URL in the templates (`EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED`, console and API alike), so the app sends them with `handleCodeInApp: true` and a continue URL `/auth/action?next=…`: Firebase's own page hands the code over instead of using it (`src/lib/auth.ts`, `continueTo`).
 
 ## Route handlers (Vercel, Admin SDK)
 The free Firebase plan (Spark) has no Cloud Functions, so the trusted household operations are Next.js route handlers under `src/app/api/`. The service account is the Vercel environment variable `FIREBASE_SERVICE_ACCOUNT` (JSON, never committed); locally the routes fall back to `./service-account.json` (`src/lib/server/admin.ts`). Every route reads `Authorization: Bearer <ID token>`, checks it with `verifyIdToken`, writes in a transaction, updates the claim, and answers with the household.
+
+Runtime: `package.json` pins Node 24 (`engines`) and `jwks-rsa` 3 (`overrides`). `firebase-admin/auth` loads `jwks-rsa`, whose version 4 does `require('jose')` on jose 6, an ES-module-only package; the Vercel runtime refuses that `require()` (`ERR_REQUIRE_ESM`, every route answered 500 on 17/12/2026), while `jwks-rsa` 3 uses jose 4, published as CommonJS. Check this before upgrading `firebase-admin`.
 
 | Route | Who | Does |
 |---|---|---|
@@ -61,7 +63,6 @@ inviteCodes/{code}                           // server only, no client access at
 
 households/{householdId}
   name: string                 // "Famille Martin"; any member can rename it
-  slug?: string                // only on households created before 17/12/2026 (= householdId)
   createdBy: uid
   memberCount: number          // server only
   invite: { code: string, expiresAt: timestamp }   // server only; the current code, shown in Réglages › Mon foyer
@@ -185,13 +186,12 @@ Stored in Firestore, without Firebase Storage (it needs the paid Blaze plan; cho
 When typing an ingredient or an off-menu item, the app suggests matches from `catalog` (name + aliases, normalised: no accents, no plural), merged with the household's own `ingredients`. The catalogue is a few hundred entries: load it once into memory rather than querying it on every keystroke. It is read from the offline copy, and from the server at most once a day (`src/lib/catalog.ts`).
 
 ## Security rules (`firestore.rules`)
-See the `firestore.rules` file at the root (written for « Accounts and households »; deploy it with `npm run deploy:rules` before the new screens go live):
+See the `firestore.rules` file at the root (deploy it with `npm run deploy:rules`):
 
 ```
-function member(hid) {
+function isMember(hid) {
   return request.auth != null
-    && (hid in request.auth.token.get('households', [])
-        || request.auth.token.get('householdId', '') == hid);   // old household accounts, until the migration below ends
+    && hid in request.auth.token.get('households', []);
 }
 ```
 
@@ -211,13 +211,8 @@ function member(hid) {
 - **API key** restricted to the same HTTP referrers in Google Cloud › Credentials.
 - **Later:** App Check with reCAPTCHA (free tier) to keep scripts away from Auth and Firestore; account deletion (`DELETE /api/compte`, GDPR) before opening beyond testers.
 
-## Migration: household password → personal accounts (planned)
-Today each household is one technical account `<slug>@foyers.kaddy.app` with the claim `householdId`, made by `scripts/create-household.mjs`.
-1. Deploy the rules above: they accept both claims.
-2. Ship the new sign-in, sign-up and household screens and the route handlers.
-3. Vincent creates his personal account, then `node --env-file=.env.local scripts/link-member.mjs --email <email> --household froon --role owner` (`--dry` first; Admin SDK) writes his `members` and `users` docs, the household's `createdBy`, `memberCount` and first code, and his claim.
-4. The other members of froon join with the code.
-5. Delete the technical accounts, `scripts/create-household.mjs` and the `householdId` branch of the rules.
+## Migration: household password → personal accounts (done, 17/12/2026)
+Before 17/12/2026 each household was one technical account `<slug>@foyers.kaddy.app` with a claim `householdId`. On 17/12/2026 every household and account was deleted; the 28 recipes of froon were kept (local backup) and imported into the household Vincent created with his personal account. The `householdId` claim, `scripts/create-household.mjs`, `set-household-password.mjs` and `link-member.mjs` are gone.
 
 ## Migration V1 → V2 (done, December 2026)
 

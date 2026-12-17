@@ -53,8 +53,6 @@ const SMALL_WORDS = new Set([
 
 const stripAccents = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
 const fold = (s) => stripAccents(s).toLowerCase();
-const slugify = (s) =>
-  fold(s).trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const keyOf = (s) =>
   stripAccents(s).toLowerCase().trim().replace(/[^a-z0-9]+/g, ' ').trim()
     .split(' ').map((w) => w.replace(/[sx]$/, '')).join('-');
@@ -160,7 +158,6 @@ if (photoPath) {
   photo = { thumb: thumb.data, width: thumb.width, height: thumb.height };
 }
 
-const householdId = slugify(target);
 const fields = {
   title: input.title.trim(),
   titleWords: titleWords(input.title),
@@ -181,7 +178,7 @@ if (flags.has('--dry')) {
   const shown = photo
     ? { ...fields, photo: { ...photo, thumb: `<${photo.thumb.length} chars>` } }
     : fields;
-  console.log(JSON.stringify({ householdId, ...shown }, null, 2));
+  console.log(JSON.stringify({ household: target, ...shown }, null, 2));
   if (full) console.log(`Full photo: ${full.width}×${full.height}, ${full.data.length} chars.`);
   process.exit(0);
 }
@@ -191,8 +188,15 @@ const keyPath = process.env.GOOGLE_APPLICATION_CREDENTIALS ?? './service-account
 initializeApp({ credential: cert(JSON.parse(await readFile(keyPath, 'utf8'))) });
 const db = getFirestore();
 
-const hh = await db.doc(`households/${householdId}`).get();
-if (!hh.exists) fail(`No household "${householdId}".`);
+// The household: its id, or its name (households created in the app have an auto id).
+let hh = await db.doc(`households/${target}`).get();
+if (!hh.exists) {
+  const all = await db.collection('households').select('name').get();
+  const named = all.docs.filter((d) => fold(String(d.get('name') ?? '')).trim() === fold(target).trim());
+  if (named.length !== 1) fail(named.length ? `Several households are named "${target}": give its id.` : `No household "${target}".`);
+  hh = named[0];
+}
+const householdId = hh.id;
 
 const recipesRef = db.collection(`households/${householdId}/recipes`);
 const existing = await recipesRef.get();

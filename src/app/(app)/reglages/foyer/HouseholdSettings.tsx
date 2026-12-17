@@ -51,7 +51,6 @@ export function HouseholdSettings() {
 
   const me = members?.find((m) => m.id === account?.uid);
   const isOwner = me?.role === "owner";
-  const legacy = members !== null && !me; // a household account from before personal accounts
 
   function saveName() {
     const next = (name ?? "").trim().replace(/\s+/g, " ");
@@ -154,11 +153,6 @@ export function HouseholdSettings() {
             })}
           </ul>
         )}
-        {legacy && (
-          <p className={styles.note}>
-            Ce foyer utilise encore l’ancien compte partagé. Les membres apparaîtront ici quand chacun aura son compte.
-          </p>
-        )}
       </section>
 
       <section className={styles.section} aria-labelledby="inviter-titre">
@@ -193,11 +187,9 @@ export function HouseholdSettings() {
           </h2>
           <div className={styles.card}>
             <span className={styles.email}>{account.email}</span>
-            {!legacy && (
-              <button type="button" className={styles.link} onClick={changePassword}>
-                Changer de mot de passe
-              </button>
-            )}
+            <button type="button" className={styles.link} onClick={changePassword}>
+              Changer de mot de passe
+            </button>
             {resetSent && (
               <p className={styles.note} role="status">
                 Un lien pour choisir un nouveau mot de passe arrive à {account.email}.

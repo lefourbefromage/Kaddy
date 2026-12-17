@@ -2,13 +2,10 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Members of a household: the `households` claim set by the route handlers (src/app/api/foyers),
-    // or the former one-account-per-household claim `householdId`, until those accounts are migrated
-    // (docs/data-model.md, « Migration: household password → personal accounts »).
+    // Members of a household: the `households` claim set by the route handlers (src/app/api/foyers).
     function isMember(hid) {
       return request.auth != null
-        && (hid in request.auth.token.get('households', [])
-            || request.auth.token.get('householdId', '') == hid);
+        && hid in request.auth.token.get('households', []);
     }
 
     // Shared catalogue of common products → aisle (seeded by scripts/seed-catalog.mjs)
