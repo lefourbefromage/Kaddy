@@ -8,7 +8,7 @@ import type { Catalog } from "./catalog";
 import { aisleOf, type HouseholdIngredients } from "./ingredients";
 import type { Extra } from "./list";
 import { DEFAULT_SERVINGS, roundQty, type Recipe, type Unit } from "./recipes";
-import { ALL_SLOTS, getSlot, recipeIdsOf, shiftWeek, slotKey, type Week } from "./weeks";
+import { ALL_SLOTS, getSlot, recipeIdsOf, shiftWeek, slotKey, slotLeftovers, type Week } from "./weeks";
 
 /* ---------- The shopping list of a week (docs/data-model.md, "Mon Kaddy computation") ---------- */
 
@@ -49,14 +49,14 @@ export function leftoverPeople(week: Week | undefined, nextMonday: Week | undefi
     people.set(k, (people.get(k) ?? 0) + (servings || 0));
   };
   for (const ref of ALL_SLOTS) {
-    const s = getSlot(week, ref);
-    if (s?.kind === "leftover" && !s.of.includes("/")) count(s.of, s.recipeId, s.servings);
+    for (const { leftover: l } of slotLeftovers(getSlot(week, ref))) if (!l.of.includes("/")) count(l.of, l.recipeId, l.servings);
   }
   if (week && nextMonday) {
+    const prefix = `${week.id}/`;
     for (const ref of ALL_SLOTS.filter((r) => r.day === "mon")) {
-      const s = getSlot(nextMonday, ref);
-      const prefix = `${week.id}/`;
-      if (s?.kind === "leftover" && s.of.startsWith(prefix)) count(s.of.slice(prefix.length), s.recipeId, s.servings);
+      for (const { leftover: l } of slotLeftovers(getSlot(nextMonday, ref))) {
+        if (l.of.startsWith(prefix)) count(l.of.slice(prefix.length), l.recipeId, l.servings);
+      }
     }
   }
   return people;
@@ -109,7 +109,8 @@ export function kaddyItems(
   const leftovers = leftoverPeople(week, nextWeek);
   for (const ref of ALL_SLOTS) {
     const slot = getSlot(week, ref);
-    if (slot?.kind !== "meal") continue;
+    if (!slot) continue;
+    // the meal's people cook its recipe dishes; its leftovers add to their source meal instead
     const mealPeople = slot.servings ?? defaultServings;
     for (const id of recipeIdsOf(slot)) {
       const recipe = recipesById.get(id);

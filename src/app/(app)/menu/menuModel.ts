@@ -6,6 +6,7 @@ import {
   DAY_LABELS,
   MEAL_LABELS,
   dateOf,
+  dishRecipeId,
   isoDaysAgo,
   slotKey,
   type CookStats,
@@ -17,12 +18,16 @@ export { GROUP_SHORT, groupDot, groupVars, recipeGroups } from "@/lib/plate";
 
 /** A meal's dishes in the order shown: entrée, plat, dessert, autre (a plain name counts as a plat). */
 export function sortedDishes(dishes: Dish[], recipesById: Map<string, Recipe>) {
-  const rank = (d: Dish) => RECIPE_TYPES.indexOf("recipeId" in d ? (recipesById.get(d.recipeId)?.type ?? "plat") : "plat");
+  const rank = (d: Dish) => {
+    const id = dishRecipeId(d);
+    return RECIPE_TYPES.indexOf(id ? (recipesById.get(id)?.type ?? "plat") : "plat");
+  };
   return dishes.map((dish, index) => ({ dish, index })).sort((a, b) => rank(a.dish) - rank(b.dish) || a.index - b.index);
 }
 
+/** The name of a dish (a leftover: its recipe's, the « reste » tag says the rest). */
 export const dishName = (d: Dish, recipesById: Map<string, Recipe>) =>
-  "name" in d ? d.name : (recipesById.get(d.recipeId)?.title ?? "Recette supprimée");
+  "name" in d ? d.name : (recipesById.get(dishRecipeId(d)!)?.title ?? "Recette supprimée");
 
 /** "LUNDI 19 · SOIR" */
 export const slotEtiquette = (weekId: string, ref: SlotRef) =>
@@ -70,15 +75,30 @@ export const isToRediscover = (stats: CookStats, id: string) => {
 
 /** Drag payloads between the recipe panel and the agenda. */
 export const DRAG_RECIPE = "application/x-kaddy-recipe";
-export const DRAG_SLOT = "application/x-kaddy-slot"; // a leftover: "tue.dinner"
+export const DRAG_SLOT = "application/x-kaddy-slot"; // a whole meal: "tue.dinner"
 export const DRAG_DISH = "application/x-kaddy-dish"; // one dish of a meal: "tue.dinner|1"
 
 
-/** Recipes whose title or an ingredient matches what is typed (accents ignored). */
+/**
+ * Recipes whose title or an ingredient matches what is typed (accents ignored), best first:
+ * title starting with it, then a title word starting with it, then title containing it, then
+ * ingredient only. Ties keep the order given (e.g. last cooked).
+ */
 export function matchRecipes(recipes: Recipe[], query: string) {
   const q = fold(query.trim());
   if (!q) return recipes;
-  return recipes.filter((r) => fold(r.title).includes(q) || r.ingredients.some((i) => fold(i.name).includes(q)));
+  const rank = (r: Recipe) => {
+    const t = fold(r.title);
+    if (t.startsWith(q)) return 0;
+    if (t.split(/[^a-z0-9]+/).some((w) => w.startsWith(q))) return 1;
+    if (t.includes(q)) return 2;
+    return r.ingredients.some((i) => fold(i.name).includes(q)) ? 3 : -1;
+  };
+  return recipes
+    .map((r) => ({ r, k: rank(r) }))
+    .filter((x) => x.k >= 0)
+    .sort((a, b) => a.k - b.k)
+    .map((x) => x.r);
 }
 
 /** Splits a title around the typed text, to underline the match. */

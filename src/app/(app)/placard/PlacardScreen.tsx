@@ -7,15 +7,26 @@ import { useHousehold, useHouseholdId } from "@/components/HouseholdProvider";
 import { useKaddy } from "@/components/KaddyProvider";
 import { Icon } from "@/components/icons/Icon";
 import { Bouton } from "@/components/ui/Bouton";
-import { AISLES, fullOrder, type AisleArt } from "@/lib/aisles";
-import { addToPantry, menuLine, pantryAisle, removeFromPantry, restorePantry, type PantryItem } from "@/lib/pantry";
+import { AislePicker } from "@/components/AislePicker";
+import { AISLE_BY_ID, AISLES, fullOrder, knownAisle, type AisleArt } from "@/lib/aisles";
+import { setIngredientAisle } from "@/lib/list";
+import {
+  addToPantry,
+  menuLine,
+  pantryAisle,
+  removeFromPantry,
+  restorePantry,
+  setPantryAisle,
+  type PantryItem,
+} from "@/lib/pantry";
 import { DESKTOP, useMediaQuery } from "@/lib/useMediaQuery";
 import { AddProduct } from "../kaddy/AddProduct";
 import { AisleIcon } from "../kaddy/KaddyScreen";
 import k from "../kaddy/kaddy.module.css";
 import styles from "./placard.module.css";
 
-type PantryAisle = { id: string; label: string; illustration: AisleArt | null; items: PantryItem[] };
+type PantryRow = PantryItem & { unclassified: boolean };
+type PantryAisle = { id: string; label: string; illustration: AisleArt | null; unclassified: boolean; items: PantryRow[] };
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n > 1 ? many : one}`;
 
@@ -36,20 +47,24 @@ export function PlacardScreen() {
 
   const aisles = useMemo<PantryAisle[]>(() => {
     if (!pantry) return [];
-    const byAisle = new Map<string, PantryItem[]>();
+    const byAisle = new Map<string, PantryRow[]>();
     for (const p of pantry.values()) {
-      const id = pantryAisle(p, own, catalog) ?? "autres";
-      byAisle.set(id, [...(byAisle.get(id) ?? []), p]);
+      const aisleId = knownAisle(pantryAisle(p, own, catalog));
+      // No aisle yet: « Autres », shown as « Ingrédients à classer » like Mon Kaddy.
+      const id = aisleId ?? "autres";
+      byAisle.set(id, [...(byAisle.get(id) ?? []), { ...p, unclassified: !aisleId }]);
     }
     return fullOrder(aisleOrder ?? [])
       .filter((id) => byAisle.has(id))
       .map((id) => {
         const aisle = AISLES.find((a) => a.id === id);
+        const items = byAisle.get(id)!.sort((a, b) => a.name.localeCompare(b.name, "fr", { sensitivity: "base" }));
         return {
           id,
           label: aisle?.label ?? id,
           illustration: aisle?.illustration ?? null,
-          items: byAisle.get(id)!.sort((a, b) => a.name.localeCompare(b.name, "fr", { sensitivity: "base" })),
+          unclassified: items.some((p) => p.unclassified),
+          items,
         };
       });
   }, [pantry, own, catalog, aisleOrder]);
@@ -60,6 +75,13 @@ export function PlacardScreen() {
     removeFromPantry(householdId, p.key);
     setRemoved((r) => [...r.filter((x) => x.key !== p.key), p]);
     setStatus(`${p.name} retiré du placard : il revient dans Mon Kaddy si le menu en a besoin.`);
+  }
+
+  /** The household's choice (Mon Kaddy follows it too), and the pantry entry's own aisle. */
+  function classify(p: PantryItem, aisleId: string) {
+    setIngredientAisle(householdId, p.key, p.name, aisleId);
+    setPantryAisle(householdId, p.key, aisleId);
+    setStatus(`${p.name} rangé dans le rayon ${AISLE_BY_ID.get(aisleId)?.label ?? aisleId}.`);
   }
 
   const header = (
@@ -100,8 +122,12 @@ export function PlacardScreen() {
         onPick={(p) => {
           addToPantry(householdId, p);
           setRemoved((r) => r.filter((x) => x.key !== p.key));
+          setStatus(
+            p.aisleId
+              ? `${p.name} rangé dans ton placard.`
+              : `${p.name} rangé dans ton placard, dans « Ingrédients à classer » : choisis-lui un rayon.`,
+          );
         }}
-        onAdded={(label) => setStatus(`${label} rangé dans ton placard.`)}
       />
 
       {heldThisWeek > 0 && !desktop && (
@@ -138,7 +164,7 @@ export function PlacardScreen() {
             <section key={a.id} className={k.aisle} aria-labelledby={`${uid}-${a.id}`}>
               <h2 id={`${uid}-${a.id}`} className={k.aisleHead} style={{ "--rayon": `var(--kd-aisle-${a.id})` } as React.CSSProperties}>
                 <AisleIcon aisle={a} />
-                <span className={k.aisleName}>{a.label}</span>
+                <span className={k.aisleName}>{a.unclassified ? "Ingrédients à classer" : a.label}</span>
                 <span className={k.aisleCount}>{a.items.length}</span>
               </h2>
               <ul className={k.rows}>
@@ -149,6 +175,7 @@ export function PlacardScreen() {
                       <span className={k.rowText}>
                         <span className={k.rowName}>{p.name}</span>
                         {use && <span className={desktop ? styles.rowMenu : k.rowSrc}>{menuLine(use)}</span>}
+                        {p.unclassified && <AislePicker name={p.name} onPick={(id) => classify(p, id)} />}
                       </span>
                       <button
                         type="button"

@@ -5,10 +5,10 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useHousehold, useHouseholdId } from "@/components/HouseholdProvider";
 import { Icon } from "@/components/icons/Icon";
+import { ListIcon } from "@/components/icons/ListIcon";
 import { useCatalog } from "@/lib/catalog";
 import { GROUPS, type GroupId } from "@/lib/foodGroups";
 import { aisleOf, useHouseholdIngredients } from "@/lib/ingredients";
-import { leftoverPeople } from "@/lib/kaddy";
 import { recipeArt } from "@/lib/recipeArt";
 import { DEFAULT_SERVINGS, useRecipes, type Recipe } from "@/lib/recipes";
 import { DESKTOP, useMediaQuery } from "@/lib/useMediaQuery";
@@ -35,9 +35,13 @@ import {
   relativeWeek,
   removeDish,
   setDishDone,
-  setSlot,
   setSlotDone,
   setSlotServings,
+  setLeftoverServings,
+  slotLeftovers,
+  isLeftover,
+  dishRecipeId,
+  onlyLeftovers,
   shiftWeek,
   slotIndex,
   slotKey,
@@ -59,11 +63,13 @@ import { ChooseSheet, SlotPicker } from "./MenuDialogs";
 import type { ShareMeal, ShareWeek } from "./menuImage";
 import { RecipesPanel } from "./RecipesPanel";
 import { ShareMenuButton } from "./ShareMenuButton";
-import { recipeGroups, shortSlot, slotEtiquette, sortedDishes } from "./menuModel";
+import { dishName, recipeGroups, shortSlot, slotEtiquette, sortedDishes } from "./menuModel";
 import styles from "./menu.module.css";
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const PANEL_KEY = "kaddy.menu.recettes";
+const VIEW_KEY = "kaddy.menu.vue";
+type MenuView = "calendrier" | "liste";
 /** Width of the Menu below which the Recettes panel floats over the week instead of narrowing it:
  *  room for 7 day columns of 100px + the meal labels (744px), the gap and the 240px panel. */
 const PANEL_ROOM = 1008;
@@ -84,6 +90,8 @@ export function MenuScreen() {
   const todayDay = DAYS.find((d) => isoDate(dateOf(thisWeek, d)) === today) ?? "mon";
   const [weekId, setWeekId] = useState(thisWeek);
   const [panelOpen, setPanelOpen] = useState(true);
+  // Desktop: the week as a calendar (7 day columns) or as a list (one row per day, midi | soir)
+  const [view, setView] = useState<MenuView>("calendrier");
   // Medium screens: the panel is a drawer over the week, opened on demand, hidden while a recipe is dragged out of it
   const screenRef = useRef<HTMLDivElement>(null);
   const [roomy, setRoomy] = useState(true);
@@ -92,14 +100,15 @@ export function MenuScreen() {
   const [picker, setPicker] = useState<string | null>(null); // desktop: slotKey of the open « Ajouter »
   const [choose, setChoose] = useState<{ ref: SlotRef | null } | null>(null); // mobile sheet
   const [placing, setPlacing] = useState<Dish | null>(null); // a recipe chosen without a meal
-  // « Déplacer… »: a leftover (no index) or one dish of a meal
-  const [moving, setMoving] = useState<{ ref: SlotRef; index?: number } | null>(null);
+  // « Déplacer… »: one dish of a meal (a leftover too)
+  const [moving, setMoving] = useState<{ ref: SlotRef; index: number } | null>(null);
   const [announce, setAnnounce] = useState("");
 
   useEffect(() => {
     // Restores the « Recettes » panel as it was left (open by default).
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (localStorage.getItem(PANEL_KEY) === "0") setPanelOpen(false);
+    if (localStorage.getItem(VIEW_KEY) === "liste") setView("liste");
   }, []);
   useEffect(() => {
     const el = screenRef.current;
@@ -133,6 +142,11 @@ export function MenuScreen() {
       return !o;
     });
   };
+  const chooseView = (v: MenuView) => {
+    setView(v);
+    setPicker(null);
+    localStorage.setItem(VIEW_KEY, v);
+  };
   const inlinePanel = desktop && roomy && panelOpen;
   const floatingPanel = desktop && !roomy && drawer;
 
@@ -140,9 +154,7 @@ export function MenuScreen() {
   const groups = useMemo(() => recipeGroups(recipes, catalog), [recipes, catalog]);
   const stats = useMemo(() => cookStats(weeks), [weeks]);
   const artOf = useCallback((r: Recipe) => recipeArt(r, catalog), [catalog]);
-  const week = weeks?.get(weekId);
-  const nextWeek = weeks?.get(shiftWeek(weekId, 1));
-  const people = useMemo(() => leftoverPeople(week, nextWeek), [week, nextWeek]);
+  const week = useMemo(() => weeks?.get(weekId), [weeks, weekId]);
   const titleOf = useCallback((id: string) => recipesById.get(id)?.title, [recipesById]);
   const filled = ALL_SLOTS.filter((r) => getSlot(week, r)).length;
 
@@ -155,18 +167,19 @@ export function MenuScreen() {
   // ---- Writes ----
   const addTo = (ref: SlotRef, dish: Dish, wk = weekId) => {
     addDish(householdId, wk, weeks?.get(wk), ref, dish);
-    const name = "name" in dish ? dish.name : (titleOf(dish.recipeId) ?? "");
+    const name = "name" in dish ? dish.name : (titleOf(dishRecipeId(dish)!) ?? "");
     say(`${name} ajouté : ${DAY_LABELS[ref.day]} ${ref.meal === "lunch" ? "midi" : "soir"}`);
   };
+  // a leftover joins the meal like a dish (a leftover and a dessert)
   const addLeftover = (ref: SlotRef, s: LeftoverSource) => {
-    setSlot(householdId, weekId, ref, { kind: "leftover", recipeId: s.recipeId, of: s.of, servings: DEFAULT_LEFTOVER_SERVINGS });
+    addDish(householdId, weekId, week, ref, { leftover: { recipeId: s.recipeId, of: s.of, servings: DEFAULT_LEFTOVER_SERVINGS } });
     say(`Reste de ${s.title} ajouté`);
   };
   const actionsFor = (ref: SlotRef): CellActions => ({
     onOpenRecipe: (id) => router.push(`/recettes/${id}?depuis=menu`),
     onToggleDish: (i) => {
       const s = getSlot(week, ref);
-      const done = s?.kind === "meal" ? !!mealDishes(s)[i]?.done : !!s?.done;
+      const done = !!(s && mealDishes(s)[i]?.done);
       setDishDone(householdId, weekId, week, ref, i, !done);
     },
     onMealDone: (done) => {
@@ -177,14 +190,20 @@ export function MenuScreen() {
     onAdd: () => (desktop ? setPicker(slotKey(ref)) : setChoose({ ref })),
     onRemoveDish: (i) => removeDish(householdId, weekId, week, ref, i),
     onClear: () => clearSlot(householdId, weekId, ref),
-    onServings: (n) => setSlotServings(householdId, weekId, ref, n),
+    onServings: (n) => setSlotServings(householdId, weekId, week, ref, n),
+    onLeftoverServings: (i, n) => setLeftoverServings(householdId, weekId, week, ref, i, n),
     onDropSlot: (from) => moveSlot(householdId, weekId, week, from, ref),
     onDropDish: (from, i) => moveDish(householdId, weekId, week, from, i, ref),
     onDropRecipe: (id) => addTo(ref, { recipeId: id }),
   });
 
-  // The dishes earlier in the week, most recent first; on Monday, last week's Sunday too.
+  // The dishes earlier in the week, most recent first; on Monday, last week's Sunday too. A leftover
+  // already in this meal is not offered again.
   const leftoverSourcesFor = (ref: SlotRef): LeftoverSource[] => {
+    const here = slotLeftovers(getSlot(week, ref)).map(({ leftover: l }) => `${l.of}|${l.recipeId}`);
+    return allLeftoverSources(ref).filter((src) => !here.includes(`${src.of}|${src.recipeId}`));
+  };
+  const allLeftoverSources = (ref: SlotRef): LeftoverSource[] => {
     const from = (wk: string, r: SlotRef, when: string): LeftoverSource[] =>
       recipeIdsOf(getSlot(weeks?.get(wk), r)).flatMap((id) => {
         const recipe = recipesById.get(id);
@@ -201,20 +220,6 @@ export function MenuScreen() {
     );
   };
 
-  const sourceLabelOf = (ref: SlotRef) => {
-    const s = getSlot(week, ref);
-    if (s?.kind !== "leftover") return null;
-    return shortSlot(parseSlotKey(s.of.includes("/") ? s.of.split("/")[1] : s.of));
-  };
-  const peopleOf = (ref: SlotRef) => {
-    const out = new Map<string, number>();
-    for (const id of recipeIdsOf(getSlot(week, ref))) {
-      const n = people.get(`${slotKey(ref)}|${id}`);
-      if (n) out.set(id, n);
-    }
-    return out;
-  };
-
   // ---- Summary ----
   const bilan: BilanData = useMemo(() => {
     const groupCounts = Object.fromEntries(GROUPS.map((g) => [g.id, 0])) as Record<GroupId, number>;
@@ -225,11 +230,11 @@ export function MenuScreen() {
     for (const ref of ALL_SLOTS) {
       const slot = getSlot(week, ref);
       if (!slot) continue;
-      if (slot.kind === "leftover") {
-        leftovers++;
-        continue;
-      }
       for (const dish of slot.dishes) {
+        if (isLeftover(dish)) {
+          leftovers++;
+          continue;
+        }
         if ("name" in dish) {
           meals.add(`nom:${dish.name.toLowerCase()}`);
           continue;
@@ -258,15 +263,19 @@ export function MenuScreen() {
   const tonight = getSlot(weeks?.get(thisWeek), tonightRef);
   const tonightIds = slotRecipeIds(tonight);
   const tonightGroups = GROUPS.map((g) => g.id).filter((g) => tonightIds.some((id) => groups.get(id)?.includes(g)));
-  const tonightMain = tonight?.kind === "meal" ? sortedDishes(tonight.dishes, recipesById).find(({ dish }) => "recipeId" in dish) : null;
-  const tonightRecipe = tonight?.kind === "leftover" ? tonight.recipeId : tonightMain ? (tonightMain.dish as { recipeId: string }).recipeId : null;
+  // the recipe « Ce soir » opens: the first cooked dish, else the first leftover
+  const tonightSorted = tonight ? sortedDishes(tonight.dishes, recipesById) : [];
+  const tonightMain = tonightSorted.find(({ dish }) => "recipeId" in dish) ?? tonightSorted.find(({ dish }) => isLeftover(dish));
+  const tonightRecipe = tonightMain ? dishRecipeId(tonightMain.dish) : null;
 
   // ---- Share picture ----
   const shareWeek: ShareWeek = useMemo(() => {
     const meal = (ref: SlotRef): ShareMeal => {
       const slot = getSlot(week, ref);
       if (!slot) return { kind: "empty" };
-      return { kind: slot.kind === "leftover" ? "leftover" : "dish", name: slotTitle(slot, titleOf) };
+      // a meal of leftovers only carries the picture's « Reste » pill: its names go without « Reste : »
+      if (onlyLeftovers(slot)) return { kind: "leftover", name: slot.dishes.map((d) => dishName(d, recipesById)).join(" + ") };
+      return { kind: "dish", name: slotTitle(slot, titleOf) };
     };
     return {
       subtitle: weekTitle(weekId),
@@ -282,7 +291,7 @@ export function MenuScreen() {
         };
       }),
     };
-  }, [week, weekId, titleOf, groups]);
+  }, [week, weekId, titleOf, groups, recipesById]);
 
   // ---- Mobile: day strip follows the scroll, tap scrolls to the day ----
   const [visibleDay, setVisibleDay] = useState<Day>(todayDay);
@@ -344,7 +353,24 @@ export function MenuScreen() {
     />
   );
 
-  const cell = (ref: SlotRef, layout: "desktop" | "mobile") => {
+  const viewSwitch = (
+    <div className={styles.viewSwitch} role="radiogroup" aria-label="Affichage du menu">
+      {(["calendrier", "liste"] as const).map((v) => {
+        const label = v === "calendrier" ? "Calendrier" : "Liste";
+        return (
+          <label key={v} className={styles.viewOption}>
+            <input type="radio" name="menu-vue" value={v} checked={view === v} aria-label={label} onChange={() => chooseView(v)} />
+            <span className={styles.viewIcon}>{v === "calendrier" ? <Icon name="menu" size={20} /> : <ListIcon size={20} />}</span>
+            <span className={styles.viewTip} aria-hidden="true">
+              {label}
+            </span>
+          </label>
+        );
+      })}
+    </div>
+  );
+
+  const cell = (ref: SlotRef, layout: "desktop" | "row" | "mobile") => {
     const key = slotKey(ref);
     return (
       <MealCell
@@ -357,17 +383,15 @@ export function MenuScreen() {
         recipesById={recipesById}
         groups={groups}
         defaultServings={defaultServings}
-        leftoverPeople={peopleOf(ref)}
-        sourceLabel={sourceLabelOf(ref)}
         picker={
-          layout === "desktop" && picker === key ? (
+          layout !== "mobile" && picker === key ? (
             <AddPicker
               etiquette={slotEtiquette(weekId, ref)}
               recipes={recipes ?? []}
               groups={groups}
               stats={stats}
               artOf={artOf}
-              leftovers={getSlot(week, ref) ? [] : leftoverSourcesFor(ref)}
+              leftovers={leftoverSourcesFor(ref)}
               onRecipe={(id) => {
                 setPicker(null);
                 addTo(ref, { recipeId: id });
@@ -427,6 +451,7 @@ export function MenuScreen() {
           {desktop && (
             <div className={styles.toolbar}>
               {weekNav}
+              {viewSwitch}
               {share}
               <button type="button" className={styles.toolButton} aria-pressed={roomy ? panelOpen : drawer} onClick={togglePanel}>
                 <Icon name="recettes" size={18} />
@@ -467,7 +492,47 @@ export function MenuScreen() {
           </div>
         )}
 
-        {desktop ? (
+        {desktop && view === "liste" ? (
+          <div className={styles.lineup} role="grid" aria-label={`Menu, ${weekTitle(weekId).toLowerCase()}`}>
+            <div role="row" className={styles.lineupHead}>
+              <span role="columnheader" className={styles.lineupCorner}>
+                <span className={styles.srOnly}>Jour</span>
+              </span>
+              {MEALS.map((meal) => (
+                <span key={meal} role="columnheader" className={styles.lineupMeal}>
+                  {meal === "lunch" ? "midi" : "soir"}
+                </span>
+              ))}
+            </div>
+            {DAYS.map((day) => {
+              const date = dateOf(weekId, day);
+              const isToday = isoDate(date) === today;
+              return (
+                <div key={day} role="row" className={`${styles.lineupRow} ${isToday ? styles.lineupToday : ""}`}>
+                  <span
+                    role="rowheader"
+                    className={styles.lineupDay}
+                    aria-label={`${capitalize(DAY_LABELS[day])} ${dayMonth.format(date)}${isToday ? ", aujourd’hui" : ""}`}
+                  >
+                    <span className={isToday ? styles.todayPill : undefined}>
+                      {DAY_LABELS[day].slice(0, 3)} {date.getDate()}
+                    </span>
+                  </span>
+                  {MEALS.map((meal) => (
+                    <div
+                      key={meal}
+                      role="gridcell"
+                      className={styles.lineupCell}
+                      aria-label={`${capitalize(DAY_LABELS[day])} ${meal === "lunch" ? "midi" : "soir"}`}
+                    >
+                      {cell({ day, meal }, "row")}
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        ) : desktop ? (
           <div className={styles.agendaWrap}>
           <div className={styles.agenda} role="grid" aria-label={`Menu, ${weekTitle(weekId).toLowerCase()}`}>
             <div role="row" className={styles.agendaHead}>
@@ -577,7 +642,7 @@ export function MenuScreen() {
               else setPlacing({ recipeId: r.id });
             }}
             leftovers={
-              chooseRef && !getSlot(week, chooseRef) && leftoverSourcesFor(chooseRef).length
+              chooseRef && leftoverSourcesFor(chooseRef).length
                 ? {
                     count: leftoverSourcesFor(chooseRef).length,
                     rows: (q) =>
@@ -638,13 +703,12 @@ export function MenuScreen() {
 
       {placing && (
         <SlotPicker
-          etiquette={"name" in placing ? placing.name : (titleOf(placing.recipeId) ?? "")}
+          etiquette={"name" in placing ? placing.name : (titleOf(dishRecipeId(placing)!) ?? "")}
           title="Pour quel repas ?"
           weekId={weekId}
           describe={(ref) => {
             const s = getSlot(week, ref);
             if (!s) return "libre";
-            if (s.kind === "leftover") return `remplace le reste`;
             return `avec ${slotTitle(s, titleOf)}`;
           }}
           onPick={(ref) => {
@@ -665,13 +729,15 @@ export function MenuScreen() {
           describe={(ref) => {
             const s = getSlot(week, ref);
             if (s?.done) return null;
-            // one dish joins the meal there; a leftover swaps places
-            if (moving.index != null) return !s ? "libre" : s.kind === "leftover" ? "remplace le reste" : `avec ${slotTitle(s, titleOf)}`;
-            return s ? `échanger avec ${slotTitle(s, titleOf)}` : "libre";
+            // a leftover never goes before (or on) the meal it comes from
+            const from = getSlot(week, moving.ref);
+            const dish = from ? mealDishes(from)[moving.index] : undefined;
+            if (dish && isLeftover(dish) && !dish.leftover.of.includes("/") && slotIndex(ref) <= slotIndex(parseSlotKey(dish.leftover.of))) return null;
+            // the dish joins the meal there
+            return !s ? "libre" : `avec ${slotTitle(s, titleOf)}`;
           }}
           onPick={(to) => {
-            if (moving.index != null) moveDish(householdId, weekId, week, moving.ref, moving.index, to);
-            else moveSlot(householdId, weekId, week, moving.ref, to);
+            moveDish(householdId, weekId, week, moving.ref, moving.index, to);
             setMoving(null);
           }}
           onClose={() => setMoving(null)}
