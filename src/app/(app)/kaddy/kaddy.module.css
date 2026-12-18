@@ -1431,6 +1431,7 @@
   padding: var(--kd-space-24);
   background: var(--kd-jaune-cta);
   color: var(--kd-encre);
+  view-transition-name: fete; /* above the aisles if one is still moving */
   animation: kd-fete-fond var(--kd-dur-state) var(--kd-ease-out);
 }
 
