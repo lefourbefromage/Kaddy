@@ -95,13 +95,16 @@ export function ShoppingScreen() {
   // Finished aisles sink to the bottom of the list, a beat after their last tick (and come back
   // up if a row is unticked). On opening, the list is sorted at once.
   const doneNow = (aisles ?? []).filter((a) => isDone(a, checked)).map((a) => a.id).join(" ");
+  const allDone = !!aisles && aisles.every((a) => isDone(a, checked));
   const [sunk, setSunk] = useState<string | null>(null);
-  if (aisles && sunk === null) setSunk(doneNow);
+  // On opening, and on the last tick of the list: at once. The celebration then covers the
+  // screen, and a view transition would draw the aisles above it.
+  if (aisles && sunk !== doneNow && (sunk === null || allDone)) setSunk(doneNow);
   useEffect(() => {
-    if (sunk === null || sunk === doneNow) return;
+    if (sunk === null || sunk === doneNow || allDone) return;
     const t = setTimeout(() => moveAisles(() => setSunk(doneNow)), SINK_DELAY);
     return () => clearTimeout(t);
-  }, [doneNow, sunk]);
+  }, [doneNow, sunk, allDone]);
   const ordered = useMemo(() => {
     if (!aisles) return null;
     const down = new Set(sunk?.split(" "));
