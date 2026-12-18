@@ -886,6 +886,61 @@
   to { opacity: 1; transform: translate(-50%, 0); }
 }
 
+/* ---- Shopping mode: « 1 nouvel article : Cotons-tiges · Voir » (same toast) ---- */
+/* above the « Terminer les courses » bar (no nav bar in shopping mode) */
+.toastShop {
+  bottom: calc(var(--kd-space-12) + var(--kd-bouton-l) + var(--kd-space-16) + var(--kd-space-12) + env(safe-area-inset-bottom));
+}
+
+/* violet would not show on the ink toast */
+.toast :focus-visible {
+  outline-color: var(--kd-lavande);
+}
+
+.toastClose {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--kd-target);
+  height: var(--kd-target);
+  border: 0;
+  border-radius: var(--kd-radius-pilule);
+  background: none;
+  color: var(--kd-blanc);
+  cursor: pointer;
+}
+
+/* a row that arrived while shopping: violet wash, bar on the left, « nouveau » tag */
+.checkRow[data-nouveau] {
+  background: var(--kd-brume);
+  animation: kd-nouveau var(--kd-dur-pulse) var(--kd-ease-out) 2;
+}
+
+.checkRow[data-nouveau]::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--kd-space-4);
+  background: var(--kd-violet);
+  pointer-events: none;
+}
+
+.newTag {
+  display: inline-block;
+  margin-left: var(--kd-space-8);
+  padding: var(--kd-space-2) var(--kd-space-8);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-lavande);
+  color: var(--kd-violet);
+  font: var(--kd-texte-xxs);
+  vertical-align: middle;
+}
+
+@keyframes kd-nouveau {
+  from { background: var(--kd-lavande); }
+  to { background: var(--kd-brume); }
+}
+
 /* ---- Au menu (panel / sheet) ---- */
 .auMenu {
   display: flex;
@@ -1603,7 +1658,8 @@
   }
 
   .row[data-rebond],
-  .toast {
+  .toast,
+  .checkRow[data-nouveau] {
     animation: none;
   }
 }

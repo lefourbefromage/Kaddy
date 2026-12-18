@@ -6,6 +6,7 @@ import { Highlight } from "@/components/Highlight";
 import { AISLE_BY_ID, aisleDot, knownAisle } from "@/lib/aisles";
 import type { Catalog } from "@/lib/catalog";
 import { aisleOf, type HouseholdIngredients } from "@/lib/ingredients";
+import { itemKeyOf } from "@/lib/kaddy";
 import { addExtra, searchProducts } from "@/lib/list";
 import { fold, keyOf } from "@/lib/normalize";
 import { formatQty } from "@/lib/recipes";
@@ -35,7 +36,8 @@ export function AddProduct({
   catalog: Catalog | null;
   own: HouseholdIngredients | null;
   placeholder: string;
-  onAdded?: (label: string) => void;
+  /** `itemKey`: the list row the product lands in (shopping mode does not alert on its own additions) */
+  onAdded?: (label: string, itemKey: string) => void;
   onPick?: (product: { name: string; key: string; aisleId: string | null }) => void;
   label?: string;
 }) {
@@ -72,7 +74,7 @@ export function AddProduct({
       aisleId,
       ...(fold(parsed.name) !== fold(o.name) ? { typed: parsed.name } : {}),
     });
-    onAdded?.(`${o.name}${parsed.qty ? ` (${formatQty(parsed.qty, parsed.unit)})` : ""}`);
+    onAdded?.(`${o.name}${parsed.qty ? ` (${formatQty(parsed.qty, parsed.unit)})` : ""}`, itemKeyOf(o.key, onPick ? null : parsed.unit));
     setText("");
     setOpen(false);
     setActive(0);
