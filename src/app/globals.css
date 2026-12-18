@@ -52,3 +52,10 @@ select {
   font: inherit;
   color: inherit;
 }
+
+/* Shopping mode: a finished aisle sinking to the bottom (document.startViewTransition,
+   skipped under reduced motion). */
+::view-transition-group(*) {
+  animation-duration: var(--kd-dur-focal);
+  animation-timing-function: var(--kd-ease-in-out);
+}
