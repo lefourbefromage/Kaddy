@@ -12,6 +12,9 @@ export type FoyerErrorCode =
   | "network"
   | "unknown";
 
+/** Refusals of the e-mail route handlers (src/app/api/emails). */
+export type EmailErrorCode = "unauthenticated" | "invalidEmail" | "tooMany" | "unknown";
+
 export type Invite = { code: string; expiresAt: string /* ISO */ };
 
 /** POST /api/foyers */

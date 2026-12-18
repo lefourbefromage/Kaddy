@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns="http://www.w3.org/1999/xhtml">
+<!--
+  Kaddy · e-mail « Vérification de l'adresse » (sendEmailVerification → /auth/action)
+  Objet : Confirme ton e-mail pour Kaddy
+  Maquette V2. Les clients mail ne lisent pas var(--kd-…) : les valeurs des tokens sont écrites en dur ici.
+  encre #1A2148 · encre-douce #5C5A74 · encre-discrete #6E6C84 · fond-page #FCFBF9 · fond-creux #F6F4F0
+  filet #E9E6E1 · jaune-cta #FEE031 · violet #5442D0 · lavande #E4DFFE
+  Variables : %LINK% (lien d'action), %EMAIL%.
+  En production, les images sont des PNG servis en https absolu (le WebP passe mal dans Outlook).
+-->
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="x-apple-disable-message-reformatting" />
+  <meta name="color-scheme" content="light" />
+  <meta name="supported-color-schemes" content="light" />
+  <title>Confirme ton e-mail pour Kaddy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    body { margin: 0; padding: 0; background: #FCFBF9; }
+    a { color: #5442D0; }
+    .btn:hover { background: #2A3266 !important; }
+    @media (max-width: 480px) {
+      .shell { padding: 16px 12px 32px !important; }
+      .hero-cell { padding: 24px 20px 0 !important; }
+      .hero-title { font-size: 28px !important; }
+      .body-cell { padding: 24px 20px !important; }
+      .foot-cell { padding: 0 20px 24px !important; }
+      .btn { display: block !important; text-align: center !important; }
+    }
+  </style>
+</head>
+<body style="margin:0; padding:0; background:#FCFBF9;">
+  <!-- Aperçu affiché dans la boîte de réception -->
+  <div style="display:none; max-height:0; overflow:hidden; mso-hide:all;">Un clic pour confirmer ton adresse, et ton compte est au complet.&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#FCFBF9;">
+    <tr>
+      <td class="shell" align="center" style="padding:32px 16px 48px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+
+          <!-- Logo -->
+          <tr>
+            <td style="padding:0 4px 20px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="vertical-align:middle;"><img src="../../public/illustrations/app-icon.webp" width="36" height="36" alt="" style="display:block; border-radius:10px;" /></td>
+                  <td style="vertical-align:middle; padding-left:10px; font-family:'Bricolage Grotesque', 'Segoe UI', Helvetica, Arial, sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em; color:#1A2148;">Kaddy</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Carte -->
+          <tr>
+            <td style="background:#FFFFFF; border:1px solid #E9E6E1; border-radius:24px; overflow:hidden;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+
+                <!-- Bandeau jaune -->
+                <tr>
+                  <td class="hero-cell" style="background:#FEE031; padding:32px 32px 0; border-radius:23px 23px 0 0;">
+                    <p style="margin:0 0 8px; font-family:'IBM Plex Mono', Consolas, 'Courier New', monospace; font-size:11px; font-weight:500; letter-spacing:0.06em; text-transform:uppercase; color:#1A2148;">Vérification</p>
+                    <h1 class="hero-title" style="margin:0; font-family:'Bricolage Grotesque', 'Segoe UI', Helvetica, Arial, sans-serif; font-size:34px; line-height:1.05; font-weight:600; letter-spacing:-0.03em; color:#1A2148;">Confirme ton e-mail, on garde ta place.</h1>
+                    <img src="../../public/illustrations/connexion-planifier.webp" width="240" height="160" alt="La mascotte de Kaddy relit sa liste, un crayon à la main" style="display:block; margin:12px 0 0 auto; width:240px; max-width:70%; height:auto;" />
+                  </td>
+                </tr>
+
+                <!-- Texte -->
+                <tr>
+                  <td class="body-cell" style="padding:32px; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:16px; line-height:1.5; font-weight:500; color:#1A2148;">
+                    <p style="margin:0 0 16px;">Bonjour,</p>
+                    <p style="margin:0 0 24px; color:#5C5A74;">Il reste une petite étape&nbsp;: confirmer que <strong style="color:#1A2148; font-weight:600;">%EMAIL%</strong> est bien ton adresse. C’est elle qui te permettra de retrouver ton compte si tu oublies ton mot de passe.</p>
+
+                    <!-- Bouton principal -->
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;">
+                      <tr>
+                        <td style="border-radius:999px; background:#1A2148;">
+                          <a class="btn" href="%LINK%" style="display:inline-block; padding:14px 28px; border-radius:999px; background:#1A2148; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:16px; line-height:20px; font-weight:600; color:#FFFFFF; text-decoration:none;">Confirmer mon e-mail&nbsp;&nbsp;<span style="color:#FEE031;">→</span></a>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <p style="margin:0 0 8px; font-size:14px; line-height:1.4; color:#6E6C84;">Tu peux l’ouvrir sur n’importe quel appareil&nbsp;: ton téléphone, ton ordinateur…</p>
+                  </td>
+                </tr>
+
+                <!-- Lien de secours -->
+                <tr>
+                  <td class="foot-cell" style="padding:0 32px 32px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td style="border-top:1px solid #E9E6E1; padding-top:20px; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:13px; line-height:1.4; color:#6E6C84;">
+                          Le bouton ne marche pas&nbsp;? Copie ce lien dans ton navigateur&nbsp;:<br />
+                          <a href="%LINK%" style="font-family:'IBM Plex Mono', Consolas, 'Courier New', monospace; font-size:12px; color:#5442D0; word-break:break-all;">%LINK%</a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+              </table>
+            </td>
+          </tr>
+
+          <!-- Pied -->
+          <tr>
+            <td style="padding:24px 8px 0; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:12px; line-height:1.4; color:#6E6C84; text-align:center;">
+              Tu n’as pas créé de compte Kaddy&nbsp;? Ignore cet e-mail.<br />
+              <span style="font-family:'IBM Plex Mono', Consolas, 'Courier New', monospace; font-size:11px; letter-spacing:0.06em; text-transform:uppercase;">Kaddy · le menu de la semaine, la liste qui suit</span>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

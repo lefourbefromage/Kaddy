@@ -32,6 +32,11 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Counters that limit the account e-mails (src/app/api/emails): server only.
+    match /emailLimits/{id} {
+      allow read, write: if false;
+    }
+
     // The signed-in account's own document. householdIds is written by the server only, and
     // activeHouseholdId must be one of the households of the token.
     match /users/{uid} {
