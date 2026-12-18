@@ -33,7 +33,7 @@ export function AislePicker({ name, onPick }: { name: string; onPick: (aisleId: 
   }, [open]);
 
   return (
-    <div ref={ref} className={styles.wrap}>
+    <div ref={ref} className={styles.wrap} data-aisle-picker={open ? "open" : ""}>
       <button
         ref={buttonRef}
         type="button"
