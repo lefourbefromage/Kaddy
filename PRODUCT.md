@@ -112,11 +112,11 @@ The catalogue only contains the household's own recipes. The list follows the me
   - **One account = one household, for now.** The data model already allows several households per account (a household switcher later); until then joining a second household is refused.
   - **Email verification:** done by the sign-up link itself (accounts created before it get a non-blocking verification link). A verified email is required only to change the email address.
   - **Forgotten password:** a link by email, valid 1 hour. The message is the same whether or not the address has an account.
-  - **Réglages › Mon foyer:** the household name (any member can rename it), « Personnes par repas » (the default people per meal, − N +, saved at once for the whole household; meals with their own number keep it), the members, the household code (share, new code), the account (email, change password, sign out) and "Quitter le foyer".
+  - **Réglages › Mon foyer:** the household name (any member can rename it), « Personnes par repas » (the default people per meal, − N +, saved at once for the whole household; meals with their own number keep it), the members, the household code (share, new code), « Partage » (share the recipes with the other households, off by default), the account (email, change password, sign out) and "Quitter le foyer".
   - **Leaving and removing:** any member can leave; only the owner can remove another member. Leaving deletes nothing for the others. When the last member leaves, the household and all its data are deleted. An owner who leaves hands the role to the oldest member.
-  - **Separate for each household:** everything, for now: recipes, menu, Mon Kaddy (list, ticks, off-menu items) and the aisle-order setting. This avoids one household editing another household's recipes.
+  - **Separate for each household:** everything, for now (except recipes a household chooses to share, see below): recipes, menu, Mon Kaddy (list, ticks, off-menu items) and the aisle-order setting. This avoids one household editing another household's recipes.
   - **One database for everyone:** a single database, each record tied to its household. This avoids one database per household and must scale as more households join.
-  - **Option for later:** share the catalogue, with each recipe editable only by the household that created it.
+  - **Sharing recipes** (18/12/2026): Réglages › Mon foyer has a checkbox « Partager les recettes du foyer avec les autres foyers », **unchecked by default**, any member can change it. While checked, the other households see the household's complete recipes in Recettes › « Recettes des autres foyers » (below the carnet, sorted alphabetically, following the search, minus those close to a recipe they already have), with « Ajouter », which copies the recipe (ingredients, steps, photo) into their carnet and opens it. The copy belongs to them; the original stays editable only by the household that created it. Unchecking stops the listing; copies already made stay.
   - Expected volume: a handful of test households.
   - Hosting, database and accounts must stay free (Firebase Spark, Vercel Hobby).
 - **Sync:** within a household, the menu, the list and the ticked items are kept in sync across devices. This is a priority.
@@ -147,7 +147,6 @@ The catalogue only contains the household's own recipes. The list follows the me
 - **Planning horizon:** Mon Kaddy shows the current week; future weeks are planned in the Menu.
 - **Recipe photos** are stored in Firestore, under the household (a thumbnail in the recipe, the full picture in `recipePhotos/`; see `docs/data-model.md`).
 - **Open questions:**
-  - whether to share the catalogue later (creator-only editing);
   - the household's default number of people: fixed at 4, or a household setting;
   - several households per account: when, and how to switch between them;
   - deleting one's account (needed before opening Kaddy beyond testers).
