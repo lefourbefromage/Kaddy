@@ -6,7 +6,8 @@ import styles from "./AuthFrame.module.css";
 
 type Card = { src: string; animated?: string; top: string; bottom: string };
 
-// `animated`: 4 s loop played only while the card is active; `src` is its first frame.
+// `animated`: loop played only while the card is active (4 s for Planifier, 2 s for Simplifier,
+// 1.7 s for Cuisiner, repeated until the next card); `src` is its first frame.
 const CARDS: Card[] = [
   {
     src: "/illustrations/connexion-planifier-fixe.webp",
@@ -14,8 +15,18 @@ const CARDS: Card[] = [
     top: "Planifier",
     bottom: "le menu",
   },
-  { src: "/illustrations/connexion-simplifier.webp", top: "Simplifier", bottom: "les courses" },
-  { src: "/illustrations/connexion-cuisiner.webp", top: "Cuisiner", bottom: "sereinement" },
+  {
+    src: "/illustrations/connexion-simplifier-fixe.webp",
+    animated: "/illustrations/connexion-simplifier-anime.webp",
+    top: "Simplifier",
+    bottom: "les courses",
+  },
+  {
+    src: "/illustrations/connexion-cuisiner-fixe.webp",
+    animated: "/illustrations/connexion-cuisiner-anime.webp",
+    top: "Cuisiner",
+    bottom: "sereinement",
+  },
 ];
 const STEP_MS = 4000;
 
