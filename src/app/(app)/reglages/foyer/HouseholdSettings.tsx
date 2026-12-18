@@ -9,6 +9,7 @@ import { DEFAULT_SERVINGS } from "@/lib/recipes";
 import { refreshMembership, removeMember, renewCode } from "@/lib/householdApi";
 import type { FoyerErrorCode } from "@/lib/foyerTypes";
 import { sendResetLink, signOutAccount } from "@/lib/auth";
+import { setSharesRecipes, useSharesRecipes } from "@/lib/sharing";
 import { useHousehold, useHouseholdId } from "@/components/HouseholdProvider";
 import { InviteCode } from "@/components/foyer/InviteCode";
 import { Icon } from "@/components/icons/Icon";
@@ -42,6 +43,7 @@ export function HouseholdSettings() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<FoyerErrorCode | null>(null);
   const [resetSent, setResetSent] = useState(false);
+  const sharesRecipes = useSharesRecipes(householdId);
 
   useEffect(
     () =>
@@ -215,6 +217,30 @@ export function HouseholdSettings() {
             {renewing ? "Création du code…" : "Créer un code foyer"}
           </Bouton>
         )}
+      </section>
+
+      <section className={styles.section} aria-labelledby="partage-titre">
+        <h2 id="partage-titre" className={styles.eyebrow}>
+          Partage
+        </h2>
+        <label className={styles.check}>
+          <input
+            type="checkbox"
+            className={styles.checkInput}
+            checked={sharesRecipes ?? false}
+            disabled={sharesRecipes === null}
+            onChange={(e) => setSharesRecipes(householdId, e.target.checked)}
+            aria-describedby="partage-note"
+          />
+          <span className={styles.checkBox} aria-hidden="true">
+            <Icon name="coche" size={16} />
+          </span>
+          Partager les recettes du foyer avec les autres foyers
+        </label>
+        <p id="partage-note" className={styles.note}>
+          Les autres foyers voient les recettes de ton foyer dans « Recettes des autres foyers » et peuvent en ajouter une copie à
+          leur carnet. Ils ne peuvent pas modifier les tiennes.
+        </p>
       </section>
 
       {error && (
