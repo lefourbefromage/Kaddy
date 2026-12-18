@@ -55,6 +55,10 @@ export const addToPantry = (householdId: string, p: { key: string; name: string;
 export const removeFromPantry = (householdId: string, key: string) =>
   deleteDoc(doc(pantryOf(householdId), key)).catch((e) => console.error("removeFromPantry", e));
 
+/** « Choisir un rayon » on a pantry product: kept with it, so « Remettre » and the list agree. */
+export const setPantryAisle = (householdId: string, key: string, aisleId: string) =>
+  updateDoc(doc(pantryOf(householdId), key), { aisleId }).catch((e) => console.error("setPantryAisle", e));
+
 /** Puts back products taken out of the pantry (« Remettre »), with their first date. */
 export function restorePantry(householdId: string, items: PantryItem[]) {
   const batch = writeBatch(db);
