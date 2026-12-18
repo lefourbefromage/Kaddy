@@ -1,12 +1,12 @@
 import type { DecodedIdToken } from "firebase-admin/auth";
-import type { FoyerErrorCode } from "@/lib/foyerTypes";
+import type { EmailErrorCode, FoyerErrorCode } from "@/lib/foyerTypes";
 import { adminAuth } from "./admin";
 
 /** A refusal with its HTTP status; the route answers `{ error: code }`. */
 export class ApiError extends Error {
   constructor(
     readonly status: number,
-    readonly code: FoyerErrorCode,
+    readonly code: FoyerErrorCode | EmailErrorCode,
   ) {
     super(code);
   }
@@ -37,7 +37,7 @@ export async function respond(run: () => Promise<unknown>): Promise<Response> {
     return Response.json(body ?? { ok: true }, { headers });
   } catch (e) {
     if (e instanceof ApiError) return Response.json({ error: e.code }, { status: e.status, headers });
-    console.error("[api/foyers]", e);
+    console.error("[api]", e);
     return Response.json({ error: "unknown" }, { status: 500, headers });
   }
 }

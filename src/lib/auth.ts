@@ -8,9 +8,6 @@ import {
   deleteUser,
   getAdditionalUserInfo,
   isSignInWithEmailLink,
-  sendEmailVerification,
-  sendPasswordResetEmail,
-  sendSignInLinkToEmail,
   setPersistence,
   signInWithEmailAndPassword,
   signInWithEmailLink,
@@ -71,15 +68,25 @@ function errorKind(e: unknown): AuthError {
 }
 
 /**
- * The links of the emails come back to Kaddy's /auth/action, with `next` the page to open afterwards.
- * The free plan refuses a custom action URL in the email templates (EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED),
- * so the link goes through Firebase's page, and handleCodeInApp makes that page hand the code over
- * (?mode=&oobCode=) instead of using it. It comes back to the address the email was sent from.
+ * The account e-mails are sent by Kaddy (src/app/api/emails, Resend), in its own design: Firebase's
+ * templates cannot be redesigned. Their links open Kaddy directly (/auth/action, /inscription/finaliser).
+ * `token`: the signed-in account's ID token, for the routes that need one.
  */
-const continueTo = (next: string) => ({
-  url: `${window.location.origin}/auth/action?next=${encodeURIComponent(next)}`,
-  handleCodeInApp: true,
-});
+async function sendAccountEmail(path: string, body: object, token?: string): Promise<AuthError | null> {
+  try {
+    const res = await fetch(path, {
+      method: "POST",
+      headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(body),
+      cache: "no-store",
+    });
+    if (res.ok) return null;
+    const { error } = await res.json().catch(() => ({ error: "unknown" }));
+    return error === "tooMany" || error === "invalidEmail" ? error : "unknown";
+  } catch {
+    return navigator.onLine ? "unknown" : "network";
+  }
+}
 
 /** Signs in. Resolves to null on success, or the error kind. */
 export async function signIn(email: string, password: string, remember: boolean): Promise<AuthError | null> {
@@ -103,13 +110,9 @@ const SIGNUP_EMAIL_KEY = "kaddy.inscription.email";
  * The address is kept on this device so the link opens without typing it again.
  */
 export async function sendSignUpLink(email: string, next: string): Promise<AuthError | null> {
-  try {
-    await sendSignInLinkToEmail(auth, email.trim(), { url: `${window.location.origin}${next}`, handleCodeInApp: true });
-    window.localStorage.setItem(SIGNUP_EMAIL_KEY, email.trim());
-    return null;
-  } catch (e) {
-    return errorKind(e);
-  }
+  const error = await sendAccountEmail("/api/emails/inscription", { email: email.trim(), next });
+  if (!error) window.localStorage.setItem(SIGNUP_EMAIL_KEY, email.trim());
+  return error;
 }
 
 /** Whether the current page was opened from a sign-up link. */
@@ -158,7 +161,10 @@ export async function signUp(firstName: string, email: string, password: string)
     const { user } = await createUserWithEmailAndPassword(auth, email.trim(), password);
     await updateProfile(user, { displayName: firstName.trim() });
     // The account works without it: a failed send is offered again on /verifier-email.
-    sendEmailVerification(user, continueTo("/")).catch((e) => console.error("sendEmailVerification", e));
+    user
+      .getIdToken()
+      .then((token) => sendAccountEmail("/api/emails/verification", {}, token))
+      .then((error) => error && console.error("verification e-mail", error));
     return null;
   } catch (e) {
     return errorKind(e);
@@ -170,8 +176,7 @@ export async function resendVerification(): Promise<AuthError | null> {
   const user = auth.currentUser;
   if (!user) return "unknown";
   try {
-    await sendEmailVerification(user, continueTo("/"));
-    return null;
+    return await sendAccountEmail("/api/emails/verification", {}, await user.getIdToken());
   } catch (e) {
     return errorKind(e);
   }
@@ -194,17 +199,9 @@ export async function discardNewAccount(): Promise<AuthError | null> {
 
 /**
  * Sends the reset link. Resolves to null whether or not an account exists for this address
- * (Firebase answers the same with email enumeration protection on).
+ * (the route answers the same either way: email enumeration protection).
  */
-export async function sendResetLink(email: string): Promise<AuthError | null> {
-  try {
-    await sendPasswordResetEmail(auth, email.trim(), continueTo(`/connexion?email=${encodeURIComponent(email.trim())}`));
-    return null;
-  } catch (e) {
-    const kind = errorKind(e);
-    return kind === "bad" ? null : kind;
-  }
-}
+export const sendResetLink = (email: string) => sendAccountEmail("/api/emails/mot-de-passe", { email: email.trim() });
 
 // ---- Links of the emails, opened on /auth/action ----
 

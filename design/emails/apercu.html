@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8" /><title>Kaddy · e-mails de connexion (maquettes)</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  body { margin: 0; padding: 40px; background: #F6F4F0; font-family: Figtree, sans-serif; color: #1A2148; }
+  h1 { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.03em; font-size: 34px; margin: 0 0 8px; }
+  .lede { color: #5C5A74; margin: 0 0 32px; }
+  .col { margin-bottom: 56px; }
+  h2 { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.03em; font-size: 22px; margin: 0 0 4px; }
+  .meta { margin: 0; font-size: 14px; } .meta span { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #6E6C84; margin-right: 6px; }
+  .note { margin: 4px 0 16px; font-size: 13px; color: #6E6C84; }
+  .frames { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+  figure { margin: 0; } figcaption { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6E6C84; margin-bottom: 6px; }
+  iframe { border: 1px solid #E9E6E1; border-radius: 12px; background: #FCFBF9; display: block; }
+</style></head><body>
+<h1>E-mails de connexion</h1>
+<p class="lede">Maquettes V2 avec des valeurs d’exemple. Sources&nbsp;: inscription.html, verification.html, mot-de-passe.html.</p>
+<section class="col">
+  <h2>Lien d’inscription</h2>
+  <p class="meta"><span>Objet</span> Ton lien pour créer ton compte Kaddy</p>
+  <p class="note">Envoyé par Firebase, aucun modèle modifiable</p>
+  <div class="frames">
+    <figure><figcaption>600 px</figcaption><iframe title="Lien d’inscription, 600 px" width="600" height="900" srcdoc="<!DOCTYPE html>
+<html lang=&quot;fr&quot; xmlns=&quot;http://www.w3.org/1999/xhtml&quot;>
+<!--
+  Kaddy · e-mail « Lien d'inscription » (sendSignInLinkToEmail → /inscription/finaliser)
+  Objet : Ton lien pour créer ton compte Kaddy
+  Maquette V2. Les clients mail ne lisent pas var(--kd-…) : les valeurs des tokens sont écrites en dur ici.
+  encre #1A2148 · encre-douce #5C5A74 · encre-discrete #6E6C84 · fond-page #FCFBF9 · fond-creux #F6F4F0
+  filet #E9E6E1 · jaune-cta #FEE031 · violet #5442D0 · lavande #E4DFFE
+  Variables : https://kaddy.app/auth/action?mode=signIn&amp;oobCode=Xk29fQ7pLm3aZ81&amp;continueUrl=%2Finscription%2Ffinaliser (lien d'action), camille@exemple.fr, K7Q2-9F (code foyer, bloc à retirer s'il n'y en a pas).
+  En production, les images sont des PNG servis en https absolu (le WebP passe mal dans Outlook).
+-->
+<head>
+  <meta charset=&quot;utf-8&quot; />
+  <meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot; />
+  <meta name=&quot;x-apple-disable-message-reformatting&quot; />
+  <meta name=&quot;color-scheme&quot; content=&quot;light&quot; />
+  <meta name=&quot;supported-color-schemes&quot; content=&quot;light&quot; />
+  <title>Ton lien pour créer ton compte Kaddy</title>
+  <link href=&quot;https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&amp;family=Figtree:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap&quot; rel=&quot;stylesheet&quot; />
+  <style>
+    body { margin: 0; padding: 0; background: #FCFBF9; }
+    a { color: #5442D0; }
+    .btn:hover { background: #2A3266 !important; }
+    @media (max-width: 480px) {
+      .shell { padding: 16px 12px 32px !important; }
+      .hero-cell { padding: 24px 20px 0 !important; }
+      .hero-title { font-size: 28px !important; }
+      .body-cell { padding: 24px 20px !important; }
+      .foot-cell { padding: 0 20px 24px !important; }
+      .btn { display: block !important; text-align: center !important; }
+    }
+  </style>
+</head>
+<body style=&quot;margin:0; padding:0; background:#FCFBF9;&quot;>
+  <!-- Aperçu affiché dans la boîte de réception -->
+  <div style=&quot;display:none; max-height:0; overflow:hidden; mso-hide:all;&quot;>Un clic, ton prénom, un mot de passe&amp;nbsp;: ton compte est prêt.&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;</div>
+
+  <table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;background:#FCFBF9;&quot;>
+    <tr>
+      <td class=&quot;shell&quot; align=&quot;center&quot; style=&quot;padding:32px 16px 48px;&quot;>
+        <table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;max-width:560px;&quot;>
+
+          <!-- Logo -->
+          <tr>
+            <td style=&quot;padding:0 4px 20px;&quot;>
+              <table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;>
+                <tr>
+                  <td style=&quot;vertical-align:middle;&quot;><img src=&quot;../../public/illustrations/app-icon.webp&quot; width=&quot;36&quot; height=&quot;36&quot; alt=&quot;&quot; style=&quot;display:block; border-radius:10px;&quot; /></td>
+                  <td style=&quot;vertical-align:middle; padding-left:10px; font-family:'Bricolage Grotesque', 'Segoe UI', Helvetica, Arial, sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em; color:#1A2148;&quot;>Kaddy</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Carte -->
+          <tr>
+            <td style=&quot;background:#FFFFFF; border:1px solid #E9E6E1; border-radius:24px; overflow:hidden;&quot;>
+              <table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;>
+
+                <!-- Bandeau jaune -->
+                <tr>
+                  <td class=&quot;hero-cell&quot; style=&quot;background:#FEE031; padding:32px 32px 0; border-radius:23px 23px 0 0;&quot;>
+                    <p style=&quot;margin:0 0 8px; font-family:'IBM Plex Mono', Consolas, 'Courier New', monospace; font-size:11px; font-weight:500; letter-spacing:0.06em; text-transform:uppercase; color:#1A2148;&quot;>Création de compte</p>
+                    <h1 class=&quot;hero-title&quot; style=&quot;margin:0; font-family:'Bricolage Grotesque', 'Segoe UI', Helvetica, Arial, sans-serif; font-size:34px; line-height:1.05; font-weight:600; letter-spacing:-0.03em; color:#1A2148;&quot;>Plus qu’un clic et on passe à table.</h1>
+                    <img src=&quot;../../public/illustrations/connexion-simplifier.webp&quot; width=&quot;240&quot; height=&quot;160&quot; alt=&quot;La mascotte de Kaddy pousse un caddie rempli de légumes&quot; style=&quot;display:block; margin:12px 0 0 auto; width:240px; max-width:70%; height:auto;&quot; />
+                  </td>
+                </tr>
+
+                <!-- Texte -->
+                <tr>
+                  <td class=&quot;body-cell&quot; style=&quot;padding:32px; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:16px; line-height:1.5; font-weight:500; color:#1A2148;&quot;>
+                    <p style=&quot;margin:0 0 16px;&quot;>Bonjour,</p>
+                    <p style=&quot;margin:0 0 24px; color:#5C5A74;&quot;>Tu as demandé à créer un compte Kaddy avec <strong style=&quot;color:#1A2148; font-weight:600;&quot;>camille@exemple.fr</strong>. Ouvre ce lien pour le finaliser&amp;nbsp;: ton prénom, ton mot de passe, et c’est parti.</p>
+
+                    <!-- Code foyer : seulement s'il a été saisi à l'inscription -->
+                    <table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;margin:0 0 24px;&quot;>
+                      <tr>
+                        <td style=&quot;background:#F4F1FD; border-radius:12px; padding:14px 16px;&quot;>
+                          <p style=&quot;margin:0; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:14px; line-height:1.4; color:#5C5A74;&quot;>Tu rejoindras le foyer du code
+                            <span style=&quot;font-family:'IBM Plex Mono', Consolas, 'Courier New', monospace; font-size:15px; font-weight:500; letter-spacing:0.04em; color:#5442D0; white-space:nowrap;&quot;>K7Q2-9F</span></p>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <!-- Bouton principal -->
+                    <table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;margin:0 0 24px;&quot;>
+                      <tr>
+                        <td style=&quot;border-radius:999px; background:#1A2148;&quot;>
+                          <a class=&quot;btn&quot; href=&quot;https://kaddy.app/auth/action?mode=signIn&amp;oobCode=Xk29fQ7pLm3aZ81&amp;continueUrl=%2Finscription%2Ffinaliser&quot; style=&quot;display:inline-block; padding:14px 28px; border-radius:999px; background:#1A2148; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:16px; line-height:20px; font-weight:600; color:#FFFFFF; text-decoration:none;&quot;>Finaliser mon compte&amp;nbsp;&amp;nbsp;<span style=&quot;color:#FEE031;&quot;>→</span></a>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <p style=&quot;margin:0 0 8px; font-size:14px; line-height:1.4; color:#6E6C84;&quot;>Le lien reste valable 1&amp;nbsp;heure. Ouvre-le sur l’appareil qui a fait la demande&amp;nbsp;; ailleurs, Kaddy te redemandera ton e-mail.</p>
+                  </td>
+                </tr>
+
+                <!-- Lien de secours -->
+                <tr>
+                  <td class=&quot;foot-cell&quot; style=&quot;padding:0 32px 32px;&quot;>
+                    <table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;>
+                      <tr>
+                        <td style=&quot;border-top:1px solid #E9E6E1; padding-top:20px; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:13px; line-height:1.4; color:#6E6C84;&quot;>
+                          Le bouton ne marche pas&amp;nbsp;? Copie ce lien dans ton navigateur&amp;nbsp;:<br />
+                          <a href=&quot;https://kaddy.app/auth/action?mode=signIn&amp;oobCode=Xk29fQ7pLm3aZ81&amp;continueUrl=%2Finscription%2Ffinaliser&quot; style=&quot;font-family:'IBM Plex Mono', Consolas, 'Courier New', monospace; font-size:12px; color:#5442D0; word-break:break-all;&quot;>https://kaddy.app/auth/action?mode=signIn&amp;oobCode=Xk29fQ7pLm3aZ81&amp;continueUrl=%2Finscription%2Ffinaliser</a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+              </table>
+            </td>
+          </tr>
+
+          <!-- Pied -->
+          <tr>
+            <td style=&quot;padding:24px 8px 0; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:12px; line-height:1.4; color:#6E6C84; text-align:center;&quot;>
+              Tu n’as rien demandé&amp;nbsp;? Ignore cet e-mail&amp;nbsp;: aucun compte ne sera créé.<br />
+              <span style=&quot;font-family:'IBM Plex Mono', Consolas, 'Courier New', monospace; font-size:11px; letter-spacing:0.06em; text-transform:uppercase;&quot;>Kaddy · le menu de la semaine, la liste qui suit</span>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+"></iframe></figure>
+    <figure><figcaption>375 px</figcaption><iframe title="Lien d’inscription, 375 px" width="375" height="900" srcdoc="<!DOCTYPE html>
+<html lang=&quot;fr&quot; xmlns=&quot;http://www.w3.org/1999/xhtml&quot;>
+<!--
+  Kaddy · e-mail « Lien d'inscription » (sendSignInLinkToEmail → /inscription/finaliser)
+  Objet : Ton lien pour créer ton compte Kaddy
+  Maquette V2. Les clients mail ne lisent pas var(--kd-…) : les valeurs des tokens sont écrites en dur ici.
+  encre #1A2148 · encre-douce #5C5A74 · encre-discrete #6E6C84 · fond-page #FCFBF9 · fond-creux #F6F4F0
+  filet #E9E6E1 · jaune-cta #FEE031 · violet #5442D0 · lavande #E4DFFE
+  Variables : https://kaddy.app/auth/action?mode=signIn&amp;oobCode=Xk29fQ7pLm3aZ81&amp;continueUrl=%2Finscription%2Ffinaliser (lien d'action), camille@exemple.fr, K7Q2-9F (code foyer, bloc à retirer s'il n'y en a pas).
+  En production, les images sont des PNG servis en https absolu (le WebP passe mal dans Outlook).
+-->
+<head>
+  <meta charset=&quot;utf-8&quot; />
+  <meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot; />
+  <meta name=&quot;x-apple-disable-message-reformatting&quot; />
+  <meta name=&quot;color-scheme&quot; content=&quot;light&quot; />
+  <meta name=&quot;supported-color-schemes&quot; content=&quot;light&quot; />
+  <title>Ton lien pour créer ton compte Kaddy</title>
+  <link href=&quot;https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&amp;family=Figtree:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap&quot; rel=&quot;stylesheet&quot; />
+  <style>
+    body { margin: 0; padding: 0; background: #FCFBF9; }
+    a { color: #5442D0; }
+    .btn:hover { background: #2A3266 !important; }
+    @media (max-width: 480px) {
+      .shell { padding: 16px 12px 32px !important; }
+      .hero-cell { padding: 24px 20px 0 !important; }
+      .hero-title { font-size: 28px !important; }
+      .body-cell { padding: 24px 20px !important; }
+      .foot-cell { padding: 0 20px 24px !important; }
+      .btn { display: block !important; text-align: center !important; }
+    }
+  </style>
+</head>
+<body style=&quot;margin:0; padding:0; background:#FCFBF9;&quot;>
+  <!-- Aperçu affiché dans la boîte de réception -->
+  <div style=&quot;display:none; max-height:0; overflow:hidden; mso-hide:all;&quot;>Un clic, ton prénom, un mot de passe&amp;nbsp;: ton compte est prêt.&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;</div>
+
+  <table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;background:#FCFBF9;&quot;>
+    <tr>
+      <td class=&quot;shell&quot; align=&quot;center&quot; style=&quot;padding:32px 16px 48px;&quot;>
+        <table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;max-width:560px;&quot;>
+
+          <!-- Logo -->
+          <tr>
+            <td style=&quot;padding:0 4px 20px;&quot;>
+              <table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;>
+                <tr>
+                  <td style=&quot;vertical-align:middle;&quot;><img src=&quot;../../public/illustrations/app-icon.webp&quot; width=&quot;36&quot; height=&quot;36&quot; alt=&quot;&quot; style=&quot;display:block; border-radius:10px;&quot; /></td>
+                  <td style=&quot;vertical-align:middle; padding-left:10px; font-family:'Bricolage Grotesque', 'Segoe UI', Helvetica, Arial, sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em; color:#1A2148;&quot;>Kaddy</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Carte -->
+          <tr>
+            <td style=&quot;background:#FFFFFF; border:1px solid #E9E6E1; border-radius:24px; overflow:hidden;&quot;>
+              <table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;>
+
+                <!-- Bandeau jaune -->
+                <tr>
+                  <td class=&quot;hero-cell&quot; style=&quot;background:#FEE031; padding:32px 32px 0; border-radius:23px 23px 0 0;&quot;>
+                    <p style=&quot;margin:0 0 8px; font-family:'IBM Plex Mono', Consolas, 'Courier New', monospace; font-size:11px; font-weight:500; letter-spacing:0.06em; text-transform:uppercase; color:#1A2148;&quot;>Création de compte</p>
+                    <h1 class=&quot;hero-title&quot; style=&quot;margin:0; font-family:'Bricolage Grotesque', 'Segoe UI', Helvetica, Arial, sans-serif; font-size:34px; line-height:1.05; font-weight:600; letter-spacing:-0.03em; color:#1A2148;&quot;>Plus qu’un clic et on passe à table.</h1>
+                    <img src=&quot;../../public/illustrations/connexion-simplifier.webp&quot; width=&quot;240&quot; height=&quot;160&quot; alt=&quot;La mascotte de Kaddy pousse un caddie rempli de légumes&quot; style=&quot;display:block; margin:12px 0 0 auto; width:240px; max-width:70%; height:auto;&quot; />
+                  </td>
+                </tr>
+
+                <!-- Texte -->
+                <tr>
+                  <td class=&quot;body-cell&quot; style=&quot;padding:32px; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:16px; line-height:1.5; font-weight:500; color:#1A2148;&quot;>
+                    <p style=&quot;margin:0 0 16px;&quot;>Bonjour,</p>
+                    <p style=&quot;margin:0 0 24px; color:#5C5A74;&quot;>Tu as demandé à créer un compte Kaddy avec <strong style=&quot;color:#1A2148; font-weight:600;&quot;>camille@exemple.fr</strong>. Ouvre ce lien pour le finaliser&amp;nbsp;: ton prénom, ton mot de passe, et c’est parti.</p>
+
+                    <!-- Code foyer : seulement s'il a été saisi à l'inscription -->
+                    <table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;margin:0 0 24px;&quot;>
+                      <tr>
+                        <td style=&quot;background:#F4F1FD; border-radius:12px; padding:14px 16px;&quot;>
+                          <p style=&quot;margin:0; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:14px; line-height:1.4; color:#5C5A74;&quot;>Tu rejoindras le foyer du code
+                            <span style=&quot;font-family:'IBM Plex Mono', Consolas, 'Courier New', monospace; font-size:15px; font-weight:500; letter-spacing:0.04em; color:#5442D0; white-space:nowrap;&quot;>K7Q2-9F</span></p>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <!-- Bouton principal -->
+                    <table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;margin:0 0 24px;&quot;>
+                      <tr>
+                        <td style=&quot;border-radius:999px; background:#1A2148;&quot;>
+                          <a class=&quot;btn&quot; href=&quot;https://kaddy.app/auth/action?mode=signIn&amp;oobCode=Xk29fQ7pLm3aZ81&amp;continueUrl=%2Finscription%2Ffinaliser&quot; style=&quot;display:inline-block; padding:14px 28px; border-radius:999px; background:#1A2148; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:16px; line-height:20px; font-weight:600; color:#FFFFFF; text-decoration:none;&quot;>Finaliser mon compte&amp;nbsp;&amp;nbsp;<span style=&quot;color:#FEE031;&quot;>→</span></a>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <p style=&quot;margin:0 0 8px; font-size:14px; line-height:1.4; color:#6E6C84;&quot;>Le lien reste valable 1&amp;nbsp;heure. Ouvre-le sur l’appareil qui a fait la demande&amp;nbsp;; ailleurs, Kaddy te redemandera ton e-mail.</p>
+                  </td>
+                </tr>
+
+                <!-- Lien de secours -->
+                <tr>
+                  <td class=&quot;foot-cell&quot; style=&quot;padding:0 32px 32px;&quot;>
+                    <table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;>
+                      <tr>
+                        <td style=&quot;border-top:1px solid #E9E6E1; padding-top:20px; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:13px; line-height:1.4; color:#6E6C84;&quot;>
+                          Le bouton ne marche pas&amp;nbsp;? Copie ce lien dans ton navigateur&amp;nbsp;:<br />
+                          <a href=&quot;https://kaddy.app/auth/action?mode=signIn&amp;oobCode=Xk29fQ7pLm3aZ81&amp;continueUrl=%2Finscription%2Ffinaliser&quot; style=&quot;font-family:'IBM Plex Mono', Consolas, 'Courier New', monospace; font-size:12px; color:#5442D0; word-break:break-all;&quot;>https://kaddy.app/auth/action?mode=signIn&amp;oobCode=Xk29fQ7pLm3aZ81&amp;continueUrl=%2Finscription%2Ffinaliser</a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+              </table>
+            </td>
+          </tr>
+
+          <!-- Pied -->
+          <tr>
+            <td style=&quot;padding:24px 8px 0; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:12px; line-height:1.4; color:#6E6C84; text-align:center;&quot;>
+              Tu n’as rien demandé&amp;nbsp;? Ignore cet e-mail&amp;nbsp;: aucun compte ne sera créé.<br />
+              <span style=&quot;font-family:'IBM Plex Mono', Consolas, 'Courier New', monospace; font-size:11px; letter-spacing:0.06em; text-transform:uppercase;&quot;>Kaddy · le menu de la semaine, la liste qui suit</span>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+"></iframe></figure>
+  </div>
+</section>
+<section class="col">
+  <h2>Vérification de l’e-mail</h2>
+  <p class="meta"><span>Objet</span> Confirme ton e-mail pour Kaddy</p>
+  <p class="note">Firebase : seuls l’objet et l’expéditeur se modifient</p>
+  <div class="frames">
+    <figure><figcaption>600 px</figcaption><iframe title="Vérification de l’e-mail, 600 px" width="600" height="900" srcdoc="<!DOCTYPE html>
+<html lang=&quot;fr&quot; xmlns=&quot;http://www.w3.org/1999/xhtml&quot;>
+<!--
+  Kaddy · e-mail « Vérification de l'adresse » (sendEmailVerification → /auth/action)
+  Objet : Confirme ton e-mail pour Kaddy
+  Maquette V2. Les clients mail ne lisent pas var(--kd-…) : les valeurs des tokens sont écrites en dur ici.
+  encre #1A2148 · encre-douce #5C5A74 · encre-discrete #6E6C84 · fond-page #FCFBF9 · fond-creux #F6F4F0
+  filet #E9E6E1 · jaune-cta #FEE031 · violet #5442D0 · lavande #E4DFFE
+  Variables : https://kaddy.app/auth/action?mode=verifyEmail&amp;oobCode=Pq81dRt5Zw0yHc4&amp;continueUrl=%2F (lien d'action), camille@exemple.fr.
+  En production, les images sont des PNG servis en https absolu (le WebP passe mal dans Outlook).
+-->
+<head>
+  <meta charset=&quot;utf-8&quot; />
+  <meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot; />
+  <meta name=&quot;x-apple-disable-message-reformatting&quot; />
+  <meta name=&quot;color-scheme&quot; content=&quot;light&quot; />
+  <meta name=&quot;supported-color-schemes&quot; content=&quot;light&quot; />
+  <title>Confirme ton e-mail pour Kaddy</title>
+  <link href=&quot;https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&amp;family=Figtree:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap&quot; rel=&quot;stylesheet&quot; />
+  <style>
+    body { margin: 0; padding: 0; background: #FCFBF9; }
+    a { color: #5442D0; }
+    .btn:hover { background: #2A3266 !important; }
+    @media (max-width: 480px) {
+      .shell { padding: 16px 12px 32px !important; }
+      .hero-cell { padding: 24px 20px 0 !important; }
+      .hero-title { font-size: 28px !important; }
+      .body-cell { padding: 24px 20px !important; }
+      .foot-cell { padding: 0 20px 24px !important; }
+      .btn { display: block !important; text-align: center !important; }
+    }
+  </style>
+</head>
+<body style=&quot;margin:0; padding:0; background:#FCFBF9;&quot;>
+  <!-- Aperçu affiché dans la boîte de réception -->
+  <div style=&quot;display:none; max-height:0; overflow:hidden; mso-hide:all;&quot;>Un clic pour confirmer ton adresse, et ton compte est au complet.&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;</div>
+
+  <table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;background:#FCFBF9;&quot;>
+    <tr>
+      <td class=&quot;shell&quot; align=&quot;center&quot; style=&quot;padding:32px 16px 48px;&quot;>
+        <table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;max-width:560px;&quot;>
+
+          <!-- Logo -->
+          <tr>
+            <td style=&quot;padding:0 4px 20px;&quot;>
+              <table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;>
+                <tr>
+                  <td style=&quot;vertical-align:middle;&quot;><img src=&quot;../../public/illustrations/app-icon.webp&quot; width=&quot;36&quot; height=&quot;36&quot; alt=&quot;&quot; style=&quot;display:block; border-radius:10px;&quot; /></td>
+                  <td style=&quot;vertical-align:middle; padding-left:10px; font-family:'Bricolage Grotesque', 'Segoe UI', Helvetica, Arial, sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em; color:#1A2148;&quot;>Kaddy</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Carte -->
+          <tr>
+            <td style=&quot;background:#FFFFFF; border:1px solid #E9E6E1; border-radius:24px; overflow:hidden;&quot;>
+              <table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;>
+
+                <!-- Bandeau jaune -->
+                <tr>
+                  <td class=&quot;hero-cell&quot; style=&quot;background:#FEE031; padding:32px 32px 0; border-radius:23px 23px 0 0;&quot;>
+                    <p style=&quot;margin:0 0 8px; font-family:'IBM Plex Mono', Consolas, 'Courier New', monospace; font-size:11px; font-weight:500; letter-spacing:0.06em; text-transform:uppercase; color:#1A2148;&quot;>Vérification</p>
+                    <h1 class=&quot;hero-title&quot; style=&quot;margin:0; font-family:'Bricolage Grotesque', 'Segoe UI', Helvetica, Arial, sans-serif; font-size:34px; line-height:1.05; font-weight:600; letter-spacing:-0.03em; color:#1A2148;&quot;>Confirme ton e-mail, on garde ta place.</h1>
+                    <img src=&quot;../../public/illustrations/connexion-planifier.webp&quot; width=&quot;240&quot; height=&quot;160&quot; alt=&quot;La mascotte de Kaddy relit sa liste, un crayon à la main&quot; style=&quot;display:block; margin:12px 0 0 auto; width:240px; max-width:70%; height:auto;&quot; />
+                  </td>
+                </tr>
+
+                <!-- Texte -->
+                <tr>
+                  <td class=&quot;body-cell&quot; style=&quot;padding:32px; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:16px; line-height:1.5; font-weight:500; color:#1A2148;&quot;>
+                    <p style=&quot;margin:0 0 16px;&quot;>Bonjour,</p>
+                    <p style=&quot;margin:0 0 24px; color:#5C5A74;&quot;>Il reste une petite étape&amp;nbsp;: confirmer que <strong style=&quot;color:#1A2148; font-weight:600;&quot;>camille@exemple.fr</strong> est bien ton adresse. C’est elle qui te permettra de retrouver ton compte si tu oublies ton mot de passe.</p>
+
+                    <!-- Bouton principal -->
+                    <table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;margin:0 0 24px;&quot;>
+                      <tr>
+                        <td style=&quot;border-radius:999px; background:#1A2148;&quot;>
+                          <a class=&quot;btn&quot; href=&quot;https://kaddy.app/auth/action?mode=verifyEmail&amp;oobCode=Pq81dRt5Zw0yHc4&amp;continueUrl=%2F&quot; style=&quot;display:inline-block; padding:14px 28px; border-radius:999px; background:#1A2148; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:16px; line-height:20px; font-weight:600; color:#FFFFFF; text-decoration:none;&quot;>Confirmer mon e-mail&amp;nbsp;&amp;nbsp;<span style=&quot;color:#FEE031;&quot;>→</span></a>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <p style=&quot;margin:0 0 8px; font-size:14px; line-height:1.4; color:#6E6C84;&quot;>Tu peux l’ouvrir sur n’importe quel appareil&amp;nbsp;: ton téléphone, ton ordinateur…</p>
+                  </td>
+                </tr>
+
+                <!-- Lien de secours -->
+                <tr>
+                  <td class=&quot;foot-cell&quot; style=&quot;padding:0 32px 32px;&quot;>
+                    <table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;>
+                      <tr>
+                        <td style=&quot;border-top:1px solid #E9E6E1; padding-top:20px; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:13px; line-height:1.4; color:#6E6C84;&quot;>
+                          Le bouton ne marche pas&amp;nbsp;? Copie ce lien dans ton navigateur&amp;nbsp;:<br />
+                          <a href=&quot;https://kaddy.app/auth/action?mode=verifyEmail&amp;oobCode=Pq81dRt5Zw0yHc4&amp;continueUrl=%2F&quot; style=&quot;font-family:'IBM Plex Mono', Consolas, 'Courier New', monospace; font-size:12px; color:#5442D0; word-break:break-all;&quot;>https://kaddy.app/auth/action?mode=verifyEmail&amp;oobCode=Pq81dRt5Zw0yHc4&amp;continueUrl=%2F</a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+              </table>
+            </td>
+          </tr>
+
+          <!-- Pied -->
+          <tr>
+            <td style=&quot;padding:24px 8px 0; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:12px; line-height:1.4; color:#6E6C84; text-align:center;&quot;>
+              Tu n’as pas créé de compte Kaddy&amp;nbsp;? Ignore cet e-mail.<br />
+              <span style=&quot;font-family:'IBM Plex Mono', Consolas, 'Courier New', monospace; font-size:11px; letter-spacing:0.06em; text-transform:uppercase;&quot;>Kaddy · le menu de la semaine, la liste qui suit</span>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+"></iframe></figure>
+    <figure><figcaption>375 px</figcaption><iframe title="Vérification de l’e-mail, 375 px" width="375" height="900" srcdoc="<!DOCTYPE html>
+<html lang=&quot;fr&quot; xmlns=&quot;http://www.w3.org/1999/xhtml&quot;>
+<!--
+  Kaddy · e-mail « Vérification de l'adresse » (sendEmailVerification → /auth/action)
+  Objet : Confirme ton e-mail pour Kaddy
+  Maquette V2. Les clients mail ne lisent pas var(--kd-…) : les valeurs des tokens sont écrites en dur ici.
+  encre #1A2148 · encre-douce #5C5A74 · encre-discrete #6E6C84 · fond-page #FCFBF9 · fond-creux #F6F4F0
+  filet #E9E6E1 · jaune-cta #FEE031 · violet #5442D0 · lavande #E4DFFE
+  Variables : https://kaddy.app/auth/action?mode=verifyEmail&amp;oobCode=Pq81dRt5Zw0yHc4&amp;continueUrl=%2F (lien d'action), camille@exemple.fr.
+  En production, les images sont des PNG servis en https absolu (le WebP passe mal dans Outlook).
+-->
+<head>
+  <meta charset=&quot;utf-8&quot; />
+  <meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot; />
+  <meta name=&quot;x-apple-disable-message-reformatting&quot; />
+  <meta name=&quot;color-scheme&quot; content=&quot;light&quot; />
+  <meta name=&quot;supported-color-schemes&quot; content=&quot;light&quot; />
+  <title>Confirme ton e-mail pour Kaddy</title>
+  <link href=&quot;https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&amp;family=Figtree:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap&quot; rel=&quot;stylesheet&quot; />
+  <style>
+    body { margin: 0; padding: 0; background: #FCFBF9; }
+    a { color: #5442D0; }
+    .btn:hover { background: #2A3266 !important; }
+    @media (max-width: 480px) {
+      .shell { padding: 16px 12px 32px !important; }
+      .hero-cell { padding: 24px 20px 0 !important; }
+      .hero-title { font-size: 28px !important; }
+      .body-cell { padding: 24px 20px !important; }
+      .foot-cell { padding: 0 20px 24px !important; }
+      .btn { display: block !important; text-align: center !important; }
+    }
+  </style>
+</head>
+<body style=&quot;margin:0; padding:0; background:#FCFBF9;&quot;>
+  <!-- Aperçu affiché dans la boîte de réception -->
+  <div style=&quot;display:none; max-height:0; overflow:hidden; mso-hide:all;&quot;>Un clic pour confirmer ton adresse, et ton compte est au complet.&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;</div>
+
+  <table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;background:#FCFBF9;&quot;>
+    <tr>
+      <td class=&quot;shell&quot; align=&quot;center&quot; style=&quot;padding:32px 16px 48px;&quot;>
+        <table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;max-width:560px;&quot;>
+
+          <!-- Logo -->
+          <tr>
+            <td style=&quot;padding:0 4px 20px;&quot;>
+              <table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;>
+                <tr>
+                  <td style=&quot;vertical-align:middle;&quot;><img src=&quot;../../public/illustrations/app-icon.webp&quot; width=&quot;36&quot; height=&quot;36&quot; alt=&quot;&quot; style=&quot;display:block; border-radius:10px;&quot; /></td>
+                  <td style=&quot;vertical-align:middle; padding-left:10px; font-family:'Bricolage Grotesque', 'Segoe UI', Helvetica, Arial, sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em; color:#1A2148;&quot;>Kaddy</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Carte -->
+          <tr>
+            <td style=&quot;background:#FFFFFF; border:1px solid #E9E6E1; border-radius:24px; overflow:hidden;&quot;>
+              <table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;>
+
+                <!-- Bandeau jaune -->
+                <tr>
+                  <td class=&quot;hero-cell&quot; style=&quot;background:#FEE031; padding:32px 32px 0; border-radius:23px 23px 0 0;&quot;>
+                    <p style=&quot;margin:0 0 8px; font-family:'IBM Plex Mono', Consolas, 'Courier New', monospace; font-size:11px; font-weight:500; letter-spacing:0.06em; text-transform:uppercase; color:#1A2148;&quot;>Vérification</p>
+                    <h1 class=&quot;hero-title&quot; style=&quot;margin:0; font-family:'Bricolage Grotesque', 'Segoe UI', Helvetica, Arial, sans-serif; font-size:34px; line-height:1.05; font-weight:600; letter-spacing:-0.03em; color:#1A2148;&quot;>Confirme ton e-mail, on garde ta place.</h1>
+                    <img src=&quot;../../public/illustrations/connexion-planifier.webp&quot; width=&quot;240&quot; height=&quot;160&quot; alt=&quot;La mascotte de Kaddy relit sa liste, un crayon à la main&quot; style=&quot;display:block; margin:12px 0 0 auto; width:240px; max-width:70%; height:auto;&quot; />
+                  </td>
+                </tr>
+
+                <!-- Texte -->
+                <tr>
+                  <td class=&quot;body-cell&quot; style=&quot;padding:32px; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:16px; line-height:1.5; font-weight:500; color:#1A2148;&quot;>
+                    <p style=&quot;margin:0 0 16px;&quot;>Bonjour,</p>
+                    <p style=&quot;margin:0 0 24px; color:#5C5A74;&quot;>Il reste une petite étape&amp;nbsp;: confirmer que <strong style=&quot;color:#1A2148; font-weight:600;&quot;>camille@exemple.fr</strong> est bien ton adresse. C’est elle qui te permettra de retrouver ton compte si tu oublies ton mot de passe.</p>
+
+                    <!-- Bouton principal -->
+                    <table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;margin:0 0 24px;&quot;>
+                      <tr>
+                        <td style=&quot;border-radius:999px; background:#1A2148;&quot;>
+                          <a class=&quot;btn&quot; href=&quot;https://kaddy.app/auth/action?mode=verifyEmail&amp;oobCode=Pq81dRt5Zw0yHc4&amp;continueUrl=%2F&quot; style=&quot;display:inline-block; padding:14px 28px; border-radius:999px; background:#1A2148; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:16px; line-height:20px; font-weight:600; color:#FFFFFF; text-decoration:none;&quot;>Confirmer mon e-mail&amp;nbsp;&amp;nbsp;<span style=&quot;color:#FEE031;&quot;>→</span></a>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <p style=&quot;margin:0 0 8px; font-size:14px; line-height:1.4; color:#6E6C84;&quot;>Tu peux l’ouvrir sur n’importe quel appareil&amp;nbsp;: ton téléphone, ton ordinateur…</p>
+                  </td>
+                </tr>
+
+                <!-- Lien de secours -->
+                <tr>
+                  <td class=&quot;foot-cell&quot; style=&quot;padding:0 32px 32px;&quot;>
+                    <table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;>
+                      <tr>
+                        <td style=&quot;border-top:1px solid #E9E6E1; padding-top:20px; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:13px; line-height:1.4; color:#6E6C84;&quot;>
+                          Le bouton ne marche pas&amp;nbsp;? Copie ce lien dans ton navigateur&amp;nbsp;:<br />
+                          <a href=&quot;https://kaddy.app/auth/action?mode=verifyEmail&amp;oobCode=Pq81dRt5Zw0yHc4&amp;continueUrl=%2F&quot; style=&quot;font-family:'IBM Plex Mono', Consolas, 'Courier New', monospace; font-size:12px; color:#5442D0; word-break:break-all;&quot;>https://kaddy.app/auth/action?mode=verifyEmail&amp;oobCode=Pq81dRt5Zw0yHc4&amp;continueUrl=%2F</a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+              </table>
+            </td>
+          </tr>
+
+          <!-- Pied -->
+          <tr>
+            <td style=&quot;padding:24px 8px 0; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:12px; line-height:1.4; color:#6E6C84; text-align:center;&quot;>
+              Tu n’as pas créé de compte Kaddy&amp;nbsp;? Ignore cet e-mail.<br />
+              <span style=&quot;font-family:'IBM Plex Mono', Consolas, 'Courier New', monospace; font-size:11px; letter-spacing:0.06em; text-transform:uppercase;&quot;>Kaddy · le menu de la semaine, la liste qui suit</span>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+"></iframe></figure>
+  </div>
+</section>
+<section class="col">
+  <h2>Mot de passe oublié</h2>
+  <p class="meta"><span>Objet</span> Choisis un nouveau mot de passe Kaddy</p>
+  <p class="note">Firebase : HTML modifiable dans la console</p>
+  <div class="frames">
+    <figure><figcaption>600 px</figcaption><iframe title="Mot de passe oublié, 600 px" width="600" height="900" srcdoc="<!DOCTYPE html>
+<html lang=&quot;fr&quot; xmlns=&quot;http://www.w3.org/1999/xhtml&quot;>
+<!--
+  Kaddy · e-mail « Mot de passe oublié » (sendPasswordResetEmail → /auth/action)
+  Le seul des trois dont Firebase laisse modifier le HTML (console › Authentication › Modèles).
+  Objet : Choisis un nouveau mot de passe Kaddy
+  Maquette V2. Les clients mail ne lisent pas var(--kd-…) : les valeurs des tokens sont écrites en dur ici.
+  encre #1A2148 · encre-douce #5C5A74 · encre-discrete #6E6C84 · fond-page #FCFBF9 · fond-creux #F6F4F0
+  filet #E9E6E1 · jaune-cta #FEE031 · violet #5442D0 · lavande #E4DFFE
+  Variables : https://kaddy.app/auth/action?mode=resetPassword&amp;oobCode=Gm4sV9eKx2LbN07&amp;continueUrl=%2Fconnexion (lien d'action), camille@exemple.fr.
+  En production, les images sont des PNG servis en https absolu (le WebP passe mal dans Outlook).
+-->
+<head>
+  <meta charset=&quot;utf-8&quot; />
+  <meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot; />
+  <meta name=&quot;x-apple-disable-message-reformatting&quot; />
+  <meta name=&quot;color-scheme&quot; content=&quot;light&quot; />
+  <meta name=&quot;supported-color-schemes&quot; content=&quot;light&quot; />
+  <title>Choisis un nouveau mot de passe Kaddy</title>
+  <link href=&quot;https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&amp;family=Figtree:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap&quot; rel=&quot;stylesheet&quot; />
+  <style>
+    body { margin: 0; padding: 0; background: #FCFBF9; }
+    a { color: #5442D0; }
+    .btn:hover { background: #2A3266 !important; }
+    @media (max-width: 480px) {
+      .shell { padding: 16px 12px 32px !important; }
+      .hero-cell { padding: 24px 20px 0 !important; }
+      .hero-title { font-size: 28px !important; }
+      .body-cell { padding: 24px 20px !important; }
+      .foot-cell { padding: 0 20px 24px !important; }
+      .btn { display: block !important; text-align: center !important; }
+    }
+  </style>
+</head>
+<body style=&quot;margin:0; padding:0; background:#FCFBF9;&quot;>
+  <!-- Aperçu affiché dans la boîte de réception -->
+  <div style=&quot;display:none; max-height:0; overflow:hidden; mso-hide:all;&quot;>Ton lien pour choisir un nouveau mot de passe, valable 1 heure.&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;</div>
+
+  <table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;background:#FCFBF9;&quot;>
+    <tr>
+      <td class=&quot;shell&quot; align=&quot;center&quot; style=&quot;padding:32px 16px 48px;&quot;>
+        <table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;max-width:560px;&quot;>
+
+          <!-- Logo -->
+          <tr>
+            <td style=&quot;padding:0 4px 20px;&quot;>
+              <table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;>
+                <tr>
+                  <td style=&quot;vertical-align:middle;&quot;><img src=&quot;../../public/illustrations/app-icon.webp&quot; width=&quot;36&quot; height=&quot;36&quot; alt=&quot;&quot; style=&quot;display:block; border-radius:10px;&quot; /></td>
+                  <td style=&quot;vertical-align:middle; padding-left:10px; font-family:'Bricolage Grotesque', 'Segoe UI', Helvetica, Arial, sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em; color:#1A2148;&quot;>Kaddy</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Carte -->
+          <tr>
+            <td style=&quot;background:#FFFFFF; border:1px solid #E9E6E1; border-radius:24px; overflow:hidden;&quot;>
+              <table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;>
+
+                <!-- Bandeau jaune -->
+                <tr>
+                  <td class=&quot;hero-cell&quot; style=&quot;background:#FEE031; padding:32px 32px 0; border-radius:23px 23px 0 0;&quot;>
+                    <p style=&quot;margin:0 0 8px; font-family:'IBM Plex Mono', Consolas, 'Courier New', monospace; font-size:11px; font-weight:500; letter-spacing:0.06em; text-transform:uppercase; color:#1A2148;&quot;>Mot de passe oublié</p>
+                    <h1 class=&quot;hero-title&quot; style=&quot;margin:0; font-family:'Bricolage Grotesque', 'Segoe UI', Helvetica, Arial, sans-serif; font-size:34px; line-height:1.05; font-weight:600; letter-spacing:-0.03em; color:#1A2148;&quot;>Pas de panique, on te rouvre la cuisine.</h1>
+                    <img src=&quot;../../public/illustrations/connexion-cuisiner.webp&quot; width=&quot;240&quot; height=&quot;160&quot; alt=&quot;La mascotte de Kaddy aux fourneaux&quot; style=&quot;display:block; margin:12px 0 0 auto; width:240px; max-width:70%; height:auto;&quot; />
+                  </td>
+                </tr>
+
+                <!-- Texte -->
+                <tr>
+                  <td class=&quot;body-cell&quot; style=&quot;padding:32px; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:16px; line-height:1.5; font-weight:500; color:#1A2148;&quot;>
+                    <p style=&quot;margin:0 0 16px;&quot;>Bonjour,</p>
+                    <p style=&quot;margin:0 0 24px; color:#5C5A74;&quot;>On a reçu une demande pour changer le mot de passe du compte <strong style=&quot;color:#1A2148; font-weight:600;&quot;>camille@exemple.fr</strong>. Choisis-en un nouveau, puis reconnecte-toi avec.</p>
+
+                    <!-- Bouton principal -->
+                    <table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;margin:0 0 24px;&quot;>
+                      <tr>
+                        <td style=&quot;border-radius:999px; background:#1A2148;&quot;>
+                          <a class=&quot;btn&quot; href=&quot;https://kaddy.app/auth/action?mode=resetPassword&amp;oobCode=Gm4sV9eKx2LbN07&amp;continueUrl=%2Fconnexion&quot; style=&quot;display:inline-block; padding:14px 28px; border-radius:999px; background:#1A2148; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:16px; line-height:20px; font-weight:600; color:#FFFFFF; text-decoration:none;&quot;>Choisir un mot de passe&amp;nbsp;&amp;nbsp;<span style=&quot;color:#FEE031;&quot;>→</span></a>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <p style=&quot;margin:0 0 8px; font-size:14px; line-height:1.4; color:#6E6C84;&quot;>Le lien reste valable 1&amp;nbsp;heure et ne sert qu’une fois.</p>
+                  </td>
+                </tr>
+
+                <!-- Lien de secours -->
+                <tr>
+                  <td class=&quot;foot-cell&quot; style=&quot;padding:0 32px 32px;&quot;>
+                    <table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;>
+                      <tr>
+                        <td style=&quot;border-top:1px solid #E9E6E1; padding-top:20px; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:13px; line-height:1.4; color:#6E6C84;&quot;>
+                          Le bouton ne marche pas&amp;nbsp;? Copie ce lien dans ton navigateur&amp;nbsp;:<br />
+                          <a href=&quot;https://kaddy.app/auth/action?mode=resetPassword&amp;oobCode=Gm4sV9eKx2LbN07&amp;continueUrl=%2Fconnexion&quot; style=&quot;font-family:'IBM Plex Mono', Consolas, 'Courier New', monospace; font-size:12px; color:#5442D0; word-break:break-all;&quot;>https://kaddy.app/auth/action?mode=resetPassword&amp;oobCode=Gm4sV9eKx2LbN07&amp;continueUrl=%2Fconnexion</a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+              </table>
+            </td>
+          </tr>
+
+          <!-- Pied -->
+          <tr>
+            <td style=&quot;padding:24px 8px 0; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:12px; line-height:1.4; color:#6E6C84; text-align:center;&quot;>
+              Tu n’as rien demandé&amp;nbsp;? Ignore cet e-mail&amp;nbsp;: ton mot de passe actuel reste valable.<br />
+              <span style=&quot;font-family:'IBM Plex Mono', Consolas, 'Courier New', monospace; font-size:11px; letter-spacing:0.06em; text-transform:uppercase;&quot;>Kaddy · le menu de la semaine, la liste qui suit</span>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+"></iframe></figure>
+    <figure><figcaption>375 px</figcaption><iframe title="Mot de passe oublié, 375 px" width="375" height="900" srcdoc="<!DOCTYPE html>
+<html lang=&quot;fr&quot; xmlns=&quot;http://www.w3.org/1999/xhtml&quot;>
+<!--
+  Kaddy · e-mail « Mot de passe oublié » (sendPasswordResetEmail → /auth/action)
+  Le seul des trois dont Firebase laisse modifier le HTML (console › Authentication › Modèles).
+  Objet : Choisis un nouveau mot de passe Kaddy
+  Maquette V2. Les clients mail ne lisent pas var(--kd-…) : les valeurs des tokens sont écrites en dur ici.
+  encre #1A2148 · encre-douce #5C5A74 · encre-discrete #6E6C84 · fond-page #FCFBF9 · fond-creux #F6F4F0
+  filet #E9E6E1 · jaune-cta #FEE031 · violet #5442D0 · lavande #E4DFFE
+  Variables : https://kaddy.app/auth/action?mode=resetPassword&amp;oobCode=Gm4sV9eKx2LbN07&amp;continueUrl=%2Fconnexion (lien d'action), camille@exemple.fr.
+  En production, les images sont des PNG servis en https absolu (le WebP passe mal dans Outlook).
+-->
+<head>
+  <meta charset=&quot;utf-8&quot; />
+  <meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot; />
+  <meta name=&quot;x-apple-disable-message-reformatting&quot; />
+  <meta name=&quot;color-scheme&quot; content=&quot;light&quot; />
+  <meta name=&quot;supported-color-schemes&quot; content=&quot;light&quot; />
+  <title>Choisis un nouveau mot de passe Kaddy</title>
+  <link href=&quot;https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&amp;family=Figtree:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap&quot; rel=&quot;stylesheet&quot; />
+  <style>
+    body { margin: 0; padding: 0; background: #FCFBF9; }
+    a { color: #5442D0; }
+    .btn:hover { background: #2A3266 !important; }
+    @media (max-width: 480px) {
+      .shell { padding: 16px 12px 32px !important; }
+      .hero-cell { padding: 24px 20px 0 !important; }
+      .hero-title { font-size: 28px !important; }
+      .body-cell { padding: 24px 20px !important; }
+      .foot-cell { padding: 0 20px 24px !important; }
+      .btn { display: block !important; text-align: center !important; }
+    }
+  </style>
+</head>
+<body style=&quot;margin:0; padding:0; background:#FCFBF9;&quot;>
+  <!-- Aperçu affiché dans la boîte de réception -->
+  <div style=&quot;display:none; max-height:0; overflow:hidden; mso-hide:all;&quot;>Ton lien pour choisir un nouveau mot de passe, valable 1 heure.&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;&amp;#8199;&amp;#847;</div>
+
+  <table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;background:#FCFBF9;&quot;>
+    <tr>
+      <td class=&quot;shell&quot; align=&quot;center&quot; style=&quot;padding:32px 16px 48px;&quot;>
+        <table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;max-width:560px;&quot;>
+
+          <!-- Logo -->
+          <tr>
+            <td style=&quot;padding:0 4px 20px;&quot;>
+              <table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;>
+                <tr>
+                  <td style=&quot;vertical-align:middle;&quot;><img src=&quot;../../public/illustrations/app-icon.webp&quot; width=&quot;36&quot; height=&quot;36&quot; alt=&quot;&quot; style=&quot;display:block; border-radius:10px;&quot; /></td>
+                  <td style=&quot;vertical-align:middle; padding-left:10px; font-family:'Bricolage Grotesque', 'Segoe UI', Helvetica, Arial, sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em; color:#1A2148;&quot;>Kaddy</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Carte -->
+          <tr>
+            <td style=&quot;background:#FFFFFF; border:1px solid #E9E6E1; border-radius:24px; overflow:hidden;&quot;>
+              <table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;>
+
+                <!-- Bandeau jaune -->
+                <tr>
+                  <td class=&quot;hero-cell&quot; style=&quot;background:#FEE031; padding:32px 32px 0; border-radius:23px 23px 0 0;&quot;>
+                    <p style=&quot;margin:0 0 8px; font-family:'IBM Plex Mono', Consolas, 'Courier New', monospace; font-size:11px; font-weight:500; letter-spacing:0.06em; text-transform:uppercase; color:#1A2148;&quot;>Mot de passe oublié</p>
+                    <h1 class=&quot;hero-title&quot; style=&quot;margin:0; font-family:'Bricolage Grotesque', 'Segoe UI', Helvetica, Arial, sans-serif; font-size:34px; line-height:1.05; font-weight:600; letter-spacing:-0.03em; color:#1A2148;&quot;>Pas de panique, on te rouvre la cuisine.</h1>
+                    <img src=&quot;../../public/illustrations/connexion-cuisiner.webp&quot; width=&quot;240&quot; height=&quot;160&quot; alt=&quot;La mascotte de Kaddy aux fourneaux&quot; style=&quot;display:block; margin:12px 0 0 auto; width:240px; max-width:70%; height:auto;&quot; />
+                  </td>
+                </tr>
+
+                <!-- Texte -->
+                <tr>
+                  <td class=&quot;body-cell&quot; style=&quot;padding:32px; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:16px; line-height:1.5; font-weight:500; color:#1A2148;&quot;>
+                    <p style=&quot;margin:0 0 16px;&quot;>Bonjour,</p>
+                    <p style=&quot;margin:0 0 24px; color:#5C5A74;&quot;>On a reçu une demande pour changer le mot de passe du compte <strong style=&quot;color:#1A2148; font-weight:600;&quot;>camille@exemple.fr</strong>. Choisis-en un nouveau, puis reconnecte-toi avec.</p>
+
+                    <!-- Bouton principal -->
+                    <table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;margin:0 0 24px;&quot;>
+                      <tr>
+                        <td style=&quot;border-radius:999px; background:#1A2148;&quot;>
+                          <a class=&quot;btn&quot; href=&quot;https://kaddy.app/auth/action?mode=resetPassword&amp;oobCode=Gm4sV9eKx2LbN07&amp;continueUrl=%2Fconnexion&quot; style=&quot;display:inline-block; padding:14px 28px; border-radius:999px; background:#1A2148; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:16px; line-height:20px; font-weight:600; color:#FFFFFF; text-decoration:none;&quot;>Choisir un mot de passe&amp;nbsp;&amp;nbsp;<span style=&quot;color:#FEE031;&quot;>→</span></a>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <p style=&quot;margin:0 0 8px; font-size:14px; line-height:1.4; color:#6E6C84;&quot;>Le lien reste valable 1&amp;nbsp;heure et ne sert qu’une fois.</p>
+                  </td>
+                </tr>
+
+                <!-- Lien de secours -->
+                <tr>
+                  <td class=&quot;foot-cell&quot; style=&quot;padding:0 32px 32px;&quot;>
+                    <table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;>
+                      <tr>
+                        <td style=&quot;border-top:1px solid #E9E6E1; padding-top:20px; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:13px; line-height:1.4; color:#6E6C84;&quot;>
+                          Le bouton ne marche pas&amp;nbsp;? Copie ce lien dans ton navigateur&amp;nbsp;:<br />
+                          <a href=&quot;https://kaddy.app/auth/action?mode=resetPassword&amp;oobCode=Gm4sV9eKx2LbN07&amp;continueUrl=%2Fconnexion&quot; style=&quot;font-family:'IBM Plex Mono', Consolas, 'Courier New', monospace; font-size:12px; color:#5442D0; word-break:break-all;&quot;>https://kaddy.app/auth/action?mode=resetPassword&amp;oobCode=Gm4sV9eKx2LbN07&amp;continueUrl=%2Fconnexion</a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+              </table>
+            </td>
+          </tr>
+
+          <!-- Pied -->
+          <tr>
+            <td style=&quot;padding:24px 8px 0; font-family:Figtree, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:12px; line-height:1.4; color:#6E6C84; text-align:center;&quot;>
+              Tu n’as rien demandé&amp;nbsp;? Ignore cet e-mail&amp;nbsp;: ton mot de passe actuel reste valable.<br />
+              <span style=&quot;font-family:'IBM Plex Mono', Consolas, 'Courier New', monospace; font-size:11px; letter-spacing:0.06em; text-transform:uppercase;&quot;>Kaddy · le menu de la semaine, la liste qui suit</span>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+"></iframe></figure>
+  </div>
+</section>
+</body></html>
