@@ -6,9 +6,9 @@ import { ActionHandler } from "./ActionHandler";
 export const metadata: Metadata = { title: "Ton compte", robots: { index: false } };
 
 /**
- * Opens the links of the emails sent by Firebase Auth (confirm the address, new password,
- * undo an email change), in Kaddy's design instead of Firebase's page. Needs the action URL
- * of the email templates set to https://<domain>/auth/action in the Firebase console.
+ * Opens the links of the account e-mails in Kaddy's design: confirm the address and new password
+ * (e-mails sent by Kaddy, src/app/api/emails, whose links come here directly), undo an email change
+ * (still sent by Firebase, handed over by its page thanks to handleCodeInApp).
  */
 export default function AuthActionPage() {
   return (

@@ -384,6 +384,9 @@ Motion explains a state change, it never decorates. Tokens `--kd-ease-out`, `--k
 - Its own route (`/recettes/[id]`). Desktop: « ‹ Recettes » + Modifier / « … » (Supprimer, confirmed), photo radius `xl` beside type, title `titre-l`, a facts box (temps · personnes · dernière fois, values `mono-l`), plate tags, source link, « Ajouter au menu » (primary L, then « Pour quel repas ? » with a week selector, taking the chosen people). Phone: full-bleed photo with round back / share / « … », no top row and no nav bar, Ingrédients / Préparation segmented tabs, « Pour − N pers. + », a fixed bottom bar with « Ajouter au menu ».
 - Ingredients with mono quantities; group subtitles as violet étiquettes (« POUR LA SAUCE »), ungrouped ingredients first. In the steps, a cited ingredient shows as « courgettes (2) » in violet (name Figtree SemiBold, quantity mono), recomputed for the chosen number of people.
 
+### Account e-mails (18/12/2026)
+Sign-up link, verification and forgotten password, drawn in `design/emails/*.html` and sent by `src/lib/server/emails.ts`. Logo, then a white card (`filet` border, radius `xl`) whose top is a `jaune-cta` band: mono étiquette, Bricolage title, the mascot illustration (`public/email/*.png`) on the right; the text in Figtree, a primary pill button with a yellow arrow, a fallback link in Plex Mono, a centred footer. Max width 560 px, padding 20 px under 480 px. **Single exception to the no-hard-coded-value rule:** e-mail clients do not read CSS variables, so the token values are written once at the top of `emails.ts`; keep them in step with the frontmatter.
+
 ## Contrast decisions (16/12/2026)
 Darker than the first Figma values, validated on a before/after capture, so every small text reaches 4.5:1: `encre-discrete` #9A98AC → #6E6C84; `legumes-texte` #6E7536 → #5C6230 (4.9:1 on its background); `feculents-texte` #8C8400 → #6E6800 (5.2:1). The Figma variables still hold the old values: update them there too.
 

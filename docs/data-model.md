@@ -12,8 +12,7 @@
 - **Several households per account later:** `users/{uid}.householdIds` and the claim are lists from day one, and `activeHouseholdId` says which one the app shows. For now the server refuses a second household.
 - **Household ids are Firestore auto ids**, not slugs (a slug can be guessed and collides).
 - "Rester connecté sur cet appareil": `browserLocalPersistence` when checked, `browserSessionPersistence` otherwise.
-- Emails (verification, forgotten password) are sent by Firebase Auth, with its templates set to French in the console (`auth.languageCode = "fr"` in the app).
-  - Their links open Kaddy's `/auth/action` (confirm the address, new password, undo an email change). The free plan refuses a custom action URL in the templates (`EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED`, console and API alike), so the app sends them with `handleCodeInApp: true` and a continue URL `/auth/action?next=…`: Firebase's own page hands the code over instead of using it (`src/lib/auth.ts`, `continueTo`).
+- The account e-mails (sign-up link, verification, forgotten password) are sent by Kaddy, not Firebase: see « Account e-mails » below. Only the « undo an email change » e-mail is still Firebase's (French template), handed over to `/auth/action` by its page with `handleCodeInApp: true`.
 
 ## Route handlers (Vercel, Admin SDK)
 The free Firebase plan (Spark) has no Cloud Functions, so the trusted household operations are Next.js route handlers under `src/app/api/`. The service account is the Vercel environment variable `FIREBASE_SERVICE_ACCOUNT` (JSON, never committed); locally the routes fall back to `./service-account.json` (`src/lib/server/admin.ts`). Every route reads `Authorization: Bearer <ID token>`, checks it with `verifyIdToken`, writes in a transaction, updates the claim, and answers with the household.
@@ -31,6 +30,19 @@ Runtime: `package.json` pins Node 24 (`engines`) and `jwks-rsa` 3 (`overrides`).
 **Code attempts:** at most 10 failed codes per account per hour (`users/{uid}/private/limits`, server only). With 31⁸ ≈ 850 billion codes valid 7 days, guessing is out of reach. Firebase Auth already throttles sign-ups and sign-in attempts per IP.
 
 **Code format:** 8 characters from `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (no 0, O, 1, I, L), drawn with `crypto.randomInt`, stored without the dash, shown as `7Q4M-X2KP`. Typing is forgiving: lowercase, spaces and the dash are ignored.
+
+## Account e-mails (Resend)
+Firebase's templates cannot be redesigned (only the password-reset body is editable, the email-link sign-in has no template at all), so Kaddy sends the three account e-mails itself, in its design (`design/emails/*.html`, built by `src/lib/server/emails.ts`; pictures in `public/email/*.png`).
+
+| Route | Who | Does |
+|---|---|---|
+| `POST /api/emails/inscription` `{ email, next }` | anyone | `generateSignInWithEmailLink`, back to `/inscription/finaliser` (only its `?code=` is kept from `next`); shows the household code when one was typed |
+| `POST /api/emails/verification` | a signed-in account | `generateEmailVerificationLink` for its address; nothing when it is already verified |
+| `POST /api/emails/mot-de-passe` `{ email }` | anyone | `generatePasswordResetLink`; answers the same, and sends nothing, when the address has no account |
+
+- **Links on Kaddy's domain:** of the Admin SDK link only the code is kept (`kaddyLink`, `src/lib/server/mailer.ts`). Sign-up: `/inscription/finaliser?…&apiKey=&oobCode=&mode=signIn`, what `isSignInWithEmailLink` reads. Verification and password: `/auth/action?mode=&oobCode=&next=`.
+- **Limits** (`emailLimits/*`, server only, Admin SDK transaction): 30 s between two e-mails to an address, 5 an hour per address, 20 an hour per IP, 90 a day in all (Resend's free plan stops at 100 a day). Over a limit the route answers 429 `tooMany`. Address and IP are stored hashed (SHA-256).
+- **Settings:** `RESEND_API_KEY`, `EMAIL_FROM` (a domain verified in Resend), optional `EMAIL_REPLY_TO`, on Vercel. The pictures always come from the production domain (`VERCEL_PROJECT_PRODUCTION_URL`, or `EMAIL_ASSETS_URL`): mail clients cannot load them from localhost. Locally without a key the link is written to the dev server log instead.
 
 ## Aisles
 `data/aisles.json` is the single source for the 27 aisles: `id` (the `AisleId` stored everywhere), French `label`, `illustration` (`{ src, width, height }`, made from `design/rayons/{id}.webp` (or `.png`) by `npm run aisle-art`). The picture also illustrates the recipes whose first ingredient is in that aisle. Its order is the default `aisleOrder` of a new household. Colours: `--kd-aisle-{id}` / `--kd-aisle-{id}-dot` in `styles/tokens.css`.
@@ -60,6 +72,8 @@ sharedCatalogs/{householdId}                 // exists while the household share
   sharedAt: timestamp          // set or deleted by a member (Réglages › Mon foyer); deleted with the household
   // while it exists, any signed-in account can read households/{hid}/recipes and get recipePhotos;
   // other households copy a recipe into their own (src/lib/sharing.ts): never a reference across households
+
+emailLimits/{id}                             // server only: a_<hash of the address>, i_<hash of the IP> { sends: ms[] (last hour) }, d_<YYYY-MM-DD> { count }
 
 inviteCodes/{code}                           // server only, no client access at all
   householdId: string
@@ -219,7 +233,7 @@ function isMember(hid) {
 
 - `catalog/{key}`: read by every signed-in user; written only by the seed script (Admin SDK).
 - `users/{uid}`: read by its owner. Created and updated by its owner only for `displayName`, `email`, `activeHouseholdId` (which must be in the claim), `createdAt`, `updatedAt`; `householdIds` and `private/*` are server only.
-- `inviteCodes/*`: no client access.
+- `inviteCodes/*`, `emailLimits/*`: no client access.
 - `sharedCatalogs/{hid}`: listed by every signed-in user; created (only `sharedAt`) or deleted by a member of `hid`, never updated.
 - `households/{hid}/recipes/*` and `get` of `recipePhotos/*`: also readable by every signed-in user while `sharedCatalogs/{hid}` exists (one `exists()` per request). Never writable from outside the household.
 - `households/{hid}`: read by a member. Updated by a member only for `name`, `aisleOrder`, `defaultServings` and `updatedAt`. Created and deleted only by the server.
@@ -229,7 +243,7 @@ function isMember(hid) {
 
 ## Account security (Firebase console and Google Cloud, free)
 - **Email enumeration protection** on (Authentication › Settings): sign-in errors stay « E-mail ou mot de passe incorrect » and « Mot de passe oublié » answers the same for every address.
-- **Email link (passwordless sign-in)** on (Authentication › Sign-in method › Email/Password): sign-up sends a link (`sendSignInLinkToEmail`, back to `/inscription/finaliser`, with `?code=…` when one was typed); the link signs the new account in, then `updatePassword` and `updateProfile` give it its password and first name, so signing in afterwards stays email + password.
+- **Email link (passwordless sign-in)** on (Authentication › Sign-in method › Email/Password): sign-up sends a link (`POST /api/emails/inscription`, back to `/inscription/finaliser`, with `?code=…` when one was typed); the link signs the new account in, then `updatePassword` and `updateProfile` give it its password and first name, so signing in afterwards stays email + password.
 - **Password:** 10 characters minimum, checked by the app (Firebase only enforces 6 unless a password policy is set in the console).
 - **Authorized domains:** the production Vercel domain and `localhost` only. Firebase accepts no wildcard: a Vercel preview URL must be added by hand to test sign-in there.
 - **API key** restricted to the same HTTP referrers in Google Cloud › Credentials.
