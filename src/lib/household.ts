@@ -12,3 +12,9 @@ export const setAisleOrder = (householdId: string, aisleOrder: string[]) =>
   updateDoc(doc(db, "households", householdId), { aisleOrder, updatedAt: serverTimestamp() }).catch((e) =>
     console.error("setAisleOrder", e),
   );
+
+/** People a meal is cooked for unless the meal says otherwise (1–20, firestore.rules). Not awaited. */
+export const setDefaultServings = (householdId: string, defaultServings: number) =>
+  updateDoc(doc(db, "households", householdId), { defaultServings, updatedAt: serverTimestamp() }).catch((e) =>
+    console.error("setDefaultServings", e),
+  );

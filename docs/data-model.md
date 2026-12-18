@@ -117,16 +117,19 @@ households/{hid}/weeks/{weekId}              // weekId = ISO "2026-W43"
   slots: {                                    // nested by day then meal: slots.mon.lunch
     mon: {
       lunch: { kind: "meal",                                     // one or more dishes
-               dishes: (({ recipeId } | { name: "Indien" }) & { done?: true })[],  // order of addition; shown sorted by recipe type; done: this dish was cooked
-               servings?: number } |                             // absent = household.defaultServings
-             { kind: "leftover", recipeId, of: "sun.dinner",     // a dish of an earlier meal of the same week;
-               servings: number },                               // on Monday also last Sunday: of: "2026-W42/sun.dinner"
-                                                                 // servings: people eating the leftover, added to
-                                                                 // the source meal's quantity to cook
-                                                          // both kinds may carry done: true (cooked). On a meal it is
-                                                          // written equal to « every dish done » (src/lib/weeks.ts
-                                                          // withDishes); a meal ticked before 17/12/2026 has only the
-                                                          // meal flag, read as every dish done (mealDishes)
+               dishes: (( { recipeId }                           // a recipe of the household
+                        | { name: "Indien" }                     // a plain name, no recipe
+                        | { leftover: { recipeId,                // a « Reste »: a dish of an earlier meal of the same week;
+                                        of: "sun.dinner",        // on Monday also last Sunday: of: "2026-W42/sun.dinner"
+                                        servings: number } }     // people eating it, added to the source meal's quantity to cook
+                        ) & { done?: true })[],                  // order of addition; shown sorted by recipe type; done: this dish was cooked
+               servings?: number,                                // people of the cooked dishes; absent = household.defaultServings
+               done?: true }                                     // written equal to « every dish done » (src/lib/weeks.ts
+                                                                 // withDishes); a meal ticked before 17/12/2026 has only the
+                                                                 // meal flag, read as every dish done (mealDishes)
+             // Before 17/12/2026 a leftover filled a slot alone: { kind: "leftover", recipeId, of, servings, done? }.
+             // Still read (src/lib/weeks.ts normalizeSlot: a meal of one leftover dish); rewritten in the new
+             // form the next time the slot is written. Every slot write sends the whole slot.
       dinner: …
     },
     ...                                       // absent key = empty slot
@@ -155,7 +158,7 @@ households/{hid}/weeks/{weekId}/checks/{itemKey}     // Mon Kaddy ticks: ONE doc
 Two people in the shop tick **different items at the same time**. With one document per item there is no write conflict, and every phone receives the change in under a second (`onSnapshot` on `checks`). A single document holding a map would force transactions.
 
 ### Mon Kaddy computation (client side)
-1. For every dish with a recipe in the week's `meal` slots, take the recipe's ingredients scaled by `people / recipe.servings`, where `people` = the meal's `servings` (or `household.defaultServings`) **plus** the `servings` of every leftover whose `of` points at this meal and whose `recipeId` is this dish (for Sunday meals, this includes the next week's Monday leftovers). A **leftover** adds nothing by itself. A recipe planned in two meals counts twice, each with its own scaling.
+1. For every recipe dish (`{ recipeId }`, not a leftover) of the week's slots, take the recipe's ingredients scaled by `people / recipe.servings`, where `people` = the meal's `servings` (or `household.defaultServings`) **plus** the `servings` of every leftover dish whose `of` points at this meal and whose `recipeId` is this dish (for Sunday meals, this includes the next week's Monday leftovers). A **leftover** adds nothing by itself; the cooked dishes next to it in its meal count as usual. A recipe planned in two meals counts twice, each with its own scaling.
 2. Apply `itemOverrides` to the merged items (step 3), then add `extras`.
 3. Merge by `key + unit`, summing quantities, and keep the sources for the "2 Gnocchi + 3 One pot" label.
 4. Find each item's aisle, in this order:

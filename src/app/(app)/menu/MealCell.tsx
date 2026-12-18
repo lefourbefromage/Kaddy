@@ -5,31 +5,48 @@ import Image from "next/image";
 import { Icon } from "@/components/icons/Icon";
 import type { GroupId } from "@/lib/foodGroups";
 import type { Recipe } from "@/lib/recipes";
-import { DAY_LABELS, MEAL_LABELS, mealDishes, parseSlotKey, slotKey, type Dish, type Slot, type SlotRef } from "@/lib/weeks";
+import {
+  DAY_LABELS,
+  DEFAULT_LEFTOVER_SERVINGS,
+  MEAL_LABELS,
+  dishRecipeId,
+  isLeftover,
+  mealDishes,
+  parseSlotKey,
+  slotKey,
+  type Dish,
+  type Slot,
+  type SlotRef,
+} from "@/lib/weeks";
 import { startDragGhost } from "./dragGhost";
-import { DRAG_DISH, DRAG_RECIPE, DRAG_SLOT, dishName, groupDot, sortedDishes } from "./menuModel";
+import { DRAG_DISH, DRAG_RECIPE, DRAG_SLOT, dishName, groupDot, shortSlot, sortedDishes } from "./menuModel";
 import { Dots } from "./RecipesPanel";
 import styles from "./menu.module.css";
 
 export type CellActions = {
   onOpenRecipe: (id: string) => void;
-  /** Ticks one dish of the meal (a leftover: the leftover). */
+  /** Ticks one dish of the meal (a leftover too). */
   onToggleDish: (index: number) => void;
-  /** « Repas cuisiné »: every dish of the meal, or the leftover. */
+  /** « Repas cuisiné »: every dish of the meal. */
   onMealDone: (done: boolean) => void;
-  /** « Déplacer… »: one dish of a meal, or the whole leftover (no index). */
-  onAskMove: (dishIndex?: number) => void;
+  /** « Déplacer… »: one dish of the meal (a leftover too). */
+  onAskMove: (dishIndex: number) => void;
   onAdd: () => void;
   onRemoveDish: (index: number) => void;
   onClear: () => void;
+  /** People of the meal's cooked dishes (null: back to the household default). */
   onServings: (n: number | null) => void;
+  /** People eating one leftover of the meal. */
+  onLeftoverServings: (index: number, n: number) => void;
   onDropSlot: (from: SlotRef) => void;
   onDropDish: (from: SlotRef, index: number) => void;
   onDropRecipe: (recipeId: string) => void;
 };
 
 type Props = CellActions & {
-  layout: "desktop" | "mobile";
+  /** desktop: a calendar cell (photo on the card); row: a cell of the list view (one line, photo on
+   *  hover); mobile: the phone's day list. */
+  layout: "desktop" | "row" | "mobile";
   slotRef: SlotRef;
   /** A day before today: nothing is added to it any more. */
   past: boolean;
@@ -39,19 +56,10 @@ type Props = CellActions & {
   recipesById: Map<string, Recipe>;
   groups: Map<string, GroupId[]>;
   defaultServings: number;
-  /** People added by the leftovers of each recipe of this meal (recipeId → people). */
-  leftoverPeople: Map<string, number>;
-  /** "jeu. midi": the meal a leftover comes from. */
-  sourceLabel: string | null;
   /** Desktop: the add popover open in this cell. */
   picker?: ReactNode;
 };
 
-/** "6 pers." when it differs from the household's default, "4 + 2 pers." when leftovers add to it. */
-function peopleLabel(own: number, extra: number, showOwn: boolean) {
-  if (extra > 0) return `${own} + ${extra} pers.`;
-  return showOwn ? `${own} pers.` : null;
-}
 
 function PeoplePill({ text }: { text: string }) {
   return (
@@ -84,46 +92,47 @@ function useDismiss(open: boolean, ref: React.RefObject<HTMLElement | null>, clo
   }, [open, ref, close]);
 }
 
+/** "jeu. midi": the meal a leftover comes from (last Sunday: "dim. soir"). */
+const sourceOf = (of: string) => shortSlot(parseSlotKey(of.includes("/") ? of.split("/")[1] : of));
+
 /**
- * The « … » menu of a meal or a leftover (Figma « Menu · Repas · nombre de personnes » 134:1074):
- * Personnes − N +, Plat / Repas cuisiné, Déplacer…, then the removal: in a dish's menu « Retirer ce
- * plat » first (the dish alone) and « Retirer tout le repas »; else Retirer le repas / le reste.
+ * The « … » menu of one dish card (Figma « Menu · Repas · nombre de personnes » 134:1074):
+ * Personnes − N + (a cooked dish: the meal's people; a leftover: its own, « ajoutés à jeu. midi »),
+ * Plat / Repas cuisiné, Déplacer…, then the removal: « Retirer ce plat » (or « ce reste ») and
+ * « Retirer tout le repas » when the meal has several dishes, else Retirer le repas / le reste.
  * « Ajouter un plat » is the button at the foot of the meal, not a menu row.
  */
 function SlotMenu({
   slot,
   slotRef,
-  recipesById,
   defaultServings,
-  sourceLabel,
   dishIndex,
   actions,
   onClose,
 }: {
   slot: Slot;
   slotRef: SlotRef;
-  recipesById: Map<string, Recipe>;
   defaultServings: number;
-  sourceLabel: string | null;
-  /** The menu of one dish card (its « … », phone and desktop) offers « Retirer ce plat ». */
-  dishIndex?: number;
+  dishIndex: number;
   actions: CellActions;
   onClose: () => void;
 }) {
-  const [removing, setRemoving] = useState(false);
-  const isMeal = slot.kind === "meal";
-  const people = isMeal ? (slot.servings ?? defaultServings) : slot.servings;
-  const min = isMeal ? 1 : 0;
+  const dishes = mealDishes(slot);
+  const dish = dishes[dishIndex];
+  const leftover = dish && isLeftover(dish) ? dish.leftover : null;
+  const people = leftover ? leftover.servings : (slot.servings ?? defaultServings);
+  const min = leftover ? 0 : 1;
   const setPeople = (n: number) => {
     if (n < min || n > 20) return;
-    actions.onServings(isMeal && n === defaultServings ? null : n);
+    if (leftover) actions.onLeftoverServings(dishIndex, n);
+    else actions.onServings(n === defaultServings ? null : n);
   };
   const run = (fn: () => void) => () => {
     onClose();
     fn();
   };
-  const dishes = isMeal ? sortedDishes(mealDishes(slot), recipesById) : [];
-  const dishDone = isMeal && dishIndex != null ? !!mealDishes(slot)[dishIndex]?.done : !!slot.done;
+  const several = dishes.length > 1;
+  const dishDone = !!dish?.done;
   const label = `${slotRef.meal === "lunch" ? "Midi" : "Soir"}`;
 
   return (
@@ -131,9 +140,7 @@ function SlotMenu({
       <div className={styles.peopleRow}>
         <span className={styles.peopleText}>
           <span className={styles.peopleTitle}>Personnes</span>
-          <span className={styles.peopleSub}>
-            {isMeal ? `par défaut : ${defaultServings}` : sourceLabel ? `ajoutés à ${sourceLabel}` : "reste"}
-          </span>
+          <span className={styles.peopleSub}>{leftover ? `ajoutés à ${sourceOf(leftover.of)}` : `par défaut : ${defaultServings}`}</span>
         </span>
         <span className={styles.stepper} role="group" aria-label="Nombre de personnes">
           <button type="button" aria-label="Une personne de moins" disabled={people <= min} onClick={() => setPeople(people - 1)}>
@@ -146,44 +153,25 @@ function SlotMenu({
         </span>
       </div>
       <div className={styles.menuRule} />
-      {isMeal && dishIndex != null && dishes.length > 1 && (
+      {several && (
         <button type="button" className={styles.menuItem} onClick={run(() => actions.onToggleDish(dishIndex))}>
-          {dishDone ? "Plat pas encore cuisiné" : "Plat cuisiné"}
+          {leftover ? (dishDone ? "Reste pas encore mangé" : "Reste mangé") : dishDone ? "Plat pas encore cuisiné" : "Plat cuisiné"}
         </button>
       )}
       <button type="button" className={styles.menuItem} onClick={run(() => actions.onMealDone(!slot.done))}>
         {slot.done ? "Repas pas encore cuisiné" : "Repas cuisiné"}
       </button>
       {!dishDone && (
-        <button type="button" className={styles.menuItem} onClick={run(() => actions.onAskMove(isMeal ? dishIndex : undefined))}>
-          {isMeal && dishes.length > 1 ? "Déplacer ce plat…" : "Déplacer…"}
+        <button type="button" className={styles.menuItem} onClick={run(() => actions.onAskMove(dishIndex))}>
+          {several ? (leftover ? "Déplacer ce reste…" : "Déplacer ce plat…") : "Déplacer…"}
         </button>
       )}
-      {isMeal && dishIndex == null && dishes.length > 1 && (
-        <>
-          <button type="button" className={styles.menuItem} aria-expanded={removing} onClick={() => setRemoving((r) => !r)}>
-            Retirer un plat
-            <Icon name={removing ? "chevron_bas" : "chevron_droite"} size={14} />
-          </button>
-          {removing &&
-            dishes.map(({ dish, index }) => (
-              <button
-                key={index}
-                type="button"
-                className={`${styles.menuItem} ${styles.menuSub}`}
-                onClick={run(() => actions.onRemoveDish(index))}
-              >
-                {dishName(dish, recipesById)}
-              </button>
-            ))}
-        </>
-      )}
       <div className={styles.menuRule} />
-      {isMeal && dishIndex != null && dishes.length > 1 ? (
+      {several ? (
         <>
           {/* the dish's own menu removes the dish; the whole meal only when it says so */}
           <button type="button" className={`${styles.menuItem} ${styles.menuDanger}`} onClick={run(() => actions.onRemoveDish(dishIndex))}>
-            Retirer ce plat
+            {leftover ? "Retirer ce reste" : "Retirer ce plat"}
           </button>
           <button type="button" className={`${styles.menuItem} ${styles.menuDanger}`} onClick={run(actions.onClear)}>
             Retirer tout le repas
@@ -191,17 +179,17 @@ function SlotMenu({
         </>
       ) : (
         <button type="button" className={`${styles.menuItem} ${styles.menuDanger}`} onClick={run(actions.onClear)}>
-          {isMeal ? "Retirer le repas" : "Retirer le reste"}
+          {leftover ? "Retirer le reste" : "Retirer le repas"}
         </button>
       )}
     </div>
   );
 }
 
-/** One meal of the agenda: its dish cards (or leftover), the actions, the « Ajouter » button. */
+/** One meal of the agenda: its dish cards (leftovers included), the actions, the « Ajouter » button. */
 export function MealCell(props: Props) {
-  const { layout, slotRef, slot, recipesById, groups, defaultServings, leftoverPeople, sourceLabel } = props;
-  const [menu, setMenu] = useState<number | "slot" | null>(null);
+  const { layout, slotRef, slot, recipesById, groups, defaultServings } = props;
+  const [menu, setMenu] = useState<number | null>(null);
   const [over, setOver] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   useDismiss(menu != null, menuRef, () => setMenu(null));
@@ -230,38 +218,26 @@ export function MealCell(props: Props) {
     ? {}
     : { onDragOver, onDragLeave: () => setOver(false), onDrop };
 
-  const menuFor = (dishIndex?: number) =>
-    slot && (
-      <SlotMenu
-        slot={slot}
-        slotRef={slotRef}
-        recipesById={recipesById}
-        defaultServings={defaultServings}
-        sourceLabel={sourceLabel}
-        dishIndex={dishIndex}
-        actions={props}
-        onClose={() => setMenu(null)}
-      />
-    );
-
-  const moreButton = (key: number | "slot", name: string) => (
-    <div className={styles.moreWrap} ref={menu === key ? menuRef : undefined}>
+  const moreButton = (index: number, name: string) => (
+    <div className={styles.moreWrap} ref={menu === index ? menuRef : undefined}>
       <button
         type="button"
         className={`${styles.moreButton} kd-hit`}
         aria-label={`Actions : ${name}`}
-        aria-expanded={menu === key}
-        onClick={() => setMenu((m) => (m === key ? null : key))}
+        aria-expanded={menu === index}
+        onClick={() => setMenu((m) => (m === index ? null : index))}
       >
         <Icon name="plus_actions" size={18} />
       </button>
-      {menu === key && menuFor(typeof key === "number" ? key : undefined)}
+      {menu === index && slot && (
+        <SlotMenu slot={slot} slotRef={slotRef} defaultServings={defaultServings} dishIndex={index} actions={props} onClose={() => setMenu(null)} />
+      )}
     </div>
   );
 
   // « + Ajouter un plat » at the foot of a meal (desktop: empty or filled; phone: filled); never on a past day
   const addFoot = props.past ? null : (
-    <button type="button" className={styles.addFoot} onClick={props.onAdd} aria-label="Ajouter un plat">
+    <button type="button" className={styles.addFoot} onClick={props.onAdd} aria-label="Ajouter un plat" title={layout === "row" ? "Ajouter un plat" : undefined}>
       <Icon name="ajouter" size={16} />
       <span>
         Ajouter<span className={styles.addFootMore}> un plat</span>
@@ -271,7 +247,7 @@ export function MealCell(props: Props) {
   // « ✓ Repas cuisiné » at the foot of a meal of today or before that is not ticked yet
   const cookedFoot =
     slot && !slot.done && props.cookable ? (
-      <button type="button" className={`${styles.addFoot} ${styles.cookedFoot}`} onClick={() => props.onMealDone(true)} aria-label="Repas cuisiné">
+      <button type="button" className={`${styles.addFoot} ${styles.cookedFoot}`} onClick={() => props.onMealDone(true)} aria-label="Repas cuisiné" title={layout === "row" ? "Repas cuisiné" : undefined}>
         <Icon name="coche" size={16} />
         {/* a narrow day column keeps « ✓ cuisiné », like the tag of a cooked dish */}
         <span>
@@ -310,62 +286,62 @@ export function MealCell(props: Props) {
     );
   }
 
-  const done = !!slot.done;
-  // A dish card drags that dish alone; a leftover drags the leftover. A cooked one stays put.
-  const dragProps = (name: string, locked: boolean, dishIndex?: number) =>
+  // A dish card drags that dish alone (a leftover too). A cooked one stays put.
+  const dragProps = (name: string, locked: boolean, dishIndex: number) =>
     mobile || locked
       ? {}
       : {
           draggable: true,
           onDragStart: (e: DragEvent) => {
-            if (dishIndex == null) e.dataTransfer.setData(DRAG_SLOT, slotKey(slotRef));
-            else e.dataTransfer.setData(DRAG_DISH, `${slotKey(slotRef)}|${dishIndex}`);
+            e.dataTransfer.setData(DRAG_DISH, `${slotKey(slotRef)}|${dishIndex}`);
             e.dataTransfer.effectAllowed = "move";
             startDragGhost(e as DragEvent<HTMLElement>, styles.dragGhost);
           },
           "aria-roledescription": `plat déplaçable, ${name}`,
         };
 
-  // ---- Leftover ----
-  if (slot.kind === "leftover") {
-    const recipe = recipesById.get(slot.recipeId);
-    const name = recipe?.title ?? "Recette supprimée";
-    const g = groups.get(slot.recipeId) ?? [];
-    return (
-      <div className={`${styles.cell} ${over ? styles.cellOver : ""}`} {...dropProps}>
-        <div className={`${styles.card} ${styles.cardLeftover} ${done ? styles.cardDone : ""}`} {...dragProps(name, done)}>
-          <span className={styles.tag}>
-            <Icon name={done ? "coche" : "reste"} variant="full" size={12} />
-            {done ? "cuisiné" : "reste"}
-          </span>
-          <CardBody mobile={mobile} name={name} groups={g} recipeId={recipe?.id} onOpen={props.onOpenRecipe} strong />
-          {slot.servings > 0 && <PeoplePill text={`${slot.servings} pers.`} />}
-          {mobile ? (
-            moreButton("slot", `reste de ${name}`)
-          ) : (
-            <ActionBar {...props} done={done} index={0} name={name} menu={moreButton("slot", `reste de ${name}`)} recipeId={recipe?.id} />
-          )}
-        </div>
-        {cookedFoot && <div className={styles.footRow}>{cookedFoot}</div>}
-      </div>
-    );
-  }
-
-  // ---- Meal ----
   const dishes = sortedDishes(mealDishes(slot), recipesById);
-  const own = slot.servings ?? defaultServings;
+  // the meal's people, on its first cooked dish, only when set by hand in its « … » menu (servings
+  // stored); the people of its leftovers are not added here (they only count in Mon Kaddy)
+  const firstCooked = dishes.find(({ dish }) => !isLeftover(dish))?.index;
 
   return (
     <div className={`${styles.cell} ${over ? styles.cellOver : ""}`} {...dropProps}>
       {dishes.map(({ dish, index }, i) => {
-        const recipe = "recipeId" in dish ? recipesById.get(dish.recipeId) : undefined;
+        const recipeId = dishRecipeId(dish);
+        const recipe = recipeId ? recipesById.get(recipeId) : undefined;
         const name = dishName(dish, recipesById);
         const g = recipe ? (groups.get(recipe.id) ?? []) : [];
-        const main = i === 0;
-        const extra = recipe ? (leftoverPeople.get(recipe.id) ?? 0) : 0;
-        const pill = main ? peopleLabel(own, extra, own !== defaultServings) : extra ? peopleLabel(own, extra, false) : null;
         const dishDone = !!dish.done;
-        const photo = !mobile && recipe?.photo;
+        const menuName = isLeftover(dish) ? `reste de ${name}` : name;
+        const actions = mobile ? (
+          moreButton(index, menuName)
+        ) : (
+          // desktop: each dish has its own bar, shown on hover of that dish only
+          <ActionBar {...props} done={dishDone} index={index} name={name} menu={moreButton(index, menuName)} recipeId={recipe?.id} />
+        );
+
+        // ---- Leftover: « reste » tag, never a photo, its own people when changed by hand ----
+        if (isLeftover(dish)) {
+          const servings = dish.leftover.servings;
+          return (
+            <div key={`${index}-${keyOf(dish)}`} className={`${styles.card} ${styles.cardLeftover} ${dishDone ? styles.cardDone : ""}`} {...dragProps(name, dishDone, index)}>
+              <span className={styles.tag}>
+                <Icon name={dishDone ? "coche" : "reste"} variant="full" size={12} />
+                {dishDone ? "cuisiné" : "reste"}
+              </span>
+              <CardBody mobile={mobile} name={name} groups={g} recipeId={recipe?.id} onOpen={props.onOpenRecipe} strong={i === 0} />
+              {servings !== DEFAULT_LEFTOVER_SERVINGS && <PeoplePill text={`${servings} pers.`} />}
+              {actions}
+            </div>
+          );
+        }
+
+        const main = i === 0;
+        const pill = index === firstCooked && slot.servings != null ? `${slot.servings} pers.` : null;
+        const photo = layout === "desktop" && recipe?.photo;
+        // list view: the photo floats above the dish while it is hovered
+        const peek = layout === "row" && recipe?.photo;
         return (
           <div
             key={`${index}-${keyOf(dish)}`}
@@ -375,6 +351,11 @@ export function MealCell(props: Props) {
             {photo && (
               <span className={styles.cardPhoto}>
                 <Image src={photo.thumb} alt="" width={photo.width} height={photo.height} unoptimized />
+              </span>
+            )}
+            {peek && (
+              <span className={styles.cardPeek} aria-hidden="true">
+                <Image src={peek.thumb} alt="" width={peek.width} height={peek.height} unoptimized />
               </span>
             )}
             {dishDone && (
@@ -387,12 +368,7 @@ export function MealCell(props: Props) {
               <CardBody mobile={mobile} name={name} groups={g} recipeId={recipe?.id} onOpen={props.onOpenRecipe} strong={main} />
               {pill && <PeoplePill text={pill} />}
             </div>
-            {mobile ? (
-              moreButton(index, name)
-            ) : (
-              // desktop: each dish has its own bar, shown on hover of that dish only
-              <ActionBar {...props} done={dishDone} index={index} name={name} menu={moreButton(index, name)} recipeId={recipe?.id} />
-            )}
+            {actions}
           </div>
         );
       })}
@@ -403,7 +379,7 @@ export function MealCell(props: Props) {
   );
 }
 
-const keyOf = (d: Dish) => ("recipeId" in d ? d.recipeId : d.name);
+const keyOf = (d: Dish) => ("name" in d ? d.name : isLeftover(d) ? `reste:${d.leftover.recipeId}:${d.leftover.of}` : d.recipeId);
 
 /** Name of a dish: a button opening its recipe when it has one. Desktop: one dot; mobile: dots below. */
 function CardBody({
@@ -426,7 +402,10 @@ function CardBody({
       {!mobile && (
         <span className={styles.cardDot} style={groups[0] ? { background: groupDot(groups[0]) } : undefined} aria-hidden="true" />
       )}
-      <span className={strong ? styles.cardName : styles.cardNameSide}>{name}</span>
+      {/* one line: a long name ends with « … », the whole name in the tooltip */}
+      <span className={strong ? styles.cardName : styles.cardNameSide} title={name}>
+        {name}
+      </span>
     </>
   );
   return (

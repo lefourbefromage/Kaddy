@@ -8,7 +8,7 @@ import { Icon } from "@/components/icons/Icon";
 import { recipeArt } from "@/lib/recipeArt";
 import { recipeGroups } from "@/lib/plate";
 import { useRecipes, type Recipe } from "@/lib/recipes";
-import { DAYS, DAY_LABELS, MEALS, MEAL_LABELS, dateOf, getSlot, useWeeks, type Day } from "@/lib/weeks";
+import { DAYS, DAY_LABELS, MEALS, MEAL_LABELS, dateOf, getSlot, isLeftover, useWeeks, type Day } from "@/lib/weeks";
 import { Dots, Thumb } from "../menu/RecipesPanel";
 import { dishName, sortedDishes } from "../menu/menuModel";
 import styles from "./kaddy.module.css";
@@ -84,16 +84,19 @@ export function AuMenu({ headingId, compact = false }: { headingId: string; comp
           <section key={meal} className={styles.menuMeal} aria-label={MEAL_LABELS[meal]}>
             <h3 className={styles.menuMealTitle}>{MEAL_LABELS[meal]}</h3>
             <ul className={styles.menuDishes}>
-              {slot.kind === "leftover" ? (
-                <li className={styles.menuDish}>
-                  {thumb(byId.get(slot.recipeId))}
-                  <span className={styles.menuDishText}>
-                    <span>Reste : {byId.get(slot.recipeId)?.title ?? "recette supprimée"}</span>
-                    <span className={styles.menuDishMeta}>{slot.servings} pers. · compté avec son repas</span>
-                  </span>
-                </li>
-              ) : (
-                sortedDishes(slot.dishes, byId).map(({ dish, index }) => {
+              {sortedDishes(slot.dishes, byId).map(({ dish, index }) => {
+                  if (isLeftover(dish)) {
+                    const l = dish.leftover;
+                    return (
+                      <li key={index} className={styles.menuDish}>
+                        {thumb(byId.get(l.recipeId))}
+                        <span className={styles.menuDishText}>
+                          <span>Reste : {byId.get(l.recipeId)?.title ?? "recette supprimée"}</span>
+                          <span className={styles.menuDishMeta}>{l.servings} pers. · compté avec son repas</span>
+                        </span>
+                      </li>
+                    );
+                  }
                   const r = "recipeId" in dish ? byId.get(dish.recipeId) : undefined;
                   return (
                     <li key={index} className={styles.menuDish}>
@@ -108,8 +111,7 @@ export function AuMenu({ headingId, compact = false }: { headingId: string; comp
                       </span>
                     </li>
                   );
-                })
-              )}
+                })}
             </ul>
           </section>
         );

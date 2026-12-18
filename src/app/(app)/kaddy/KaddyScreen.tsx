@@ -15,7 +15,7 @@ import { addExtra, deleteExtra, setIngredientAisle, updateExtra } from "@/lib/li
 import { addToPantry, checkPantry, rebuy, removeFromPantry, uncheckPantry } from "@/lib/pantry";
 import { formatQty } from "@/lib/recipes";
 import { DESKTOP, useMediaQuery } from "@/lib/useMediaQuery";
-import { ALL_SLOTS, getSlot, weekRange } from "@/lib/weeks";
+import { ALL_SLOTS, getSlot, isLeftover, onlyLeftovers, weekRange } from "@/lib/weeks";
 import { AddProduct } from "./AddProduct";
 import { AuMenu } from "./AuMenu";
 import { ItemRow } from "./ItemRow";
@@ -86,9 +86,10 @@ export function KaddyScreen() {
   const removed = removedKeys(week);
   const warn = aisles ? warnings(aisles) : null;
   const slots = ALL_SLOTS.map((r) => getSlot(week, r)).filter(Boolean);
-  const meals = slots.filter((s) => s!.kind === "meal").length;
-  const leftovers = slots.filter((s) => s!.kind === "leftover").length;
-  const noRecipe = slots.reduce((n, s) => n + (s!.kind === "meal" ? s!.dishes.filter((d) => "name" in d).length : 0), 0);
+  // a meal of leftovers only cooks nothing: it is not one of the « N repas » of the list
+  const meals = slots.filter((s) => !onlyLeftovers(s)).length;
+  const leftovers = slots.reduce((n, s) => n + s!.dishes.filter(isLeftover).length, 0);
+  const noRecipe = slots.reduce((n, s) => n + s!.dishes.filter((d) => "name" in d).length, 0);
   const notCounted = [leftovers && `${leftovers} reste${leftovers > 1 ? "s" : ""}`, noRecipe && `${noRecipe} sans recette`]
     .filter(Boolean)
     .join(" et ");

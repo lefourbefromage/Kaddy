@@ -291,6 +291,15 @@
   break-inside: avoid;
 }
 
+/* « Choisir un rayon » open: its menu may pass the card's bottom edge (lone row, last card). */
+.aisle:has([data-aisle-picker="open"]) {
+  overflow: visible;
+}
+
+.aisle:has([data-aisle-picker="open"]) .aisleHead {
+  border-radius: var(--kd-radius-l) var(--kd-radius-l) 0 0;
+}
+
 .aisleHead,
 .shopAisleHead {
   display: flex;
