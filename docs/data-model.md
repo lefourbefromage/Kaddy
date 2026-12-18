@@ -56,6 +56,11 @@ users/{uid}                                  // one per account; read and partly
   createdAt, updatedAt: timestamp
 users/{uid}/private/limits                   // server only: code attempts { count, windowStart }
 
+sharedCatalogs/{householdId}                 // exists while the household shares its recipes (off by default)
+  sharedAt: timestamp          // set or deleted by a member (Réglages › Mon foyer); deleted with the household
+  // while it exists, any signed-in account can read households/{hid}/recipes and get recipePhotos;
+  // other households copy a recipe into their own (src/lib/sharing.ts): never a reference across households
+
 inviteCodes/{code}                           // server only, no client access at all
   householdId: string
   createdBy: uid
@@ -215,6 +220,8 @@ function isMember(hid) {
 - `catalog/{key}`: read by every signed-in user; written only by the seed script (Admin SDK).
 - `users/{uid}`: read by its owner. Created and updated by its owner only for `displayName`, `email`, `activeHouseholdId` (which must be in the claim), `createdAt`, `updatedAt`; `householdIds` and `private/*` are server only.
 - `inviteCodes/*`: no client access.
+- `sharedCatalogs/{hid}`: listed by every signed-in user; created (only `sharedAt`) or deleted by a member of `hid`, never updated.
+- `households/{hid}/recipes/*` and `get` of `recipePhotos/*`: also readable by every signed-in user while `sharedCatalogs/{hid}` exists (one `exists()` per request). Never writable from outside the household.
 - `households/{hid}`: read by a member. Updated by a member only for `name`, `aisleOrder`, `defaultServings` and `updatedAt`. Created and deleted only by the server.
 - `households/{hid}/members/*`: read by a member, written only by the server.
 - Every other document under `households/{hid}` (recipes, weeks, checks, extras, ingredients, recipePhotos): read and written by a member.

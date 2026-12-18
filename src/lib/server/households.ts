@@ -226,6 +226,7 @@ export async function removeMember(uid: string, current: string[], hid: string, 
   if (outcome.last) {
     if (outcome.inviteCode) await codeRef(outcome.inviteCode).delete();
     await db().recursiveDelete(householdRef(hid));
+    await db().doc(`sharedCatalogs/${hid}`).delete(); // its recipes are gone: stop listing it
   }
   await setHouseholdsClaim(target, []);
   // A removed member loses access now, not when their hour-long token runs out.

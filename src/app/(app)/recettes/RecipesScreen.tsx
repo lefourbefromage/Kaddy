@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useHouseholdId } from "@/components/HouseholdProvider";
 import { Icon } from "@/components/icons/Icon";
 import { LoadingCards } from "@/components/LoadingCards";
@@ -13,7 +14,8 @@ import { fold } from "@/lib/normalize";
 import { GROUP_SHORT, groupDot, groupVars, recipeGroups } from "@/lib/plate";
 import { recipeArt } from "@/lib/recipeArt";
 import { cookedShort, timeLabel } from "@/lib/recipeLabels";
-import { RECIPE_TYPE_LABELS, useRecipes, type Recipe, type RecipeType } from "@/lib/recipes";
+import { RECIPE_TYPE_LABELS, findDuplicate, useRecipes, type Recipe, type RecipeType } from "@/lib/recipes";
+import { copySharedRecipe, useSharedRecipes, type SharedRecipe } from "@/lib/sharing";
 import { DESKTOP, useMediaQuery } from "@/lib/useMediaQuery";
 import { cookStats, useWeeks } from "@/lib/weeks";
 import styles from "./recettes.module.css";
@@ -321,7 +323,99 @@ export function RecipesScreen() {
         </div>
       )}
 
+      {recipes && <SharedRecipes householdId={householdId} mine={all} query={query} desktop={desktop} />}
     </div>
+  );
+}
+
+/**
+ * « Recettes des autres foyers »: the recipes other households share (Réglages › Mon foyer), minus
+ * those close to one already in the carnet. « Ajouter » copies one into the household and opens it.
+ */
+function SharedRecipes({ householdId, mine, query, desktop }: { householdId: string; mine: Recipe[]; query: string; desktop: boolean }) {
+  const shared = useSharedRecipes(householdId);
+  const catalog = useCatalog();
+  const router = useRouter();
+  const [adding, setAdding] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  const list = useMemo(() => {
+    const q = fold(query.trim());
+    const seen = new Set<string>();
+    return (shared ?? [])
+      .filter((r) => {
+        if (findDuplicate(r.title, mine, null, [])) return false;
+        const k = fold(r.title);
+        if (seen.has(k)) return false; // the same recipe shared by two households: once
+        seen.add(k);
+        return !q || fold(r.title).includes(q) || r.ingredients.some((i) => fold(i.name).includes(q));
+      })
+      .sort((a, b) => a.title.localeCompare(b.title, "fr", { sensitivity: "base" }));
+  }, [shared, mine, query]);
+
+  if (!list.length) return null;
+
+  async function add(r: SharedRecipe) {
+    setAdding(r.id);
+    setFailed(false);
+    try {
+      const id = await copySharedRecipe(householdId, r);
+      router.push(`/recettes/${id}`);
+    } catch {
+      setFailed(true);
+      setAdding(null);
+    }
+  }
+
+  return (
+    <section className={styles.shared} aria-labelledby="autres-foyers-titre">
+      <div className={styles.sharedHead}>
+        <h2 id="autres-foyers-titre" className={styles.sharedTitle}>
+          Recettes des autres foyers
+          <span className={styles.titleCount}>{list.length}</span>
+        </h2>
+        <p className={styles.sharedNote}>Partagées par d’autres foyers. Ajoute celles qui te plaisent à ton carnet.</p>
+      </div>
+      {failed && (
+        <p className={styles.sharedError} role="alert">
+          Ça n’a pas abouti. Réessaie dans un instant.
+        </p>
+      )}
+      <ul className={styles.grid}>
+        {list.map((r) => {
+          const time = timeLabel(r.timeMinutes);
+          return (
+            <li key={`${r.householdId}/${r.id}`} className={styles.card}>
+              <span className={styles.cardImage}>
+                <RecipeImage art={recipeArt(r, catalog)} photo={r.photo} sizes="(min-width: 900px) 260px, 45vw" className={styles.cardArt} />
+                {time && (
+                  <span className={styles.badges}>
+                    <span className={styles.badge}>{time}</span>
+                  </span>
+                )}
+              </span>
+              {desktop && (
+                <span className={styles.cardMeta}>
+                  <span>{RECIPE_TYPE_LABELS[r.type]}</span>
+                </span>
+              )}
+              <span className={styles.cardTitle}>{r.title}</span>
+              <Bouton
+                variante="doux"
+                taille="S"
+                icone="ajouter"
+                className={styles.sharedAdd}
+                onClick={() => add(r)}
+                disabled={adding !== null}
+                aria-label={`Ajouter « ${r.title} » à mes recettes`}
+              >
+                {adding === r.id ? "Ajout…" : "Ajouter"}
+              </Bouton>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
