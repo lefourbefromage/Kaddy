@@ -37,6 +37,9 @@ function prefersReducedMotion() {
 export function WelcomeCards() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  // Index of the card whose animated illustration has loaded: its still frame is then hidden,
+  // since both are transparent and the still pose would show through the moving one.
+  const [animatedReady, setAnimatedReady] = useState<number | null>(null);
   // Animated illustrations stay on their first frame under prefers-reduced-motion
   // (and on the server, where the preference is unknown).
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, prefersReducedMotion, () => true);
@@ -59,7 +62,10 @@ export function WelcomeCards() {
 
   useEffect(() => {
     if (paused || reducedMotion) return;
-    const id = window.setInterval(() => setActive((i) => (i + 1) % CARDS.length), STEP_MS);
+    const id = window.setInterval(() => {
+      setActive((i) => (i + 1) % CARDS.length);
+      setAnimatedReady(null); // the next loop is a fresh mount: keep its still frame until it loads
+    }, STEP_MS);
     return () => window.clearInterval(id);
   }, [paused, reducedMotion]);
 
@@ -80,27 +86,38 @@ export function WelcomeCards() {
       onPointerLeave={() => setPaused(false)}
       onTouchStart={() => setPaused(true)}
     >
-      {CARDS.map((card, i) => (
-        <li key={card.top} className={styles.card} data-active={i === active || undefined}>
-          <span className={styles.cardArt}>
-            <Image src={card.src} alt="" width={420} height={280} className={styles.cardArtImage} />
-            {card.animated && i === active && !reducedMotion && (
-              // Mounted only while active, over the still frame, so it never shows a blank card.
+      {CARDS.map((card, i) => {
+        const playing = Boolean(card.animated) && i === active && !reducedMotion;
+        return (
+          <li key={card.top} className={styles.card} data-active={i === active || undefined}>
+            <span className={styles.cardArt}>
               <Image
-                src={card.animated}
+                src={card.src}
                 alt=""
-                width={492}
-                height={328}
-                unoptimized
-                className={`${styles.cardArtImage} ${styles.cardArtAnimated}`}
+                width={420}
+                height={280}
+                className={styles.cardArtImage}
+                data-hidden={(playing && animatedReady === i) || undefined}
               />
-            )}
-          </span>
-          <span className={styles.cardText}>
-            <strong>{card.top}</strong> {card.bottom}
-          </span>
-        </li>
-      ))}
+              {playing && card.animated && (
+                // Mounted only while active, over the still frame, so it never shows a blank card.
+                <Image
+                  src={card.animated}
+                  alt=""
+                  width={492}
+                  height={328}
+                  unoptimized
+                  onLoad={() => setAnimatedReady(i)}
+                  className={`${styles.cardArtImage} ${styles.cardArtAnimated}`}
+                />
+              )}
+            </span>
+            <span className={styles.cardText}>
+              <strong>{card.top}</strong> {card.bottom}
+            </span>
+          </li>
+        );
+      })}
     </ul>
   );
 }

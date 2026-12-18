@@ -193,6 +193,11 @@
   height: auto;
 }
 
+/* Still frame hidden once the transparent loop over it has loaded (it would show through) */
+.cardArtImage[data-hidden] {
+  visibility: hidden;
+}
+
 /* The looping illustration of the active card, laid over its still first frame */
 .cardArtAnimated {
   position: absolute;
