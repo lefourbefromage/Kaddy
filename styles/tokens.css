@@ -177,6 +177,7 @@
   --kd-dur-focal: 600ms;    /* the one authored entrance: the sign-in mascot; a moved aisle */
   --kd-dur-pulse: 1400ms;   /* loading placeholders breathing, looped */
   --kd-dur-relais: 700ms;   /* slow hand-over between two cards of a carousel (sign-in) */
+  --kd-dur-fete: 1200ms;    /* confetti of « Tout est dans le caddie ! » (shopping mode, last tick) */
 
   /* ---- Interaction ---- */
   --kd-target: 44px;
@@ -199,5 +200,5 @@ input::placeholder, textarea::placeholder { color: var(--kd-encre-discrete); opa
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root { --kd-dur-state: 0ms; --kd-dur-overlay: 0ms; --kd-dur-enter: 0ms; --kd-dur-focal: 0ms; --kd-dur-relais: 0ms; }
+  :root { --kd-dur-state: 0ms; --kd-dur-overlay: 0ms; --kd-dur-enter: 0ms; --kd-dur-focal: 0ms; --kd-dur-relais: 0ms; --kd-dur-fete: 0ms; }
 }
