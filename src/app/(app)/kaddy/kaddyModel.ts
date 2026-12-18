@@ -99,3 +99,30 @@ export function parseTyped(text: string): { qty: number | null; unit: Unit | nul
   rest = rest.replace(/^(de |d’|d')/i, "").trim();
   return rest ? { qty: qty > 0 ? qty : null, unit, name: rest } : { qty: null, unit: null, name: text.trim() };
 }
+
+/* ---------- Shopping mode: what arrives in the list while someone is in the shop ---------- */
+
+/** itemKey → ticked, for every row of the list at one moment. */
+export type ListMoment = Map<string, boolean>;
+
+export const momentOf = (aisles: KaddyAisle[], checked: Set<string>): ListMoment =>
+  new Map(aisles.flatMap((a) => a.items.map((i) => [i.itemKey, checked.has(i.itemKey)] as const)));
+
+/**
+ * Rows to buy that were not there before: a new product (Hors menu from home, a menu change),
+ * or a ticked row that comes back to buy because the list asks for more (« a tick holds what
+ * was taken »). A row unticked by hand has no topUp and does not count; rows that leave never do.
+ */
+export function arrivals(before: ListMoment, aisles: KaddyAisle[], checked: Set<string>): KaddyItem[] {
+  return aisles.flatMap((a) =>
+    a.items.filter((i) => !checked.has(i.itemKey) && (!before.has(i.itemKey) || (before.get(i.itemKey) && i.topUp))),
+  );
+}
+
+/** « 1 nouvel article : Cotons-tiges », « 3 nouveaux articles : Feta, Lait et Œufs ». */
+export function arrivalsText(names: string[]) {
+  const n = names.length;
+  const shown = n > 3 ? [...names.slice(0, 2), `${n - 2} autres`] : names;
+  const list = shown.length > 1 ? `${shown.slice(0, -1).join(", ")} et ${shown.at(-1)}` : (shown[0] ?? "");
+  return `${n === 1 ? "1 nouvel article" : `${n} nouveaux articles`}\u00a0: ${list}`;
+}

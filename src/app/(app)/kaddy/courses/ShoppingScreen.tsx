@@ -15,6 +15,7 @@ import { DESKTOP, useMediaQuery } from "@/lib/useMediaQuery";
 import { AddProduct } from "../AddProduct";
 import { AisleIcon, aisleTitle, sourcesLabel } from "../KaddyScreen";
 import styles from "../kaddy.module.css";
+import { ArrivalsToast, showRow, useArrivals } from "./Arrivals";
 
 const RECAP_LIMIT = 5; // rows per aisle in the recap before « … et N autres »
 
@@ -37,6 +38,8 @@ export function ShoppingScreen() {
   // An aisle picked in the nav stays current until the user scrolls by hand: the last aisles
   // may already be in view (the page cannot scroll further), so the observer would never pick them.
   const picked = useRef<string | null>(null);
+  // Rows another member (or the menu) adds while this phone is in the shop.
+  const news = useArrivals(aisles, checked);
 
   // The aisle in view drives the aisle list / chips.
   useEffect(() => {
@@ -90,20 +93,33 @@ export function ShoppingScreen() {
   const checkbox = (item: KaddyItem, compact = false) => {
     const qty = qtyOf(item);
     const on = checked.has(item.itemKey);
+    const isNew = !compact && news.fresh.has(item.itemKey);
     return (
-      <label className={compact ? styles.recapRow : styles.checkRow} data-checked={on || undefined}>
+      <label
+        className={compact ? styles.recapRow : styles.checkRow}
+        data-checked={on || undefined}
+        data-nouveau={isNew || undefined}
+        data-item={compact ? undefined : item.itemKey}
+      >
         <input
           type="checkbox"
           className={styles.checkInput}
           checked={on}
           onChange={() => toggle(item)}
-          aria-label={qty ? `${item.name}, ${qty}` : item.name}
+          aria-label={[item.name, qty, isNew && "nouveau"].filter(Boolean).join(", ")}
         />
         <span className={styles.checkBox} aria-hidden="true">
           <Icon name="coche" size={16} />
         </span>
         <span className={styles.rowText}>
-          <span className={styles.rowName}>{item.name}</span>
+          <span className={styles.rowName}>
+            {item.name}
+            {isNew && (
+              <span className={styles.newTag} aria-hidden="true">
+                nouveau
+              </span>
+            )}
+          </span>
           {!compact && (
             <span className={item.sources.every((s) => s.id.startsWith("extra:")) ? styles.rowExtra : styles.rowSrc}>
               {item.topUp && !on ? `encore ${qty} · déjà ${formatQty(item.topUp.takenQty, item.unit) || "pris"}` : sourcesLabel(item)}
@@ -116,6 +132,26 @@ export function ShoppingScreen() {
   };
 
   if (!aisles) return <p className={styles.loading}>Chargement de la liste…</p>;
+
+  // Always mounted, so the announcement is read even while the toast appears.
+  const alert = (
+    <>
+      <p className={styles.srOnly} role="status" aria-live="polite">
+        {news.announce}
+      </p>
+      <ArrivalsToast
+        aisles={aisles}
+        pending={news.pending}
+        onClose={news.acknowledge}
+        onShow={(itemKey) => {
+          news.acknowledge();
+          setRecap(false);
+          // after the list is back on screen (from the recap)
+          requestAnimationFrame(() => requestAnimationFrame(() => showRow(itemKey)));
+        }}
+      />
+    </>
+  );
 
   if (recap) {
     const all = done === total;
@@ -166,6 +202,7 @@ export function ShoppingScreen() {
             C’est bon, terminer
           </Bouton>
         </div>
+        {alert}
       </div>
     );
   }
@@ -266,7 +303,10 @@ export function ShoppingScreen() {
           catalog={catalog}
           own={own}
           placeholder="« 2 pots de crème », « papier toilette »…"
-          onAdded={() => setAdding(false)}
+          onAdded={(_, itemKey) => {
+            news.ownAdded(itemKey);
+            setAdding(false);
+          }}
         />
       </div>
     </Modal>
@@ -299,6 +339,7 @@ export function ShoppingScreen() {
           <div className={styles.finishBar}>{finish}</div>
         </div>
         {addDialog}
+        {alert}
       </div>
     );
   }
@@ -328,6 +369,7 @@ export function ShoppingScreen() {
       {blocks}
       <div className={styles.bottomBar}>{finish}</div>
       {addDialog}
+      {alert}
     </div>
   );
 }
