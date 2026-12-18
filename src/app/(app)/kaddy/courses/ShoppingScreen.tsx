@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -18,8 +19,56 @@ import styles from "../kaddy.module.css";
 import { ArrivalsToast, showRow, useArrivals } from "./Arrivals";
 
 const RECAP_LIMIT = 5; // rows per aisle in the recap before « … et N autres »
+const SINK_DELAY = 700; // ms between the last tick of an aisle and the aisle moving down (the tick reads first)
+const CELEBRATION_MS = 1800; // « Tout est dans le caddie ! » before the recap
+const REDUCED = "(prefers-reduced-motion: reduce)";
 
-const rayonVars = (a: KaddyAisle) => ({ "--rayon": `var(--kd-aisle-${a.id})` }) as React.CSSProperties;
+const rayonVars = (a: KaddyAisle) =>
+  ({ "--rayon": `var(--kd-aisle-${a.id})`, viewTransitionName: `rayon-${a.id}` }) as React.CSSProperties;
+
+const isDone = (a: KaddyAisle, checked: Set<string>) => a.items.length > 0 && a.items.every((i) => checked.has(i.itemKey));
+
+/** Moves the aisles with a view transition where there is one (none under reduced motion). */
+function moveAisles(apply: () => void) {
+  if (!document.startViewTransition || window.matchMedia(REDUCED).matches) return apply();
+  document.startViewTransition(() => flushSync(apply));
+}
+
+const CONFETTI_COLOURS = [
+  "--kd-violet-casquette",
+  "--kd-jaune-cta",
+  "--kd-aisle-viandes-volailles-dot",
+  "--kd-aisle-fruits-legumes-dot",
+  "--kd-aisle-boissons-dot",
+  "--kd-aisle-friandises-dot",
+];
+const CONFETTI = Array.from({ length: 18 }, (_, i) => ({
+  "--a": `${i * 20 + (i % 2) * 7}deg`,
+  "--d": `${120 + (i % 3) * 45}px`,
+  "--r": `${(i * 67) % 360}deg`,
+  "--c": `var(${CONFETTI_COLOURS[i % CONFETTI_COLOURS.length]})`,
+})) as React.CSSProperties[];
+
+/** The whole list is ticked: mascot, confetti in aisle colours, then the recap. */
+function Celebration({ onDone }: { onDone: () => void }) {
+  useEffect(() => {
+    const t = setTimeout(onDone, CELEBRATION_MS);
+    return () => clearTimeout(t);
+  }, [onDone]);
+  return (
+    <div className={styles.fete} role="status">
+      <div className={styles.feteStage}>
+        <span className={styles.feteBurst} aria-hidden="true">
+          {CONFETTI.map((style, i) => (
+            <span key={i} className={styles.confetti} style={style} />
+          ))}
+        </span>
+        <Image src="/illustrations/kaddy-termine.webp" alt="" width={480} height={320} loading="eager" className={styles.feteArt} />
+      </div>
+      <p className={styles.feteTitle}>Tout est dans le caddie !</p>
+    </div>
+  );
+}
 
 /**
  * Mon Kaddy, shopping mode and recap (Figma « Desktop · Mon Kaddy · Courses » 67:1346,
@@ -31,7 +80,9 @@ export function ShoppingScreen() {
   const router = useRouter();
   const { weekId, aisles, checked, total, done, catalog, own } = useKaddy();
   const desktop = useMediaQuery(DESKTOP);
+  const calm = useMediaQuery(REDUCED);
   const [recap, setRecap] = useState(false);
+  const [party, setParty] = useState(false);
   const [adding, setAdding] = useState(false);
   const [current, setCurrent] = useState<string | null>(null);
   const chips = useRef<HTMLDivElement>(null);
@@ -41,9 +92,44 @@ export function ShoppingScreen() {
   // Rows another member (or the menu) adds while this phone is in the shop.
   const news = useArrivals(aisles, checked);
 
+  // Finished aisles sink to the bottom of the list, a beat after their last tick (and come back
+  // up if a row is unticked). On opening, the list is sorted at once.
+  const doneNow = (aisles ?? []).filter((a) => isDone(a, checked)).map((a) => a.id).join(" ");
+  const [sunk, setSunk] = useState<string | null>(null);
+  if (aisles && sunk === null) setSunk(doneNow);
+  useEffect(() => {
+    if (sunk === null || sunk === doneNow) return;
+    const t = setTimeout(() => moveAisles(() => setSunk(doneNow)), SINK_DELAY);
+    return () => clearTimeout(t);
+  }, [doneNow, sunk]);
+  const ordered = useMemo(() => {
+    if (!aisles) return null;
+    const down = new Set(sunk?.split(" "));
+    return [...aisles.filter((a) => !down.has(a.id)), ...aisles.filter((a) => down.has(a.id))];
+  }, [aisles, sunk]);
+
+  // The last tick (here or on another phone) completes the list: celebration, then the recap.
+  const complete = total > 0 && done === total;
+  const [wasComplete, setWasComplete] = useState<boolean | null>(null);
+  if (aisles && wasComplete !== complete) {
+    setWasComplete(complete);
+    if (wasComplete === false && complete && !recap) {
+      if (calm) setRecap(true);
+      else setParty(true);
+    }
+  }
+  const endParty = useCallback(() => {
+    setParty(false);
+    setRecap(true);
+  }, []);
+  // The recap opens at its top, whatever the scroll of the list.
+  useEffect(() => {
+    if (recap) window.scrollTo(0, 0);
+  }, [recap]);
+
   // The aisle in view drives the aisle list / chips.
   useEffect(() => {
-    if (!aisles || recap) return;
+    if (!ordered || recap) return;
     const seen = new Set<string>();
     const obs = new IntersectionObserver(
       (entries) => {
@@ -52,12 +138,12 @@ export function ShoppingScreen() {
           if (e.isIntersecting) seen.add(id);
           else seen.delete(id);
         }
-        const first = aisles.find((a) => seen.has(a.id));
+        const first = ordered.find((a) => seen.has(a.id));
         if (first && !picked.current) setCurrent(first.id);
       },
       { rootMargin: "-30% 0px -60% 0px" },
     );
-    for (const a of aisles) {
+    for (const a of ordered) {
       const el = document.getElementById(`rayon-${a.id}`);
       if (el) obs.observe(el);
     }
@@ -68,7 +154,7 @@ export function ShoppingScreen() {
       obs.disconnect();
       for (const ev of events) window.removeEventListener(ev, release);
     };
-  }, [aisles, recap]);
+  }, [ordered, recap]);
 
   useEffect(() => {
     if (!current || desktop) return;
@@ -131,7 +217,7 @@ export function ShoppingScreen() {
     );
   };
 
-  if (!aisles) return <p className={styles.loading}>Chargement de la liste…</p>;
+  if (!aisles || !ordered) return <p className={styles.loading}>Chargement de la liste…</p>;
 
   // Always mounted, so the announcement is read even while the toast appears.
   const alert = (
@@ -194,12 +280,13 @@ export function ShoppingScreen() {
             );
           })}
         </div>
+        {/* fixed at the bottom, on one line: short labels on a phone */}
         <div className={styles.recapActions}>
-          <Bouton variante="secondaire" taille="L" onClick={() => setRecap(false)}>
-            Retour aux courses
+          <Bouton variante="secondaire" taille="L" icone="chevron_gauche" onClick={() => setRecap(false)} className={styles.recapAction}>
+            {desktop ? "Retour aux courses" : "Retour"}
           </Bouton>
-          <Bouton variante="primaire" taille="L" icone="coche" onClick={() => router.push("/kaddy")}>
-            C’est bon, terminer
+          <Bouton variante="primaire" taille="L" icone="coche" onClick={() => router.push("/kaddy")} className={styles.recapAction}>
+            {desktop ? "C’est bon, terminer" : "Terminer"}
           </Bouton>
         </div>
         {alert}
@@ -209,7 +296,7 @@ export function ShoppingScreen() {
 
   const nav = desktop ? (
     <nav className={styles.shopNav} aria-label="Rayons">
-      {aisles.map((a) => {
+      {ordered.map((a) => {
         const n = countIn(a);
         return (
           <a
@@ -219,6 +306,7 @@ export function ShoppingScreen() {
             aria-current={current === a.id ? "location" : undefined}
             onClick={() => pick(a.id)}
             data-done={n === a.items.length || undefined}
+            style={{ viewTransitionName: `nav-${a.id}` }}
           >
             <AisleIcon aisle={a} size={28} />
             <span className={styles.shopNavName}>{aisleTitle(a)}</span>
@@ -231,7 +319,7 @@ export function ShoppingScreen() {
     </nav>
   ) : (
     <nav className={styles.chips} aria-label="Rayons" ref={chips}>
-      {aisles.map((a) => (
+      {ordered.map((a) => (
         <a
           key={a.id}
           href={`#rayon-${a.id}`}
@@ -261,14 +349,21 @@ export function ShoppingScreen() {
 
   const blocks = (
     <div className={styles.shopAisles}>
-      {aisles.map((a) => (
+      {ordered.map((a) => (
         <section key={a.id} id={`rayon-${a.id}`} className={styles.shopAisle} aria-labelledby={`rayon-${a.id}-t`} style={rayonVars(a)}>
           <h2 id={`rayon-${a.id}-t`} className={styles.shopAisleHead}>
             <AisleIcon aisle={a} size={32} />
             <span className={styles.aisleName}>{aisleTitle(a)}</span>
-            <span className={styles.shopAisleCount}>
-              {countIn(a)} / {a.items.length}
-            </span>
+            {isDone(a, checked) ? (
+              <span className={styles.shopAisleCount} data-done="">
+                <Icon name="coche" size={14} />
+                <span className={styles.srOnly}>terminé</span>
+              </span>
+            ) : (
+              <span className={styles.shopAisleCount}>
+                {countIn(a)} / {a.items.length}
+              </span>
+            )}
           </h2>
           <ul className={styles.rows}>
             {a.items.map((item) => (
@@ -340,6 +435,7 @@ export function ShoppingScreen() {
         </div>
         {addDialog}
         {alert}
+        {party && <Celebration onDone={endParty} />}
       </div>
     );
   }
@@ -370,6 +466,7 @@ export function ShoppingScreen() {
       <div className={styles.bottomBar}>{finish}</div>
       {addDialog}
       {alert}
+      {party && <Celebration onDone={endParty} />}
     </div>
   );
 }
