@@ -122,8 +122,10 @@
   position: relative;
   display: flex;
   gap: var(--kd-space-12);
-  margin: 0;
-  padding: var(--kd-space-24) var(--kd-space-16) var(--kd-space-16);
+  /* overflow-x also clips vertically: 24px more room on top for the active card's art
+     (scaled, tilted and raised above the card), given back by the negative margin */
+  margin: calc(-1 * var(--kd-space-24)) 0 0;
+  padding: var(--kd-space-48) var(--kd-space-16) var(--kd-space-16);
   list-style: none;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
