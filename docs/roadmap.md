@@ -22,7 +22,7 @@ Open the `kaddy/` folder in Claude Code, then follow the steps in order. One ste
 Create the Vercel project linked to the GitHub repo, add the same environment variables as `.env.local`, then test the deployed URL on your phone. Each push redeploys automatically.
 
 ## 2. Sign-in and household session
-> Build the sign-in screen from design/connexion-desktop.html and connexion-mobile.html. Household name → slugify (identical to scripts/create-household.mjs) → signInWithEmailAndPassword. "Rester connecté" = local vs session persistence. Generic error messages from the mockup. Read householdId from the token's custom claim, a HouseholdProvider context, redirect to /connexion when signed out, sign-out from the household menu (desktop) and the Réglages sheet (mobile).
+> Build the sign-in screen from design/v1/connexion-desktop.html and connexion-mobile.html. Household name → slugify (identical to scripts/create-household.mjs) → signInWithEmailAndPassword. "Rester connecté" = local vs session persistence. Generic error messages from the mockup. Read householdId from the token's custom claim, a HouseholdProvider context, redirect to /connexion when signed out, sign-out from the household menu (desktop) and the Réglages sheet (mobile).
 
 ## 3. Layout and navigation
 > Shared shell: desktop top bar (logo, 4 links, household menu), floating mobile bottom bar, mobile Réglages sheet. Routes: /menu, /liste, /recettes, /kaddy, /reglages/rayons. Take the markup from the design/ mockups.

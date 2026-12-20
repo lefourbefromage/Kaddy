@@ -11,13 +11,19 @@ The reference is the Figma file `MO6gf4e44FLHSRbU29TMry` (https://www.figma.com/
   - Components Auth · Champ (Repos / Focus / Erreur) and Auth · Bouton (Principal / Secondaire / Lien). The flow is written in the section.
 - The Wireframe page is the V1 inventory; Direction artistique holds the style trials.
 
-## V1: HTML mockups (legacy)
+## Folders
+- `images/`: every source image that is not served by the app. `favicon-source.png` (source of `npm run icons`, see `scripts/make-icons.mjs`), `rayons/` (aisle pictures, source of `npm run aisle-art`), `references/` (the mascot reference sheets `planche-angles`, `planche-poses`, `caddie` and the old icon `origine-tete`, see `direction-artistique.md`), `illustrations-v3/` (mascot scenes redrawn with the V2 Kaddy, on a white background: `titre-menu` and `recette-a-completer` are in the app, cut out by `node scripts/illustration-art.mjs <name>`; the `kaddy-*` scenes are not used yet).
+- `v1/`: everything from the V1 (HTML mockups below and the illustrations only they use, in `v1/illustrations/`).
+- `emails/`: e-mail layouts (V2).
+- Images served by the app stay in `public/` (Next.js serves only that folder).
+
+## V1: HTML mockups (legacy), in `v1/`
 The files below describe the V1. Every screen is now V2: they stay as history only.
 
 These files are exported from the Kaddy design canvas. They are the **reference for layout, copy, states and interactions**, not code to copy as is.
 
 - **Format:** each file has a static HTML part (inside `<x-dc>`) with `{{ … }}` placeholders, followed by a `<script type="text/x-dc">` that holds the sample data and the interaction logic (states, ticks, duplicates, sorting…). They don't run outside the canvas, because the `support.js` runtime is missing. Read them as specs.
-- **Images:** they point to `../public/illustrations/*.webp`.
+- **Images:** they point to `../../public/illustrations/*.webp`, or to `illustrations/` for the pictures only the V1 used.
 - **Inline styles:** they contain the raw values. In the app, replace them with the `var(--kd-…)` variables from `styles/tokens.css`.
 
 | File | Screen |

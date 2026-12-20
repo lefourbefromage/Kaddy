@@ -112,6 +112,72 @@
   }
 }
 
+/* « Partager » (ShareMenuButton): the week leaves as a picture. A little menu card (white,
+   ink edge, three dish lines in aisle colours) flies up out of the icon and fades; once copied
+   or downloaded the icon becomes a violet tick that pops in, and the new label rises into
+   place. A failure shakes the button. Every duration is a token: all of it drops to nothing
+   under reduced motion (the label and the tick still change). */
+.shareIcon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+
+.shareCheck {
+  color: var(--kd-violet);
+  animation: kd-share-pop var(--kd-dur-enter) var(--kd-ease-out) both;
+}
+
+.shareFly {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--kd-space-12);
+  height: var(--kd-space-16);
+  margin: calc(-1 * var(--kd-space-8)) 0 0 calc(-1 * var(--kd-space-8) + var(--kd-space-2));
+  border: 1.5px solid var(--kd-encre);
+  border-radius: var(--kd-radius-xs);
+  background:
+    linear-gradient(var(--kd-aisle-viandes-volailles-dot) 0 0) 2px 3px / 6px 2px no-repeat,
+    linear-gradient(var(--kd-aisle-fruits-legumes-dot) 0 0) 2px 7px / 5px 2px no-repeat,
+    linear-gradient(var(--kd-aisle-boulangerie-dot) 0 0) 2px 11px / 6px 2px no-repeat,
+    var(--kd-blanc);
+  pointer-events: none;
+  animation: kd-share-fly var(--kd-dur-focal) var(--kd-ease-out) both;
+}
+
+.shareLabel {
+  display: inline-block;
+  animation: kd-share-label var(--kd-dur-state) var(--kd-ease-out) both;
+}
+
+.shareShake {
+  animation: kd-share-shake var(--kd-dur-overlay) var(--kd-ease-out);
+}
+
+@keyframes kd-share-fly {
+  0% { opacity: 0; transform: translate(0, 0) scale(.4) rotate(0); }
+  25% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--kd-space-16), calc(-1 * var(--kd-space-32))) scale(1.1) rotate(16deg); }
+}
+
+@keyframes kd-share-pop {
+  0% { opacity: 0; transform: scale(.4) rotate(-14deg); }
+  60% { opacity: 1; transform: scale(1.18) rotate(4deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes kd-share-label {
+  from { opacity: 0; transform: translateY(var(--kd-space-8)); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes kd-share-shake {
+  20%, 60% { transform: translateX(calc(-1 * var(--kd-space-4))); }
+  40%, 80% { transform: translateX(var(--kd-space-4)); }
+}
+
 /* « ‹ Cette semaine › » */
 .weekNav {
   display: flex;
