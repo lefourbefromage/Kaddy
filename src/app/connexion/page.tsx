@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { AuthFrame } from "@/components/auth/AuthFrame";
+import { InstallHint } from "@/components/InstallHint";
 import { SignInForm } from "./SignInForm";
+import styles from "./page.module.css";
 
 export const metadata: Metadata = { title: "Connexion" };
 
@@ -12,6 +14,7 @@ export default function ConnexionPage() {
       <Suspense>
         <SignInForm />
       </Suspense>
+      <InstallHint className={styles.install} />
     </AuthFrame>
   );
 }
