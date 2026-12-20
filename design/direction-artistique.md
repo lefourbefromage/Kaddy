@@ -4,24 +4,24 @@ Décidée en décembre 2026, avant la refonte des vues dans Figma. On garde l'AD
 
 ## Essais de style (décembre 2026, en cours)
 
-Piste explorée : un style d'illustration éditoriale (trait encre nerveux, aplats décalés façon risographie, motifs dessinés), référence `design/references/1-style.png`. Essais avec Nano Banana :
+Piste explorée : un style d'illustration éditoriale (trait encre nerveux, aplats décalés façon risographie, motifs dessinés), référence `design/images/references/1-style.png`. Essais avec Nano Banana :
 
 - **Planche de personnage décrite en mots** : trop « IA » (trait au compas, couleurs dans les lignes, joues roses, étoiles). Le format « model sheet » fige tout.
 - **Personnage réinventé librement** (seules la casquette et le tablier imposés) : cuisinier humain générique de livre jeunesse. Abandonné : sans le bonhomme bâton sans bouche, Kaddy n'a plus d'identité.
-- **Une scène seule, sans référence** : bonne silhouette (grand, dégingandé, sans bouche, grosses baskets orange), retenue comme référence de personnage `design/references/2-personnage.png`. Le rendu reste trop propre : pas de décalage des couleurs, légumes avec reflets.
+- **Une scène seule, sans référence** : bonne silhouette (grand, dégingandé, sans bouche, grosses baskets orange), retenue comme référence de personnage `design/images/references/2-personnage.png`. Le rendu reste trop propre : pas de décalage des couleurs, légumes avec reflets.
 - **Les deux références jointes, « redessine la même scène »** : le modèle a recopié l'image 2 et n'a pris à l'image 1 que le motif à pois. Avec une image de scène jointe, il retouche au lieu de redessiner.
-- **Une scène nouvelle (ardoise du Menu), seule la référence de style jointe, Kaddy décrit en mots** : réussi. Trait nerveux, couleurs décalées qui débordent, Kaddy reconnaissable. Retenue comme image étalon : `design/references/3-etalon-menu.png`. Défaut : en portrait, il devient illisible à la taille d'un titre (140 px) et sur mobile (90 px), voir `design/references/comparaison-tailles.png`. Il faut deux registres : la scène en pied (grandes tailles) et un cadrage serré à grosse tête (titres, tuiles). Surtout, le personnage lui-même est trop long et trop détaillé pour servir de logo ou d'icône : on le simplifie en partant de la plus petite taille (voir « Kaddy simplifié » ci-dessous).
+- **Une scène nouvelle (ardoise du Menu), seule la référence de style jointe, Kaddy décrit en mots** : réussi. Trait nerveux, couleurs décalées qui débordent, Kaddy reconnaissable. Retenue comme image étalon : `design/images/references/3-etalon-menu.png`. Défaut : en portrait, il devient illisible à la taille d'un titre (140 px) et sur mobile (90 px), voir `design/images/references/comparaison-tailles.png`. Il faut deux registres : la scène en pied (grandes tailles) et un cadrage serré à grosse tête (titres, tuiles). Surtout, le personnage lui-même est trop long et trop détaillé pour servir de logo ou d'icône : on le simplifie en partant de la plus petite taille (voir « Kaddy simplifié » ci-dessous).
 
-- **Essai « trait + aplat »** (prompt avec les références au trait + une couleur) : le plus juste. Trait monoligne encre sur crème, casquette violette et une seule couleur d'accompagnement (tomates et carottes orange), tout le reste au trait, l'émotion portée par la posture. Bien plus simple que l'étalon riso, donc utilisable en logo et en vignette. À ranger dans `design/references/4-trait-aplat.png`. Défaut : la tête s'est allongée en haricot ; on la veut ronde, et plus grosse pour l'icône. Retours de Vincent : plus de couleurs (3 à 4 aplats par image, pas un seul), tête ronde et blanche, trait plus épais et irrégulier (épaisseur qui varie au hasard, façon feutre pinceau), et corriger la mise en scène : le pied passait devant le caddie. Kaddy reste derrière ce qu'il pousse.
+- **Essai « trait + aplat »** (prompt avec les références au trait + une couleur) : le plus juste. Trait monoligne encre sur crème, casquette violette et une seule couleur d'accompagnement (tomates et carottes orange), tout le reste au trait, l'émotion portée par la posture. Bien plus simple que l'étalon riso, donc utilisable en logo et en vignette. À ranger dans `design/images/references/4-trait-aplat.png`. Défaut : la tête s'est allongée en haricot ; on la veut ronde, et plus grosse pour l'icône. Retours de Vincent : plus de couleurs (3 à 4 aplats par image, pas un seul), tête ronde et blanche, trait plus épais et irrégulier (épaisseur qui varie au hasard, façon feutre pinceau), et corriger la mise en scène : le pied passait devant le caddie. Kaddy reste derrière ce qu'il pousse.
 
 - **Retouche (tête ronde blanche, plus de couleurs, pied corrigé)** : a perdu son charme. Regard centré et vide, posture droite, cercle parfait façon émoji, trait inchangé.
-- **Retour à l'origine.** L'icône actuelle (`app-icon`) reste la plus identifiable. Ce qui la rend reconnaissable, et que chaque essai a perdu en partie : une tête énorme (près de la moitié du personnage), ronde, blanche, cernée d'un trait épais ; une casquette violette large et molle au crayon, la plus grosse masse de couleur ; deux yeux ovales hauts, sans bouche ; un corps réduit à quelques traits épais ; un aplat de couleur franche derrière. **Décision : on repart de la mascotte d'origine** (`design/references/5-origine-tete.png`, `6-origine-caddie.png`) et on ne prend aux essais que la posture plus expressive, les couleurs plus nombreuses et le trait d'épaisseur variable.
+- **Retour à l'origine.** L'icône actuelle (`app-icon`) reste la plus identifiable. Ce qui la rend reconnaissable, et que chaque essai a perdu en partie : une tête énorme (près de la moitié du personnage), ronde, blanche, cernée d'un trait épais ; une casquette violette large et molle au crayon, la plus grosse masse de couleur ; deux yeux ovales hauts, sans bouche ; un corps réduit à quelques traits épais ; un aplat de couleur franche derrière. **Décision : on repart de la mascotte d'origine** (`design/images/references/5-origine-tete.png`, `6-origine-caddie.png`) et on ne prend aux essais que la posture plus expressive, les couleurs plus nombreuses et le trait d'épaisseur variable.
 
-- **« Trait + aplat » redessiné** (`design/references/7-trait-aplat-v2.png`) : le charme revient (corps qui plonge, tête en avant, yeux à l'avant du visage, 5 couleurs, pied derrière le caddie). Mais à taille réelle (`comparaison-tailles-v2.png`), il est pâle à 140 px et faible à 90 px : trait fin, corps crème sur fond crème, aucune grosse masse de couleur. Sa tête ne fait pas une icône. L'origine garde l'avantage en petit grâce à son trait épais, au violet de la casquette et du halo, et à son caddie violet plein.
+- **« Trait + aplat » redessiné** (`design/images/references/7-trait-aplat-v2.png`) : le charme revient (corps qui plonge, tête en avant, yeux à l'avant du visage, 5 couleurs, pied derrière le caddie). Mais à taille réelle (`comparaison-tailles-v2.png`), il est pâle à 140 px et faible à 90 px : trait fin, corps crème sur fond crème, aucune grosse masse de couleur. Sa tête ne fait pas une icône. L'origine garde l'avantage en petit grâce à son trait épais, au violet de la casquette et du halo, et à son caddie violet plein.
 
-- **Origine améliorée** (`design/references/8-origine-amelioree.png`) : quasi identique à l'actuel, un peu plus net (trait plus franc, traits de vitesse, ombre propre). Comparaison : `comparaison-tailles-v3.png`. **Décision : la mascotte d'origine est la bonne et reste telle quelle.** C'est la seule qui tient de 48 à 320 px. La montée en gamme ne viendra pas d'un nouveau dessin, mais de la cohérence de la série (fiche ci-dessous), des rayons redessinés dans la même matière, et de l'interface. Image étalon : `8-origine-amelioree.png`. La fiche personnage et le bloc de style ont été mis à jour d'après elle (tête à 40 %, casquette large et molle, tablier seulement en cuisine).
+- **Origine améliorée** (`design/images/references/8-origine-amelioree.png`) : quasi identique à l'actuel, un peu plus net (trait plus franc, traits de vitesse, ombre propre). Comparaison : `comparaison-tailles-v3.png`. **Décision : la mascotte d'origine est la bonne et reste telle quelle.** C'est la seule qui tient de 48 à 320 px. La montée en gamme ne viendra pas d'un nouveau dessin, mais de la cohérence de la série (fiche ci-dessous), des rayons redessinés dans la même matière, et de l'interface. Image étalon : `8-origine-amelioree.png`. La fiche personnage et le bloc de style ont été mis à jour d'après elle (tête à 40 %, casquette large et molle, tablier seulement en cuisine).
 
-- **Test de consistance, scène 1 (assiette vide)** : la mascotte tient (tête, yeux, pas de bouche, halo, trait). Mais les objets sont plus détaillés que lui (veinage du bois, reflets sur les couverts, rebord de l'assiette, brins de la nouille) et la casquette déborde (≈ 1,8 × la tête). **Règle des objets** : dessinés avec le même outil et la même économie que Kaddy, comme le caddie de l'étalon. Contour épais au crayon encre, un seul aplat de couleur, trois traits de détail au plus, ni texture ni reflet. **Exception, la nourriture** (retour de Vincent sur la scène 2, la poêle) : légumes, fruits, pain et plats n'ont **aucun contour**, comme les courses du caddie de l'étalon. Ce sont des formes de couleur au crayon, avec un ton plus foncé au plus pour le volume, sans reflet ni texture fine. Précisé ensuite (scène Recettes) : **seuls Kaddy et le caddie ont un contour encre.** Tout ce qui touche à la cuisine et au repas (plan de travail, planche, poêle, cuillère, assiette, couverts, table, feu) est sans contour, en aplats de crayon. Le plan de travail est une large bande de crayon gris chaud griffonnée, comme dans l'illustration actuelle `titre-recettes`, pas un meuble dessiné. Dérive fréquente : le modèle gonfle la casquette en disque plat posé au-dessus de la tête (sombrero). La forme de référence est celle de l'icône : un dôme qui épouse le crâne + une visière nette. Image de test : `design/references/13-test-recettes.png` (bonne mise en scène, mais contours sur la planche, la cuillère et le feu, et tomate brillante).
+- **Test de consistance, scène 1 (assiette vide)** : la mascotte tient (tête, yeux, pas de bouche, halo, trait). Mais les objets sont plus détaillés que lui (veinage du bois, reflets sur les couverts, rebord de l'assiette, brins de la nouille) et la casquette déborde (≈ 1,8 × la tête). **Règle des objets** : dessinés avec le même outil et la même économie que Kaddy, comme le caddie de l'étalon. Contour épais au crayon encre, un seul aplat de couleur, trois traits de détail au plus, ni texture ni reflet. **Exception, la nourriture** (retour de Vincent sur la scène 2, la poêle) : légumes, fruits, pain et plats n'ont **aucun contour**, comme les courses du caddie de l'étalon. Ce sont des formes de couleur au crayon, avec un ton plus foncé au plus pour le volume, sans reflet ni texture fine. Précisé ensuite (scène Recettes) : **seuls Kaddy et le caddie ont un contour encre.** Tout ce qui touche à la cuisine et au repas (plan de travail, planche, poêle, cuillère, assiette, couverts, table, feu) est sans contour, en aplats de crayon. Le plan de travail est une large bande de crayon gris chaud griffonnée, comme dans l'illustration actuelle `titre-recettes`, pas un meuble dessiné. Dérive fréquente : le modèle gonfle la casquette en disque plat posé au-dessus de la tête (sombrero). La forme de référence est celle de l'icône : un dôme qui épouse le crâne + une visière nette. Image de test : `design/images/references/13-test-recettes.png` (bonne mise en scène, mais contours sur la planche, la cuillère et le feu, et tomate brillante).
 
 ### Kaddy simplifié (abandonné : la mascotte d'origine tient déjà en petit)
 
@@ -36,14 +36,14 @@ On dessine la mascotte pour sa plus petite taille, puis on n'ajoute du détail q
 
 ## Ce qu'on corrige
 
-Constaté sur la série actuelle (`public/illustrations/`, `design/rayons/`) :
+Constaté sur la série actuelle (`public/illustrations/`, `design/images/rayons/`) :
 
 | Problème | Exemple | Règle désormais |
 |---|---|---|
 | Casquette de taille et d'orientation variables | grande sur `titre-recettes`, petite sur `bilan-repas-differents` | Fiche personnage ci-dessous : casquette = 1,1 × la largeur de la tête, visière toujours vers la droite du personnage |
 | Halo violet de forme et d'intensité variables | dense sur `titre-mon-kaddy`, absent sur `bilan-semaine-remplie` | Un seul halo : tache de crayon lavande `#9D88F8` à ~60 % d'opacité, ovale horizontal, derrière le personnage uniquement |
 | Ombre au sol parfois là, parfois non | | Toujours une ombre portée courte, gris chaud, un seul trait de crayon horizontal |
-| Rayons brillants, semi-réalistes | toute la série `design/rayons/` | Mêmes matières mates que la mascotte : aplats de gouache, 3 tons par forme, pas de reflet |
+| Rayons brillants, semi-réalistes | toute la série `design/images/rayons/` | Mêmes matières mates que la mascotte : aplats de gouache, 3 tons par forme, pas de reflet |
 | Deux styles côte à côte (mascotte naïve / produits détaillés) | Mon Kaddy | Un seul niveau de détail : « dessiné en 30 secondes par quelqu'un de doué » |
 
 ## Fiche personnage : Kaddy
@@ -119,11 +119,11 @@ Chaque image a un nom de fichier (`public/illustrations/…`) et un endroit de l
 
 ## Bloc de style (mascotte), validé
 
-Validé en décembre 2026 par le test de consistance (`design/references/planche-consistance.png`). Kaddy reste identique assis, debout, en cuisine et en saut. Réécrit le 17 décembre 2026 autour des planches d'angles, de poses et du caddie (casquette gavroche, jamais de bouche) : cette version n'a pas encore été testée sur une scène.
+Validé en décembre 2026 par le test de consistance (`design/images/references/planche-consistance.png`). Kaddy reste identique assis, debout, en cuisine et en saut. Réécrit le 17 décembre 2026 autour des planches d'angles, de poses et du caddie (casquette gavroche, jamais de bouche) : cette version n'a pas encore été testée sur une scène.
 
 **Comment générer (Nano Banana 3)** (mis à jour le 17 décembre 2026, avec les trois planches validées)
 1. Nouvelle conversation. Joindre trois images, dans cet ordre :
-   - image 1 : `design/references/14-planche-angles.webp` (forme et casquette gavroche, sous tous les angles) ;
+   - image 1 : `design/images/references/14-planche-angles.webp` (forme et casquette gavroche, sous tous les angles) ;
    - image 2 : `15-planche-poses.webp` (façon de bouger, et le style) ;
    - image 3 : `16-caddie.webp` si la scène a un caddie, sinon `8-origine-amelioree.png` (seulement pour la matière du crayon, le halo violet et l'ombre).
    L'icône `5-origine-tete.png` n'est plus jointe : elle montre l'ancienne casquette dôme.
@@ -201,7 +201,7 @@ Keep everything exactly the same, change only the cap in all five views: paint i
 
 Si une vue dérive (souvent le dos ou le profil) : rester dans la conversation, `Keep everything, redraw only the <back view>: …`. Si la casquette redevient un disque, appliquer la règle de la casquette ci-dessus (nouvelle conversation, icône en image 1). 
 
-**Validée (17 décembre 2026) : `design/references/14-planche-angles.webp`**, troisième essai, corrigé dans la conversation avec le prompt « brush strokes, no border ». Casquette gavroche peinte en coups de brosse, sans bordure, proportions et trait identiques sur les cinq vues. Défauts mineurs acceptés : un « U » clair dans la main droite du trois-quarts face, le bras du profil qui se confond un peu avec le torse. C'est désormais la référence de forme du personnage (et de sa casquette) pour toute nouvelle image et toute vidéo. L'étalon `8-origine-amelioree.png` et l'icône `5-origine-tete.png` montrent encore l'ancienne casquette dôme : les joindre seulement pour le style, jamais seuls.
+**Validée (17 décembre 2026) : `design/images/references/14-planche-angles.webp`**, troisième essai, corrigé dans la conversation avec le prompt « brush strokes, no border ». Casquette gavroche peinte en coups de brosse, sans bordure, proportions et trait identiques sur les cinq vues. Défauts mineurs acceptés : un « U » clair dans la main droite du trois-quarts face, le bras du profil qui se confond un peu avec le torse. C'est désormais la référence de forme du personnage (et de sa casquette) pour toute nouvelle image et toute vidéo. L'étalon `8-origine-amelioree.png` et l'icône `5-origine-tete.png` montrent encore l'ancienne casquette dôme : les joindre seulement pour le style, jamais seuls.
 
 ### 1 bis. La planche de poses (Nano Banana 3)
 
@@ -233,7 +233,7 @@ Avoid: a baseball cap, a cap with an outline, a mouth in any pose, closed or cur
 
 Si une pose rate, corriger dans la conversation : `Keep everything, redraw only pose <n>: …`. Premier essai (17 décembre 2026) : poses vivantes, casquette juste partout. Défauts : bouche et yeux en arc sur le saut, bouche et sourcil sur « perplexe » (d'où la règle « jamais de bouche »), assiette bleue brillante avec rebord, tablier cerné d'encre, salut de face au lieu de trois-quarts.
 
-**Validée (17 décembre 2026) : `design/references/15-planche-poses.webp`**, après une correction dans la conversation (bouche et sourcil retirés, assiette en aplat pâle, tablier sans contour). Défaut accepté : le salut (pose 6) reste de face, un peu raide ; pour une scène de salut, demander le trois-quarts explicitement. C'est la référence de la façon dont Kaddy bouge : la joindre avec la planche des angles pour toute scène et toute image de départ de vidéo.
+**Validée (17 décembre 2026) : `design/images/references/15-planche-poses.webp`**, après une correction dans la conversation (bouche et sourcil retirés, assiette en aplat pâle, tablier sans contour). Défaut accepté : le salut (pose 6) reste de face, un peu raide ; pour une scène de salut, demander le trois-quarts explicitement. C'est la référence de la façon dont Kaddy bouge : la joindre avec la planche des angles pour toute scène et toute image de départ de vidéo.
 
 ### 1 ter. Le caddie, vide et plein (Nano Banana 3)
 
@@ -261,7 +261,7 @@ Remove all the groceries from this trolley, and change nothing else: exactly the
 
 Puis assembler les deux côte à côte.
 
-**Validée (17 décembre 2026) : `design/references/16-caddie.webp`**, vide à gauche (obtenu par retouche), plein à droite. Même caddie au pixel près : grille de 5 colonnes sur 2 rangées, même poignée, mêmes roues, même ombre. Pour une scène avec le caddie, la joindre en plus de la planche des angles.
+**Validée (17 décembre 2026) : `design/images/references/16-caddie.webp`**, vide à gauche (obtenu par retouche), plein à droite. Même caddie au pixel près : grille de 5 colonnes sur 2 rangées, même poignée, mêmes roues, même ombre. Pour une scène avec le caddie, la joindre en plus de la planche des angles.
 
 ### 1 quater. La planche de découpe, pour l'animation (Nano Banana 3 → Rive)
 
@@ -315,9 +315,9 @@ Avoid: an assembled character, a mouth, eyebrows, fingers, shadows, a ground lin
 
 Pour le trait qui vibre à 12 images par seconde : rester dans la conversation et demander deux fois `Redraw exactly the same sheet, same parts, same sizes, same positions, only the crayon strokes are slightly different, as if drawn again by hand.` On obtient trois versions de chaque pièce, qu'on alterne dans Rive toutes les 2 images. Pas de pièce pour les expressions : elles passent par les yeux seuls (cligner = écraser les ovales, regarder = les déplacer), et par le corps.
 
-**Face validée (17 décembre 2026) : `design/references/17-decoupe-face.webp`**, après une correction dans la conversation (casquette refaite en gavroche vue de face, mains sans encoche). Pièces détourées en PNG transparent dans `design/references/17-decoupe-face/` : `tete-aplat`, `tete-trait`, `oeil-gauche`, `oeil-droit`, `casquette`, `torse-aplat`, `torse-trait`, `tablier`, `bras`, `jambe`, `main-gauche`, `main-droite`, `pied-gauche`, `pied-droit` (un seul bras et une seule jambe : on les duplique dans Rive). Détourage : transparence calculée par rapport au blanc, intérieur des pièces rendu opaque ; vérifié sur fond jaune (`_apercu-assemblage.png`, montage grossier, pas une pose de référence). Restent à faire : trois-quarts et profil, puis les variantes `-b` et `-c` pour la vibration du trait.
+**Face validée (17 décembre 2026) : `design/images/references/17-decoupe-face.webp`**, après une correction dans la conversation (casquette refaite en gavroche vue de face, mains sans encoche). Pièces détourées en PNG transparent dans `design/images/references/17-decoupe-face/` : `tete-aplat`, `tete-trait`, `oeil-gauche`, `oeil-droit`, `casquette`, `torse-aplat`, `torse-trait`, `tablier`, `bras`, `jambe`, `main-gauche`, `main-droite`, `pied-gauche`, `pied-droit` (un seul bras et une seule jambe : on les duplique dans Rive). Détourage : transparence calculée par rapport au blanc, intérieur des pièces rendu opaque ; vérifié sur fond jaune (`_apercu-assemblage.png`, montage grossier, pas une pose de référence). Restent à faire : trois-quarts et profil, puis les variantes `-b` et `-c` pour la vibration du trait.
 
-Planches suivantes à ranger dans `design/references/17-decoupe-face.webp`, `17-decoupe-trois-quarts.webp`, `17-decoupe-profil.webp` (et leurs variantes `-b`, `-c`). Chaque pièce est ensuite détourée en PNG transparent avant l'import dans Rive.
+Planches suivantes à ranger dans `design/images/references/17-decoupe-face.webp`, `17-decoupe-trois-quarts.webp`, `17-decoupe-profil.webp` (et leurs variantes `-b`, `-c`). Chaque pièce est ensuite détourée en PNG transparent avant l'import dans Rive.
 
 ### 2. Une image nouvelle à un angle précis
 
@@ -349,21 +349,21 @@ Dans l'app, chaque vidéo garde une alternative `prefers-reduced-motion` : l'ima
 
 ## Régénérer les illustrations de Figma à partir du « tour » (17 décembre 2026)
 
-Le « tour » est la planche des angles validée : `design/animation-connexion/ref-kaddy-tour.webp`, identique à `design/references/14-planche-angles.webp`. Illustrations de mascotte relevées dans le fichier Figma (pages Desktop et Mobile), avec l'image à joindre comme composition :
+Le « tour » est la planche des angles validée : `design/images/references/14-planche-angles.webp`. Illustrations de mascotte relevées dans le fichier Figma (pages Desktop et Mobile), avec l'image à joindre comme composition :
 
 | # | Scène | Où dans Figma | Image actuelle (composition) |
 |---|---|---|---|
-| 1 | Tête + casquette (icône, avatar) | Barre latérale (40 × 40, 16 fois), Direction artistique | `design/references/5-origine-tete.png` |
-| 2 | Kaddy cuisine au plan de travail (poêle, planche, carotte, tomate) | Barre latérale « Illu · mascotte (état du moment) », Desktop · Menu, Desktop · Recettes | `public/illustrations/titre-recettes.webp` (ou `13-test-recettes.png`) |
+| 1 | Tête + casquette (icône, avatar) | Barre latérale (40 × 40, 16 fois), Direction artistique | `design/images/references/5-origine-tete.png` |
+| 2 | Kaddy cuisine au plan de travail (poêle, planche, carotte, tomate) | Barre latérale « Illu · mascotte (état du moment) », Desktop · Menu, Desktop · Recettes | `design/v1/illustrations/titre-recettes.webp` (ou `13-test-recettes.png`) |
 | 3 | Kaddy réfléchit à sa liste, crayon à la main | Connexion carte 1, Mon Kaddy (en-tête), tunnel connexion « Illustration titre » | `public/illustrations/connexion-planifier.webp` |
 | 4 | Kaddy pousse le caddie plein | Connexion carte 2, tunnel connexion | `public/illustrations/connexion-simplifier.webp` |
 | 5 | Kaddy fait sauter les légumes à la poêle, en tablier | Connexion carte 3, tunnel connexion | `public/illustrations/connexion-cuisiner.webp` |
-| 6 | Kaddy saute de joie | Mon Kaddy · Récap | `design/references/11-test-joie.png` |
-| 7 | Kaddy perdu, consulte une carte | Ordre des rayons, Mon placard | `design/references/12-test-perdu.png` |
+| 6 | Kaddy saute de joie | Mon Kaddy · Récap | `design/images/references/11-test-joie.png` |
+| 7 | Kaddy perdu, consulte une carte | Ordre des rayons, Mon placard | `design/images/references/12-test-perdu.png` |
 
 Hors champ : les photos de recettes, l'icône de rayon `fruits-legumes`, les gribouillis violets de la connexion (`connexion-gribouillis-*`, sans mascotte) et deux images « image 5 / image 6 » de la page Mobile dont l'aperçu est vide.
 
-**Méthode.** Une conversation Nano Banana 3 par scène (le modèle recopie la dernière image vue). Joindre, dans l'ordre : `ref-kaddy-tour.webp` (image 1), `ref-kaddy-poses.webp` (image 2), l'image actuelle de la scène (image 3), et pour la scène 4 seulement `16-caddie.webp` (image 4). Ici on veut justement que le modèle garde la mise en scène de l'image 3 : seul le dessin de Kaddy et la matière changent. Générer sur blanc, détourer, puis poser sur le jaune dans Figma pour les cartes de connexion.
+**Méthode.** Une conversation Nano Banana 3 par scène (le modèle recopie la dernière image vue). Joindre, dans l'ordre : `14-planche-angles.webp` (image 1), `15-planche-poses.webp` (image 2), l'image actuelle de la scène (image 3), et pour la scène 4 seulement `16-caddie.webp` (image 4). Ici on veut justement que le modèle garde la mise en scène de l'image 3 : seul le dessin de Kaddy et la matière changent. Générer sur blanc, détourer, puis poser sur le jaune dans Figma pour les cartes de connexion.
 
 ```
 Image 1 is the turnaround of our mascot Kaddy: the reference for his shape and his cap from every angle. Image 2 is his pose sheet: the reference for how his body moves and for the style. Image 3 is an existing illustration drawn with an OLD version of Kaddy. Redraw image 3: keep its composition (framing, Kaddy's position, gesture and direction, the props and where they are), but redraw Kaddy exactly on model as in images 1 and 2, and redraw everything in their style. When images disagree about Kaddy, image 1 wins.

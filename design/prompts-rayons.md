@@ -9,10 +9,10 @@ The pictures are shown small: 64 × 56 px in Mon Kaddy, 40 × 38 px in Ordre des
 1. The prompts ask for a plain white background: `npm run aisle-art` removes it. Don't ask for transparency in a chat interface: ChatGPT then paints a grey-and-white checkerboard into the picture, which can't be removed. Through the API, GPT Image's `background: transparent` parameter works too (with the same prompt).
 2. Square, 1024 × 1024 or larger, PNG.
 3. **Short conversations.** In a long ChatGPT conversation each picture builds on the previous ones and gets a little more detailed every time. Keep each conversation to 3 or 4 pictures (see step 5), so every picture starts close to the same prompt and the same references.
-4. Attach the same three references to every new conversation, as the reference for both style and level of detail: the simplest accepted pictures, `design/rayons/fruits-legumes.webp`, `poissonnerie.webp` and `lait-oeufs.webp`. Fewer references hold the style better than many: with the whole series attached, the model averages them.
+4. Attach the same three references to every new conversation, as the reference for both style and level of detail: the simplest accepted pictures, `design/images/rayons/fruits-legumes.webp`, `poissonnerie.webp` and `lait-oeufs.webp`. Fewer references hold the style better than many: with the whole series attached, the model averages them.
 5. Each prompt = the **style block** below, followed by the aisle's **subject**. Send them together, with the style block always unchanged. To go on in the same conversation, paste only the next subject block: its first line points the model back to the references. After 3 or 4 pictures, or as soon as one is clearly more detailed than the references, start a new conversation with the full style block again.
 6. If a result is still too detailed, reply "simpler: fewer, larger shapes and broader strokes, like the reference pictures" once; if that doesn't do it, start a new conversation rather than going on.
-7. Save each result as `design/rayons/{id}.webp` or `.png` (the `id` from `data/aisles.json`).
+7. Save each result as `design/images/rayons/{id}.webp` or `.png` (the `id` from `data/aisles.json`).
 
 ## Style block (shared by every prompt)
 
@@ -224,4 +224,4 @@ Subject: a brown kraft paper grocery bag, slightly crumpled, filled with a leafy
 ## After generation
 
 - Check each picture at 40 px wide on its aisle colour: it should still read as its aisle and not look like a neighbour (Lait & œufs / Crèmerie / Fromages / Bio & végétal, Conserves / Plats cuisinés, Desserts / Friandises / Épicerie sucrée).
-- `npm run aisle-art` turns `design/rayons/{id}.webp` (or `.png`) into `public/illustrations/rayons/{id}.webp` and writes the sizes into `data/aisles.json`.
+- `npm run aisle-art` turns `design/images/rayons/{id}.webp` (or `.png`) into `public/illustrations/rayons/{id}.webp` and writes the sizes into `data/aisles.json`.

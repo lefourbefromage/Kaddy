@@ -1,4 +1,4 @@
-// Generates every app icon from one square source (design/favicon-source.png).
+// Generates every app icon from one square source (design/images/favicon-source.png).
 // Usage: node scripts/make-icons.mjs
 // The source is a yellow rounded square on a black background: it is cropped inside the
 // dark outline, then exported with transparent corners (favicons, manifest "any")
@@ -8,7 +8,7 @@
 import { writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 
-const SRC = new URL('../design/favicon-source.png', import.meta.url).pathname.replace(/^\/(\w:)/, '$1');
+const SRC = new URL('../design/images/favicon-source.png', import.meta.url).pathname.replace(/^\/(\w:)/, '$1');
 const OUT = (name) => new URL(`../public/${name}`, import.meta.url).pathname.replace(/^\/(\w:)/, '$1');
 const YELLOW = { r: 253, g: 224, b: 48, alpha: 1 }; // sampled from the source
 

@@ -6,7 +6,7 @@ Kaddy is a household web app (installable PWA). You plan the week's lunches and 
 1. `PRODUCT.md`: users, features, product rules (duplicates, alphabetical sort, aisle order, accounts per household).
 2. `DESIGN.md`: visual system (colours, type, radii, components, rules). The frontmatter tokens are the reference.
 3. `docs/data-model.md`: Firestore model and security rules.
-4. The matching screen in Figma, file `MO6gf4e44FLHSRbU29TMry`, pages **Desktop** (1440) and **Mobile** (390): the V2 reference for layout, copy and states (screen list in `design/README.md`). The HTML mockups in `design/` are the V1, kept as history only.
+4. The matching screen in Figma, file `MO6gf4e44FLHSRbU29TMry`, pages **Desktop** (1440) and **Mobile** (390): the V2 reference for layout, copy and states (screen list in `design/README.md`). The HTML mockups in `design/v1/` are the V1, kept as history only.
 
 ## Stack
 - Next.js (App Router, TypeScript, `src/` directory), React Server Components where useful, client components for everything real-time.
