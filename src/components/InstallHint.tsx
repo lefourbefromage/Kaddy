@@ -6,9 +6,11 @@ import { Icon } from "@/components/icons/Icon";
 import styles from "./InstallHint.module.css";
 
 /**
- * « Installer Kaddy » card (PRODUCT.md, Installation on iPhone): Safari on iOS never offers to
- * install a web app, so this card says how. Shown only on an iPhone or iPad, in Safari, while
- * Kaddy is not already open from the home screen. Placed on /connexion and in the Réglages sheet.
+ * « Installer Kaddy » card (PRODUCT.md, Installation on iPhone): no browser on iOS offers to
+ * install a web app on its own, so this card says how. Shown only on an iPhone or iPad, in any
+ * browser (Safari, Chrome, Firefox, Edge… all add to the home screen from their Partager menu),
+ * while Kaddy is not already open from the home screen. Placed on /connexion, below the white
+ * block, and in the Réglages sheet.
  */
 export function InstallHint({ className }: { className?: string }) {
   const show = useSyncExternalStore(noop, shouldShow, () => false);
@@ -23,8 +25,8 @@ export function InstallHint({ className }: { className?: string }) {
         </h2>
         <ol className={styles.steps}>
           <li>
-            Touche <Icon name="partager" size={18} className={styles.inline} label="Partager" /> en bas de Safari
-            (dans le menu «&nbsp;…&nbsp;» si tu ne le vois pas).
+            Touche <Icon name="partager" size={18} className={styles.inline} label="Partager" /> dans ton
+            navigateur (dans le menu «&nbsp;…&nbsp;» si tu ne le vois pas).
           </li>
           <li>Choisis «&nbsp;Sur l’écran d’accueil&nbsp;», puis «&nbsp;Ajouter&nbsp;».</li>
         </ol>
@@ -44,8 +46,5 @@ function shouldShow() {
   if (installed) return false;
   const ua = nav.userAgent;
   // iPadOS presents itself as a Mac: tell it apart by its touch screen.
-  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && nav.maxTouchPoints > 1);
-  // Other iOS browsers (Chrome, Firefox, Edge…) carry their own tag in the user agent.
-  const safari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA|DuckDuckGo/.test(ua);
-  return ios && safari;
+  return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && nav.maxTouchPoints > 1);
 }
