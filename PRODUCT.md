@@ -126,6 +126,7 @@ The catalogue only contains the household's own recipes. The list follows the me
   - A ticked item must appear on the other device almost instantly, so the same item is never picked up twice.
   - This speed takes priority over offline mode.
 - **Offline mode:** a bonus, not a requirement.
+- **Installation on iPhone** (20/12/2026): Kaddy is not on the App Store (the Apple Developer Program is paid, and a wrapped web app risks rejection). It is installed from the browser (Safari, Chrome, Firefox, Edge… on iOS all add to the home screen from their Partager menu), which never offers it on its own, so an « Installe Kaddy sur ton iPhone » card gives the two steps (Partager, then « Sur l’écran d’accueil »). It shows only on an iPhone or iPad, in any browser, while Kaddy is not opened from the home screen, and only on the sign-in page (below the sign-in block, never inside it) and in the Réglages sheet: never on top of the everyday screens.
 - **Duplicate recipes:**
   - Detection is based on the title, including close matches (for example "Poulet champignon" and "Poulet à la crème de champignon").
   - **Rule:** a title is considered close when more than 80% of its words appear in another recipe's title.

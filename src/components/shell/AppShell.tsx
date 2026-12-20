@@ -10,6 +10,7 @@ import { useHousehold, useHouseholdId } from "../HouseholdProvider";
 import { KaddyProvider, useKaddy } from "../KaddyProvider";
 import { Icon } from "@/components/icons/Icon";
 import { JarIcon } from "@/components/icons/JarIcon";
+import { InstallHint } from "@/components/InstallHint";
 import { signOutAccount } from "@/lib/auth";
 import { useRecipes } from "@/lib/recipes";
 import { DAYS, getSlot, slotTitle, useWeeks, weekIdOf } from "@/lib/weeks";
@@ -340,6 +341,7 @@ function MobileTopBar({ name, aislePreview }: { name: string; aislePreview: stri
               <span className={styles.sheetRowText}>Se déconnecter</span>
             </button>
           </nav>
+          <InstallHint className={styles.sheetInstall} />
         </div>
       </dialog>
     </div>

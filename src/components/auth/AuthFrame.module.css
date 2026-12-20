@@ -322,6 +322,15 @@
   }
 }
 
+/* Below the white block (the « Installer Kaddy » card on /connexion); collapses when empty. */
+.after {
+  padding: 0 var(--kd-space-16) var(--kd-space-32);
+}
+
+.after:empty {
+  display: none;
+}
+
 .footer {
   display: none;
   color: var(--kd-encre-discrete);
@@ -411,6 +420,11 @@
 
   .footer {
     display: block;
+  }
+
+  .after {
+    width: min(480px, 100%);
+    padding: 0;
   }
 }
 

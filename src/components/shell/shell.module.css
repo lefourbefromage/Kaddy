@@ -349,6 +349,11 @@
   color: var(--kd-encre-douce);
 }
 
+/* « Installer Kaddy » card under the rows (iPhone in Safari only). */
+.sheetInstall {
+  margin-top: var(--kd-space-16);
+}
+
 .sheetNav {
   display: flex;
   flex-direction: column;

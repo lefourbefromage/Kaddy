@@ -19,6 +19,8 @@ type Props = {
   backHref?: string;
   /** Illustration of the compact header (phone). */
   art?: HeadArt;
+  /** Below the white block, outside it (the « Installer Kaddy » card on /connexion). */
+  after?: ReactNode;
   children: ReactNode;
 };
 
@@ -26,7 +28,7 @@ type Props = {
  * The frame shared by the sign-in pages (Figma « Tunnel connexion & foyer · déc. 2026 »).
  * The yellow panel (pitch, three cards) is the same on every page on a desktop.
  */
-export function AuthFrame({ title, intro, compact = false, backHref, art, children }: Props) {
+export function AuthFrame({ title, intro, compact = false, backHref, art, after, children }: Props) {
   return (
     <div className={styles.page} data-compact={compact || undefined}>
       <div className={styles.logo}>
@@ -79,6 +81,8 @@ export function AuthFrame({ title, intro, compact = false, backHref, art, childr
           <div className={styles.body}>{children}</div>
         </main>
       </div>
+
+      {after && <div className={styles.after}>{after}</div>}
 
       <p className={styles.footer}>Kaddy · le menu de la semaine, la liste qui suit</p>
     </div>
