@@ -9,8 +9,8 @@ const NOT_FOOD = new Set(["hygiene", "entretien-nettoyage", "maison-loisirs", "a
 
 export const TODO_ART: Art = {
   src: "/illustrations/recette-a-completer.webp",
-  width: 350,
-  height: 260,
+  width: 720,
+  height: 590,
   background: "var(--kd-brume)",
 };
 
