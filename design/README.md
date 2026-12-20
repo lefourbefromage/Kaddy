@@ -12,7 +12,7 @@ The reference is the Figma file `MO6gf4e44FLHSRbU29TMry` (https://www.figma.com/
 - The Wireframe page is the V1 inventory; Direction artistique holds the style trials.
 
 ## Folders
-- `images/`: every source image that is not served by the app. `favicon-source.png` (source of `npm run icons`, see `scripts/make-icons.mjs`), `rayons/` (aisle pictures, source of `npm run aisle-art`), `references/` (mascot style trials and sheets, see `direction-artistique.md`), `illustrations-v3/` (redrawn mascot scenes, not used in the app yet).
+- `images/`: every source image that is not served by the app. `favicon-source.png` (source of `npm run icons`, see `scripts/make-icons.mjs`), `rayons/` (aisle pictures, source of `npm run aisle-art`), `references/` (the mascot reference sheets `planche-angles`, `planche-poses`, `caddie` and the old icon `origine-tete`, see `direction-artistique.md`), `illustrations-v3/` (mascot scenes redrawn with the V2 Kaddy, on a white background: `titre-menu` and `recette-a-completer` are in the app, cut out by `node scripts/illustration-art.mjs <name>`; the `kaddy-*` scenes are not used yet).
 - `v1/`: everything from the V1 (HTML mockups below and the illustrations only they use, in `v1/illustrations/`).
 - `emails/`: e-mail layouts (V2).
 - Images served by the app stay in `public/` (Next.js serves only that folder).
