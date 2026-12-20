@@ -32,6 +32,27 @@
   background: var(--kd-fond-page);
 }
 
+.screenInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--kd-space-12);
+}
+
+.screenArt {
+  display: block;
+  width: 246px;
+  max-width: 70vw;
+  height: auto;
+}
+
+.screenLabel {
+  margin: 0;
+  font: var(--kd-texte-m);
+  color: var(--kd-encre-douce);
+  text-align: center;
+}
+
 .cards {
   display: flex;
   flex-direction: column;
