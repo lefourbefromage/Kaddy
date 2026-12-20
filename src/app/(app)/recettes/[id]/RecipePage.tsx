@@ -275,7 +275,8 @@ export function RecipePage() {
   );
 
   return (
-    <article className={styles.page}>
+    // Opened from the Menu, the recipe is already planned: no « Ajouter au menu » (nor its bottom bar).
+    <article className={`${styles.page} ${fromMenu ? styles.pageNoBar : ""}`}>
       {desktop && (
         <div className={styles.topBar}>
           <Link href={back.href} className={styles.back} aria-label={back.aria}>
@@ -351,7 +352,7 @@ export function RecipePage() {
               <span className={styles.todoDot} aria-hidden="true" />À compléter : ajoute les ingrédients pour qu’elle compte dans Mon Kaddy.
             </p>
           )}
-          {desktop && (
+          {desktop && !fromMenu && (
             <div className={styles.addRow}>
               {addButton}
               <span role="status" className={styles.planned}>
@@ -402,12 +403,14 @@ export function RecipePage() {
           <div role="tabpanel" aria-labelledby={`onglet-${tab}`}>
             {tab === "ingredients" ? ingredientsBlock : stepsBlock}
           </div>
-          <div className={styles.bottomBar}>
-            <span role="status" className={styles.planned}>
-              {planned}
-            </span>
-            {addButton}
-          </div>
+          {!fromMenu && (
+            <div className={styles.bottomBar}>
+              <span role="status" className={styles.planned}>
+                {planned}
+              </span>
+              {addButton}
+            </div>
+          )}
         </>
       )}
 

@@ -316,13 +316,27 @@ export function MenuScreen() {
     return () => observer.disconnect();
   }, [desktop, weekId, weeks]);
   const scrolledFor = useRef<string | null>(null);
+  // Next keeps this screen alive (hidden) while another tab is shown: its effects are torn down
+  // then, and run again when the Menu comes back, so forget the scroll to start at today again.
+  useEffect(
+    () => () => {
+      scrolledFor.current = null;
+    },
+    [],
+  );
   useEffect(() => {
-    // On open (and when coming back to this week), the list starts at today.
+    // On open (and when coming back to this week or to the Menu), the list starts at today.
     if (desktop || window.matchMedia(DESKTOP).matches || !weeks || scrolledFor.current === weekId) return;
-    scrolledFor.current = weekId;
-    const el = dayRefs.current.get(weekId === thisWeek ? todayDay : "mon");
-    if (weekId === thisWeek && todayDay !== "mon") el?.scrollIntoView({ block: "start" });
-    else window.scrollTo({ top: 0 });
+    // next frame: after the router's own scroll to the top of the page
+    const frame = requestAnimationFrame(() => {
+      scrolledFor.current = weekId;
+      const el = dayRefs.current.get(weekId === thisWeek ? todayDay : "mon");
+      if (weekId === thisWeek && todayDay !== "mon" && el) {
+        el.scrollIntoView({ block: "start" });
+        setVisibleDay(todayDay);
+      } else window.scrollTo({ top: 0 });
+    });
+    return () => cancelAnimationFrame(frame);
   }, [desktop, weeks, weekId, thisWeek, todayDay]);
   const goToDay = (day: Day) => {
     setVisibleDay(day);
