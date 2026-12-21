@@ -6,7 +6,9 @@ import Link from "next/link";
 import { AislePicker } from "@/components/AislePicker";
 import { useHouseholdId } from "@/components/HouseholdProvider";
 import { useKaddy } from "@/components/KaddyProvider";
+import { AllergenNote, useAllergenPrefs } from "@/components/AllergenAlert";
 import { Icon } from "@/components/icons/Icon";
+import { allergensIn } from "@/lib/allergens";
 import { Modal } from "@/components/Modal";
 import { Bouton } from "@/components/ui/Bouton";
 import { fitArt } from "@/lib/aisles";
@@ -44,6 +46,7 @@ const BOUNCE_KEY = "kaddy.placard.rebond";
 export function KaddyScreen() {
   const householdId = useHouseholdId();
   const { weekId, week, aisles, total, catalog, own, pantry, pantryUses } = useKaddy();
+  const allergenPrefs = useAllergenPrefs();
   const desktop = useMediaQuery(DESKTOP);
   const [sheet, setSheet] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -280,6 +283,7 @@ export function KaddyScreen() {
                       <span className={item.sources.every((s) => s.id.startsWith("extra:")) ? styles.rowExtra : styles.rowSrc}>
                         {sourcesLabel(item)}
                       </span>
+                      <AllergenNote hits={allergensIn([item.name], allergenPrefs)} />
                       {item.unclassified && <AislePicker name={item.name} onPick={(id) => classify(item, id)} />}
                     </span>
                     <span className={styles.stepper} role="group" aria-label={`Quantité de ${item.name}`}>

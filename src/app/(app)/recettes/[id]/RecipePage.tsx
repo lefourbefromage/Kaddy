@@ -4,9 +4,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useHousehold, useHouseholdId } from "@/components/HouseholdProvider";
+import { AllergenAlert, AllergenMark, useAllergenPrefs } from "@/components/AllergenAlert";
 import { Icon } from "@/components/icons/Icon";
 import { RecipeImage } from "@/components/recipes/RecipeImage";
 import { Bouton } from "@/components/ui/Bouton";
+import { allergensIn } from "@/lib/allergens";
 import { useCatalog } from "@/lib/catalog";
 import { scaledQty, stepParts } from "@/lib/mentions";
 import { useFullPhoto } from "@/lib/photos";
@@ -86,6 +88,8 @@ export function RecipePage() {
   const stats = useMemo(() => cookStats(weeks), [weeks]);
   const fullPhoto = useFullPhoto(householdId, id, !!recipe?.photo);
   const groups = useMemo(() => recipeGroups(recipe ? [recipe] : [], catalog).get(id) ?? [], [recipe, catalog, id]);
+  const allergenPrefs = useAllergenPrefs();
+  const allergens = useMemo(() => allergensIn(recipe?.ingredients.map((i) => i.name) ?? [], allergenPrefs), [recipe, allergenPrefs]);
 
   const [people, setPeople] = useState(defaultServings);
   const [tab, setTab] = useState<"ingredients" | "steps">("ingredients");
@@ -220,7 +224,10 @@ export function RecipePage() {
             <ul className={styles.ingredientList}>
               {s.items.map((ing) => (
                 <li key={ing.id} className={styles.ingredient}>
-                  <span>{ing.name}</span>
+                  <span className={styles.ingredientName}>
+                    {ing.name}
+                    <AllergenMark subject={ing.name} hits={allergens.filter((h) => h.ingredients.includes(ing.name))} />
+                  </span>
                   <span className={styles.qty}>{scaledQty(ing, ratio)}</span>
                 </li>
               ))}
@@ -340,6 +347,7 @@ export function RecipePage() {
               ))}
             </ul>
           )}
+          <AllergenAlert subject={recipe.title} hits={allergens} className={styles.allergens} />
           {recipe.sourceUrl && (
             <a href={recipe.sourceUrl} target="_blank" rel="noopener noreferrer" className={styles.source}>
               <Icon name="partager" size={14} />

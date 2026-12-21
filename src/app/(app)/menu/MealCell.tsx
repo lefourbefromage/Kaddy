@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
 import Image from "next/image";
+import { AllergenAlert, AllergenMark } from "@/components/AllergenAlert";
 import { Icon } from "@/components/icons/Icon";
 import { Bouton } from "@/components/ui/Bouton";
+import type { AllergenHit } from "@/lib/allergens";
 import type { GroupId } from "@/lib/foodGroups";
 import type { Recipe } from "@/lib/recipes";
 import {
@@ -58,6 +60,8 @@ type Props = CellActions & {
   slot: Slot | undefined;
   recipesById: Map<string, Recipe>;
   groups: Map<string, GroupId[]>;
+  /** The household's allergens found in each recipe (Réglages › Mon foyer): a warning, never a filter. */
+  allergens: Map<string, AllergenHit[]>;
   defaultServings: number;
   /** Desktop: the add popover open in this cell. */
   picker?: ReactNode;
@@ -111,6 +115,7 @@ function SlotMenu({
   defaultServings,
   dishIndex,
   actions,
+  alert,
   onClose,
 }: {
   slot: Slot;
@@ -118,6 +123,8 @@ function SlotMenu({
   defaultServings: number;
   dishIndex: number;
   actions: CellActions;
+  /** « Attention, Carbonara contient des œufs », at the top of the menu */
+  alert: { subject: string; hits: AllergenHit[] } | null;
   onClose: () => void;
 }) {
   const dishes = mealDishes(slot);
@@ -189,6 +196,7 @@ function SlotMenu({
 
   return (
     <div className={styles.slotMenu} role="dialog" aria-label={`Actions : ${label.toLowerCase()}`}>
+      {alert && alert.hits.length > 0 && <AllergenAlert subject={alert.subject} hits={alert.hits} className={styles.menuAllergens} />}
       <div className={styles.peopleRow}>
         <span className={styles.peopleText}>
           <span className={styles.peopleTitle}>Personnes</span>
@@ -245,7 +253,7 @@ function SlotMenu({
 
 /** One meal of the agenda: its dish cards (leftovers included), the actions, the « Ajouter » button. */
 export function MealCell(props: Props) {
-  const { layout, slotRef, slot, recipesById, groups, defaultServings } = props;
+  const { layout, slotRef, slot, recipesById, groups, allergens, defaultServings } = props;
   const [menu, setMenu] = useState<number | null>(null);
   const [over, setOver] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -275,6 +283,16 @@ export function MealCell(props: Props) {
     ? {}
     : { onDragOver, onDragLeave: () => setOver(false), onDrop };
 
+  // the allergens of a dish's recipe (a leftover's too: it is the same dish)
+  const hitsOf = (dish: Dish | undefined) => {
+    const id = dish && dishRecipeId(dish);
+    return id ? (allergens.get(id) ?? []) : [];
+  };
+  const alertOf = (index: number) => {
+    const dish = slot ? mealDishes(slot)[index] : undefined;
+    return dish ? { subject: dishName(dish, recipesById), hits: hitsOf(dish) } : null;
+  };
+
   const moreButton = (index: number, name: string) => (
     <div className={styles.moreWrap} ref={menu === index ? menuRef : undefined}>
       <button
@@ -287,7 +305,7 @@ export function MealCell(props: Props) {
         <Icon name="plus_actions" size={18} />
       </button>
       {menu === index && slot && (
-        <SlotMenu slot={slot} slotRef={slotRef} defaultServings={defaultServings} dishIndex={index} actions={props} onClose={() => setMenu(null)} />
+        <SlotMenu slot={slot} slotRef={slotRef} defaultServings={defaultServings} dishIndex={index} actions={props} alert={alertOf(index)} onClose={() => setMenu(null)} />
       )}
     </div>
   );
@@ -387,7 +405,7 @@ export function MealCell(props: Props) {
                 <Icon name={dishDone ? "coche" : "reste"} variant="full" size={12} />
                 {dishDone ? "cuisiné" : "reste"}
               </span>
-              <CardBody mobile={mobile} name={name} groups={g} recipeId={recipe?.id} onOpen={props.onOpenRecipe} strong={i === 0} />
+              <CardBody mobile={mobile} name={name} groups={g} hits={hitsOf(dish)} recipeId={recipe?.id} onOpen={props.onOpenRecipe} strong={i === 0} />
               {servings !== DEFAULT_LEFTOVER_SERVINGS && <PeoplePill text={`${servings} pers.`} />}
               {actions}
             </div>
@@ -422,7 +440,7 @@ export function MealCell(props: Props) {
               </span>
             )}
             <div className={styles.cardInner}>
-              <CardBody mobile={mobile} name={name} groups={g} recipeId={recipe?.id} onOpen={props.onOpenRecipe} strong={main} />
+              <CardBody mobile={mobile} name={name} groups={g} hits={hitsOf(dish)} recipeId={recipe?.id} onOpen={props.onOpenRecipe} strong={main} />
               {pill && <PeoplePill text={pill} />}
             </div>
             {actions}
@@ -443,6 +461,7 @@ function CardBody({
   mobile,
   name,
   groups,
+  hits,
   recipeId,
   onOpen,
   strong,
@@ -450,6 +469,7 @@ function CardBody({
   mobile: boolean;
   name: string;
   groups: GroupId[];
+  hits: AllergenHit[];
   recipeId?: string;
   onOpen: (id: string) => void;
   strong: boolean;
@@ -463,6 +483,7 @@ function CardBody({
       <span className={strong ? styles.cardName : styles.cardNameSide} title={name}>
         {name}
       </span>
+      <AllergenMark subject={name} hits={hits} />
     </>
   );
   return (

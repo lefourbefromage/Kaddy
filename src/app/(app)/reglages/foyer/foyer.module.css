@@ -258,3 +258,92 @@
 .checkInput:disabled + .checkBox {
   opacity: 0.5;
 }
+
+/* « Allergies et intolérances »: filter chips (selected = lavande, DESIGN.md), the household's own
+   words with a ×, then a field to add one. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kd-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kd-space-4);
+  min-height: 36px;
+  padding: 0 var(--kd-space-16);
+  border: 1px solid var(--kd-filet-fort);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-blanc);
+  color: var(--kd-encre);
+  font: var(--kd-texte-s-fort);
+  cursor: pointer;
+}
+
+button.chip::after {
+  content: "";
+  position: absolute;
+  inset: calc((100% - var(--kd-target)) / 2) 0; /* 44px hit area */
+}
+
+.chip[aria-pressed="true"],
+.chipOwn {
+  border-color: var(--kd-violet);
+  background: var(--kd-lavande);
+}
+
+.chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.chip:focus-visible,
+.chipRemove:focus-visible {
+  outline: var(--kd-focus);
+  outline-offset: 2px;
+}
+
+.chipOwn {
+  padding-right: var(--kd-space-8);
+  cursor: default;
+}
+
+.chipRemove {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--kd-radius-pilule);
+  background: none;
+  color: var(--kd-encre);
+  cursor: pointer;
+}
+
+.addRow {
+  display: flex;
+  gap: var(--kd-space-8);
+}
+
+.addRow .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

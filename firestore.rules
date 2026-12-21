@@ -56,9 +56,13 @@ service cloud.firestore {
 
     match /households/{hid} {
       allow read: if isMember(hid);
-      // From the app: the name, the aisle order and the default number of people only.
+      // From the app: the name, the aisle order, the default number of people and the allergens only.
       allow update: if isMember(hid)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'aisleOrder', 'defaultServings', 'updatedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'aisleOrder', 'defaultServings', 'allergens', 'customAllergens', 'updatedAt'])
+        && (!('allergens' in request.resource.data)
+            || (request.resource.data.allergens is list && request.resource.data.allergens.size() <= 20))
+        && (!('customAllergens' in request.resource.data)
+            || (request.resource.data.customAllergens is list && request.resource.data.customAllergens.size() <= 20))
         && (!('name' in request.resource.data)
             || (request.resource.data.name is string
                 && request.resource.data.name.size() >= 1

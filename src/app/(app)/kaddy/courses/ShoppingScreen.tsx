@@ -7,7 +7,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useHouseholdId } from "@/components/HouseholdProvider";
 import { useKaddy } from "@/components/KaddyProvider";
+import { AllergenNote, useAllergenPrefs } from "@/components/AllergenAlert";
 import { Icon } from "@/components/icons/Icon";
+import { allergensIn } from "@/lib/allergens";
 import { Modal } from "@/components/Modal";
 import { Bouton } from "@/components/ui/Bouton";
 import { checkOf, setCheck, type KaddyAisle, type KaddyItem } from "@/lib/kaddy";
@@ -79,6 +81,7 @@ export function ShoppingScreen() {
   const householdId = useHouseholdId();
   const router = useRouter();
   const { weekId, aisles, checked, total, done, catalog, own } = useKaddy();
+  const allergenPrefs = useAllergenPrefs();
   const desktop = useMediaQuery(DESKTOP);
   const calm = useMediaQuery(REDUCED);
   const [recap, setRecap] = useState(false);
@@ -214,6 +217,7 @@ export function ShoppingScreen() {
               {item.topUp && !on ? `encore ${qty} · déjà ${formatQty(item.topUp.takenQty, item.unit) || "pris"}` : sourcesLabel(item)}
             </span>
           )}
+          <AllergenNote hits={allergensIn([item.name], allergenPrefs)} />
         </span>
         {qty && <span className={styles.checkQty}>{qty}</span>}
       </label>

@@ -60,6 +60,8 @@ import {
 import { AddPicker, type LeftoverSource } from "./AddPicker";
 import { Bilan, CeSoir, type BilanData } from "./Bilan";
 import { MealCell, type CellActions } from "./MealCell";
+import { useAllergenPrefs } from "@/components/AllergenAlert";
+import { allergensIn } from "@/lib/allergens";
 import { ChooseSheet, SlotPicker } from "./MenuDialogs";
 import type { ShareMeal, ShareWeek } from "./menuImage";
 import { RecipesPanel } from "./RecipesPanel";
@@ -153,6 +155,11 @@ export function MenuScreen() {
 
   const recipesById = useMemo(() => new Map((recipes ?? []).map((r) => [r.id, r])), [recipes]);
   const groups = useMemo(() => recipeGroups(recipes, catalog), [recipes, catalog]);
+  const allergenPrefs = useAllergenPrefs();
+  const allergens = useMemo(
+    () => new Map((recipes ?? []).map((r) => [r.id, allergensIn(r.ingredients.map((i) => i.name), allergenPrefs)])),
+    [recipes, allergenPrefs],
+  );
   const stats = useMemo(() => cookStats(weeks), [weeks]);
   const artOf = useCallback((r: Recipe) => recipeArt(r, catalog), [catalog]);
   const week = useMemo(() => weeks?.get(weekId), [weeks, weekId]);
@@ -398,6 +405,7 @@ export function MenuScreen() {
         slot={getSlot(week, ref)}
         recipesById={recipesById}
         groups={groups}
+        allergens={allergens}
         defaultServings={defaultServings}
         picker={
           layout !== "mobile" && picker === key ? (

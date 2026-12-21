@@ -87,6 +87,9 @@ households/{householdId}
   invite: { code: string, expiresAt: timestamp }   // server only; the current code, shown in Réglages › Mon foyer
   aisleOrder: AisleId[]        // default: the order of data/aisles.json
   defaultServings: number      // people a meal is cooked for unless the meal says otherwise; 4
+  allergens?: string[]         // « Allergies et intolérances »: ids of ALLERGENS in src/lib/allergens.ts ("gluten", "oeufs"…)
+  customAllergens?: string[]   // the household's own words (« champignons »), 30 characters, 20 at most
+                               // both absent = none. Only warnings, nothing is filtered (PRODUCT.md)
   createdAt, updatedAt: timestamp
 
 households/{hid}/members/{uid}               // server only; read by the members
@@ -236,7 +239,7 @@ function isMember(hid) {
 - `inviteCodes/*`, `emailLimits/*`: no client access.
 - `sharedCatalogs/{hid}`: listed by every signed-in user; created (only `sharedAt`) or deleted by a member of `hid`, never updated.
 - `households/{hid}/recipes/*` and `get` of `recipePhotos/*`: also readable by every signed-in user while `sharedCatalogs/{hid}` exists (one `exists()` per request). Never writable from outside the household.
-- `households/{hid}`: read by a member. Updated by a member only for `name`, `aisleOrder`, `defaultServings` and `updatedAt`. Created and deleted only by the server.
+- `households/{hid}`: read by a member. Updated by a member only for `name`, `aisleOrder`, `defaultServings`, `allergens`, `customAllergens` (lists of 20 at most) and `updatedAt`. Created and deleted only by the server.
 - `households/{hid}/members/*`: read by a member, written only by the server.
 - Every other document under `households/{hid}` (recipes, weeks, checks, extras, ingredients, recipePhotos): read and written by a member.
 - The rules are tested on the emulator with `@firebase/rules-unit-testing` before each deploy (`npm run deploy:rules`).

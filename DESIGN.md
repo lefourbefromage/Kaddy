@@ -327,6 +327,7 @@ Motion explains a state change, it never decorates. Tokens `--kd-ease-out`, `--k
 - **Plate tags** (recipe cards and page): mono 11–12px in the group's text colour on its background, pill.
 - **« reste » / « cuisiné » tags:** mono `texte-xxs` with the reste or coche icon, violet.
 - **« N pers. »** chip: mono, `personnes` icon, shown on a Menu card only when the number was changed by hand.
+- **Allergen warning** (`src/components/AllergenAlert.tsx`): never violet (it is neither an action nor a state). Banner = Mon Kaddy's « à régler » one: `orange-doux` background, `orange-texte` text, the warning triangle, the allergen in bold (« contient des **œufs** »), radius `m`. Menu card and ingredient row: the triangle alone in `orange`, 14px, after the name. Mon Kaddy row: « contient du gluten » in `texte-xs-fort` `orange-texte` with a 12px triangle. Réglages chips: filter chips, selected = `lavande` with a `violet` border and a ✓; the household's own words the same, with a ×.
 
 ### Cards
 - **Card:** white, 1px `filet`, radius `l`, no shadow.

@@ -2168,3 +2168,17 @@ button.cardOpen:focus-visible::after {
     transition: none;
   }
 }
+
+/* « Attention, Carbonara contient des œufs » at the top of a dish's « … » menu */
+/* .slotMenu first: AllergenAlert.module.css loads after this file and would win at equal weight */
+.slotMenu .menuAllergens {
+  /* the same 12px side inset as the menu rows and rules, and room before « Personnes » */
+  margin: var(--kd-space-4) var(--kd-space-12) var(--kd-space-12);
+  padding: var(--kd-space-12);
+  gap: var(--kd-space-8);
+  font: var(--kd-texte-s);
+}
+
+.slotMenu .menuAllergens strong {
+  font: var(--kd-texte-s-fort);
+}
