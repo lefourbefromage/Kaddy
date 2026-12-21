@@ -1118,6 +1118,18 @@ button.cardOpen:focus-visible::after {
   outline-offset: -3px;
 }
 
+/* « Modifier le texte »: the « … » menu turned into a field */
+.renameForm {
+  gap: var(--kd-space-8);
+  padding: var(--kd-space-12);
+}
+
+.renameActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--kd-space-8);
+}
+
 /* ---- « Ajouter » popover (Figma « Menu · Ajouter un repas ») ---- */
 .picker {
   position: absolute;
