@@ -329,11 +329,13 @@ export function HouseholdSettings() {
           <span className={styles.checkBox} aria-hidden="true">
             <Icon name="coche" size={16} />
           </span>
-          Partager les recettes du foyer avec les autres foyers
+          Partager des recettes avec les autres foyers
         </label>
         <p id="partage-note" className={styles.note}>
-          Les autres foyers voient les recettes de ton foyer dans « Recettes des autres foyers » et peuvent en ajouter une copie à
-          leur carnet. Ils ne peuvent pas modifier les tiennes.
+          Chaque recette a alors une case « Partager avec les autres foyers » : coche celles que tu veux partager. Les autres
+          foyers les voient dans « Recettes des autres foyers » et peuvent en ajouter une copie à leur catalogue, sans pouvoir
+          modifier les tiennes. Si tu décoches cette option, toutes tes recettes redeviennent privées ; si tu la recoches, les
+          mêmes recettes sont à nouveau partagées.
         </p>
       </section>
 

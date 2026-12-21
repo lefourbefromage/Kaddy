@@ -845,3 +845,53 @@
     gap: var(--kd-space-32);
   }
 }
+
+/* « Partager avec les autres foyers »: the same checkbox as Réglages › Mon foyer. */
+.check {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-12);
+  min-height: var(--kd-target);
+  font: var(--kd-texte-m);
+  cursor: pointer;
+}
+
+.checkInput {
+  position: absolute;
+  opacity: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+.checkBox {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--kd-filet-fort);
+  border-radius: var(--kd-radius-xs);
+  background: var(--kd-blanc);
+  color: transparent;
+}
+
+.checkInput:checked + .checkBox {
+  border-color: var(--kd-violet-casquette);
+  background: var(--kd-violet-casquette);
+  color: var(--kd-encre);
+}
+
+.checkInput:focus-visible + .checkBox {
+  outline: var(--kd-focus);
+  outline-offset: 2px;
+}
+
+.checkInput:disabled + .checkBox {
+  opacity: 0.5;
+}
+
+.check:has(.checkInput:disabled) {
+  cursor: default;
+}
