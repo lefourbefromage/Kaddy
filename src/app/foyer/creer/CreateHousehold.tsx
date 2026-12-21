@@ -11,6 +11,7 @@ import { useNoHousehold } from "@/components/foyer/useNoHousehold";
 import { LoadingScreen } from "@/components/LoadingCards";
 import { Icon } from "@/components/icons/Icon";
 import { Bouton } from "@/components/ui/Bouton";
+import { ShareRecipesOption } from "@/components/foyer/ShareRecipesOption";
 import styles from "@/components/auth/authForm.module.css";
 
 const NAME_MAX = 40;
@@ -34,6 +35,7 @@ export function CreateHousehold() {
   const [created, setCreated] = useState<CreatedHousehold | null>(null);
   const state = useNoHousehold(created !== null);
   const [name, setName] = useState("");
+  const [share, setShare] = useState(false);
   const [error, setError] = useState<FoyerErrorCode | "empty" | null>(null);
   const [busy, setBusy] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -48,7 +50,7 @@ export function CreateHousehold() {
     }
     setBusy(true);
     setError(null);
-    const result = await createHousehold(trimmed);
+    const result = await createHousehold(trimmed, share);
     if (!result.ok) {
       setBusy(false);
       setError(result.error);
@@ -89,6 +91,7 @@ export function CreateHousehold() {
           invalid={error === "empty" || error === "badName"}
           describedBy="foyer-erreur"
         />
+        <ShareRecipesOption checked={share} onChange={setShare} />
         <div className={styles.box}>
           <p className={styles.boxTitle}>Ton foyer démarre avec</p>
           <ul className={styles.checklist}>

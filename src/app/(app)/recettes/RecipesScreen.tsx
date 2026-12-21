@@ -20,12 +20,17 @@ import { DESKTOP, useMediaQuery } from "@/lib/useMediaQuery";
 import { cookStats, useWeeks } from "@/lib/weeks";
 import styles from "./recettes.module.css";
 
-type Sort = "forgotten" | "recent" | "most" | "title";
+type Sort = "title" | "added" | "used";
 const SORTS: Record<Sort, string> = {
-  forgotten: "pas cuisinées depuis longtemps",
-  recent: "ajoutées récemment",
-  most: "les plus cuisinées",
   title: "ordre alphabétique",
+  added: "date d’ajout",
+  used: "utilisation",
+};
+/** The two ways of each sort: [ascending, descending] (`desc` picks the second). */
+const ORDERS: Record<Sort, [string, string]> = {
+  title: ["A → Z", "Z → A"],
+  added: ["moins récentes d’abord", "plus récentes d’abord"],
+  used: ["moins récentes d’abord", "plus récentes d’abord"],
 };
 const TYPE_CHIPS: [RecipeType, string][] = [
   ["entree", "Entrées"],
@@ -102,10 +107,40 @@ export function RecipesScreen() {
   const [plate, setPlate] = useState<GroupId[]>([]);
   const [maxTime, setMaxTime] = useState<number | null>(null);
   const [todoOnly, setTodoOnly] = useState(false);
-  const [sort, setSort] = useState<Sort>("forgotten");
+  // Default: the recipes not cooked for the longest time first
+  const [sort, setSort] = useState<Sort>("used");
+  const [desc, setDesc] = useState(false);
   const [seed, setSeed] = useState(0);
+  // « Mes recettes » / « Toutes »: Toutes adds the recipes other households share
+  const [scope, setScope] = useState<"mes" | "toutes">("toutes");
+  const sharedAll = useSharedRecipes(householdId);
 
-  const all = recipes ?? [];
+  const all = useMemo(() => recipes ?? [], [recipes]);
+  // Other households' recipes, minus those close to one already in the catalogue, once each.
+  const others = useMemo(() => {
+    const seen = new Set<string>();
+    return (sharedAll ?? [])
+      .filter((r) => {
+        if (findDuplicate(r.title, all, null, [])) return false;
+        const k = fold(r.title);
+        if (seen.has(k)) return false; // the same recipe shared by two households: once
+        seen.add(k);
+        return true;
+      })
+      .sort((a, b) => a.title.localeCompare(b.title, "fr", { sensitivity: "base" }));
+  }, [sharedAll, all]);
+  const withOthers = scope === "toutes" && others.length > 0;
+  // A type chip shows only when the recipes in view have that type (or it is the one selected).
+  const typesInView = new Set([...all, ...(withOthers ? others : [])].map((r) => r.type));
+  const othersShown = useMemo(() => {
+    if (!withOthers) return [];
+    const q = fold(query.trim());
+    return others.filter((r) => {
+      if (type && r.type !== type) return false;
+      if (maxTime && (r.timeMinutes == null || r.timeMinutes > maxTime)) return false;
+      return !q || fold(r.title).includes(q) || r.ingredients.some((i) => fold(i.name).includes(q));
+    });
+  }, [withOthers, others, query, type, maxTime]);
   const todoCount = all.filter((r) => r.status === "todo").length;
 
   const list = useMemo(() => {
@@ -119,18 +154,18 @@ export function RecipesScreen() {
     });
     const byTitle = (a: Recipe, b: Recipe) => a.title.localeCompare(b.title, "fr", { sensitivity: "base" });
     const last = (r: Recipe) => stats.get(r.id)?.last ?? "";
-    out = out.sort((a, b) =>
-      sort === "recent"
-        ? created(b) - created(a)
-        : sort === "most"
-          ? (stats.get(b.id)?.count ?? 0) - (stats.get(a.id)?.count ?? 0) || byTitle(a, b)
-          : sort === "title"
-            ? byTitle(a, b)
-            : // forgotten: oldest cooked first, never cooked last
-              (last(a) && last(b) ? last(a).localeCompare(last(b)) : last(a) ? -1 : last(b) ? 1 : 0) || byTitle(a, b),
-    );
+    const flip = desc ? -1 : 1;
+    out = out.sort((a, b) => {
+      if (sort === "title") return flip * byTitle(a, b);
+      if (sort === "added") return flip * (created(a) - created(b)) || byTitle(a, b);
+      // used: by the last time cooked; a recipe never cooked comes last either way
+      const la = last(a);
+      const lb = last(b);
+      if (!la || !lb) return la ? -1 : lb ? 1 : byTitle(a, b);
+      return flip * la.localeCompare(lb) || byTitle(a, b);
+    });
     return seed ? shuffled(out, seed) : out;
-  }, [recipes, query, type, plate, maxTime, todoOnly, sort, stats, groups, seed]);
+  }, [recipes, query, type, plate, maxTime, todoOnly, sort, desc, stats, groups, seed]);
 
   const togglePlate = (g: GroupId) => setPlate((p) => (p.includes(g) ? p.filter((x) => x !== g) : [...p, g]));
   const filtered = !!(type || plate.length || maxTime || todoOnly || query.trim());
@@ -184,6 +219,24 @@ export function RecipesScreen() {
       )}
 
       <div className={styles.filters} role="group" aria-label="Filtrer les recettes">
+        {others.length > 0 && (
+          <>
+            <div className={styles.scope} role="radiogroup" aria-label="Recettes affichées">
+              {(
+                [
+                  ["mes", "Mes recettes"],
+                  ["toutes", "Toutes"],
+                ] as const
+              ).map(([v, label]) => (
+                <label key={v} className={styles.scopeOption}>
+                  <input type="radio" name="recettes-portee" value={v} checked={scope === v} onChange={() => setScope(v)} />
+                  <span>{label}</span>
+                </label>
+              ))}
+            </div>
+            <span className={styles.filterRule} aria-hidden="true" />
+          </>
+        )}
         <button
           type="button"
           className={`${styles.chip} ${styles.chipAll}`}
@@ -199,7 +252,7 @@ export function RecipesScreen() {
         </button>
         {desktop ? (
           <>
-            {TYPE_CHIPS.map(([t, label]) => (
+            {TYPE_CHIPS.filter(([t]) => typesInView.has(t) || type === t).map(([t, label]) => (
               <button key={t} type="button" className={styles.chip} aria-pressed={type === t} onClick={() => setType(type === t ? null : t)}>
                 {label}
               </button>
@@ -248,7 +301,9 @@ export function RecipesScreen() {
             <select
               value={sort}
               onChange={(e) => {
-                setSort(e.target.value as Sort);
+                const next = e.target.value as Sort;
+                setSort(next);
+                setDesc(next === "added"); // date d’ajout: the newest first
                 setSeed(0);
               }}
             >
@@ -260,6 +315,19 @@ export function RecipesScreen() {
             </select>
             <Icon name="chevron_bas" size={16} />
           </label>
+        )}
+        {desktop && (
+          <button
+            type="button"
+            className={`${styles.sortOrder} kd-hit`}
+            aria-label={`Ordre : ${ORDERS[sort][desc ? 1 : 0]}. Inverser`}
+            onClick={() => {
+              setDesc((d) => !d);
+              setSeed(0);
+            }}
+          >
+            {ORDERS[sort][desc ? 1 : 0]}
+          </button>
         )}
       </div>
 
@@ -323,7 +391,7 @@ export function RecipesScreen() {
         </div>
       )}
 
-      {recipes && <SharedRecipes householdId={householdId} mine={all} query={query} desktop={desktop} />}
+      {recipes && othersShown.length > 0 && <SharedRecipes householdId={householdId} list={othersShown} desktop={desktop} />}
     </div>
   );
 }
@@ -332,26 +400,11 @@ export function RecipesScreen() {
  * « Recettes des autres foyers »: the recipes other households share (Réglages › Mon foyer), minus
  * those close to one already in the carnet. « Ajouter » copies one into the household and opens it.
  */
-function SharedRecipes({ householdId, mine, query, desktop }: { householdId: string; mine: Recipe[]; query: string; desktop: boolean }) {
-  const shared = useSharedRecipes(householdId);
+function SharedRecipes({ householdId, list, desktop }: { householdId: string; list: SharedRecipe[]; desktop: boolean }) {
   const catalog = useCatalog();
   const router = useRouter();
   const [adding, setAdding] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
-
-  const list = useMemo(() => {
-    const q = fold(query.trim());
-    const seen = new Set<string>();
-    return (shared ?? [])
-      .filter((r) => {
-        if (findDuplicate(r.title, mine, null, [])) return false;
-        const k = fold(r.title);
-        if (seen.has(k)) return false; // the same recipe shared by two households: once
-        seen.add(k);
-        return !q || fold(r.title).includes(q) || r.ingredients.some((i) => fold(i.name).includes(q));
-      })
-      .sort((a, b) => a.title.localeCompare(b.title, "fr", { sensitivity: "base" }));
-  }, [shared, mine, query]);
 
   if (!list.length) return null;
 

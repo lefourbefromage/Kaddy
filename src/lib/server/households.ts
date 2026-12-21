@@ -65,7 +65,12 @@ function refuseSecondHousehold(current: string[]) {
   if (current.length > 0) throw new ApiError(409, "alreadyInHousehold");
 }
 
-export async function createHousehold(uid: string, current: string[], rawName: unknown): Promise<CreatedHousehold> {
+export async function createHousehold(
+  uid: string,
+  current: string[],
+  rawName: unknown,
+  shareRecipes = false,
+): Promise<CreatedHousehold> {
   refuseSecondHousehold(current);
   const name = typeof rawName === "string" ? rawName.trim().replace(/\s+/g, " ") : "";
   if (!name || name.length > NAME_MAX) throw new ApiError(400, "badName");
@@ -88,6 +93,8 @@ export async function createHousehold(uid: string, current: string[], rawName: u
       updatedAt: now,
     });
     tx.set(memberRef(hid, uid), { displayName, role: "owner", joinedAt: now });
+    // « Partager des recettes avec les autres foyers », checked on the creation form (src/lib/sharing.ts)
+    if (shareRecipes) tx.set(db().collection("sharedCatalogs").doc(hid), { sharedAt: now, enabled: true, recipeIds: [] });
     tx.set(
       userRef(uid),
       { displayName, email, householdIds: [hid], activeHouseholdId: hid, updatedAt: now, ...(user.exists ? {} : { createdAt: now }) },

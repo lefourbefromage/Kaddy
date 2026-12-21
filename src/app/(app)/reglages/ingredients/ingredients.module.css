@@ -1,0 +1,442 @@
+/* Ingrédients (Gestion). No Figma frame yet: built on « Ordre des rayons » (67:1697) and the
+   aisle sections of Mon Kaddy. On a phone the help card goes under the list. */
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-32);
+  color: var(--kd-encre);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+  min-width: 0;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kd-space-8);
+  align-self: flex-start;
+  min-height: var(--kd-target);
+  color: var(--kd-encre-douce);
+  font: var(--kd-mono-xs);
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--kd-encre);
+}
+
+.title {
+  margin: 0;
+  font: var(--kd-titre-m);
+  letter-spacing: var(--kd-tracking-titre);
+}
+
+.intro {
+  margin: 0 0 var(--kd-space-12);
+  font: var(--kd-texte-m);
+  color: var(--kd-encre-douce);
+}
+
+/* ---- Ajouter un ingrédient ---- */
+.add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+  padding: var(--kd-space-16);
+  border: 1px solid var(--kd-filet);
+  border-radius: var(--kd-radius-l);
+  background: var(--kd-blanc);
+}
+
+.addTitle {
+  margin: 0;
+  font: var(--kd-titre-xs);
+  letter-spacing: var(--kd-tracking-titre);
+}
+
+.addFields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-4);
+  flex: 1 1 200px;
+  min-width: 0;
+  font: var(--kd-texte-s-fort);
+  color: var(--kd-encre-douce);
+}
+
+.field input,
+.field select,
+.search input {
+  min-height: var(--kd-target);
+  padding: 0 var(--kd-space-12);
+  border: 1px solid var(--kd-filet-fort);
+  border-radius: var(--kd-radius-m);
+  background: var(--kd-blanc);
+  color: var(--kd-encre);
+  font: var(--kd-texte);
+}
+
+.addButton {
+  align-self: flex-start;
+}
+
+.status {
+  margin: 0;
+  font: var(--kd-texte-s);
+  color: var(--kd-encre-douce);
+}
+
+/* ---- Tabs + search ---- */
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+  margin-top: var(--kd-space-12);
+}
+
+.tabs {
+  display: flex;
+  gap: var(--kd-space-4);
+  align-self: flex-start;
+  padding: var(--kd-space-4);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-fond-creux);
+}
+
+.tab {
+  display: inline-flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: var(--kd-space-8);
+  min-height: var(--kd-target);
+  padding: 0 var(--kd-space-16);
+  border: 0;
+  border-radius: var(--kd-radius-pilule);
+  background: transparent;
+  color: var(--kd-encre-douce);
+  font: var(--kd-texte-m-fort);
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+  background: var(--kd-blanc);
+  color: var(--kd-encre);
+}
+
+.tabCount {
+  font: var(--kd-mono-xs);
+}
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 220px;
+  color: var(--kd-encre-douce);
+}
+
+.search > svg {
+  position: absolute;
+  left: var(--kd-space-12);
+  pointer-events: none;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  padding-left: var(--kd-space-40);
+  border-radius: var(--kd-radius-pilule);
+}
+
+.empty {
+  margin: var(--kd-space-12) 0;
+  font: var(--kd-texte-m);
+  color: var(--kd-encre-douce);
+}
+
+/* ---- Lists by aisle (as in Mon Kaddy) ---- */
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-16);
+}
+
+.group {
+  overflow: visible;
+  border: 1px solid var(--kd-filet);
+  border-radius: var(--kd-radius-m);
+  background: var(--kd-blanc);
+}
+
+.groupTitle {
+  margin: 0;
+  font: var(--kd-titre-rayon);
+}
+
+/* the whole heading folds and unfolds its aisle */
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-12);
+  width: 100%;
+  min-height: var(--kd-target);
+  padding: var(--kd-space-8) var(--kd-space-12);
+  border: 0;
+  border-radius: var(--kd-radius-m);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.groupHead:hover {
+  background: var(--kd-fond-creux);
+}
+
+.chevron {
+  flex: none;
+  color: var(--kd-encre-douce);
+  transition: transform var(--kd-dur-state) var(--kd-ease-out);
+}
+
+.groupHead[aria-expanded="false"] .chevron {
+  transform: rotate(-90deg);
+}
+
+.remove {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--kd-target);
+  height: var(--kd-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--kd-radius-pilule);
+  background: transparent;
+  color: var(--kd-encre-douce);
+  cursor: pointer;
+}
+
+.remove:hover {
+  background: var(--kd-fond-creux);
+  color: var(--kd-encre);
+}
+
+.renameForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kd-space-8);
+  flex: 1;
+  min-width: 0;
+}
+
+.renameInput {
+  flex: 1 1 200px;
+  min-width: 0;
+  min-height: var(--kd-target);
+  padding: 0 var(--kd-space-12);
+  border: 1px solid var(--kd-filet-fort);
+  border-radius: var(--kd-radius-m);
+  background: var(--kd-blanc);
+  color: var(--kd-encre);
+  font: var(--kd-texte);
+}
+
+.renameInput[aria-invalid="true"] {
+  border-color: var(--kd-orange-texte);
+}
+
+.renameError {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--kd-orange-texte);
+  font: var(--kd-texte-s-fort);
+}
+
+.undo {
+  margin-left: var(--kd-space-8);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--kd-violet);
+  font: var(--kd-texte-s-fort);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.groupArt {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--kd-radius-pilule);
+}
+
+.groupName {
+  flex: 1;
+  min-width: 0;
+}
+
+.groupCount {
+  font: var(--kd-mono-s);
+  color: var(--kd-encre-douce);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-12);
+  min-height: 56px;
+  padding: var(--kd-space-8) var(--kd-space-12);
+  border-top: 1px solid var(--kd-filet);
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-2);
+  flex: 1;
+  min-width: 0;
+}
+
+.rowName {
+  font: var(--kd-texte-l);
+}
+
+.rowUses {
+  overflow: hidden;
+  font: var(--kd-mono-xxs);
+  color: var(--kd-encre-douce);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Help card ---- */
+.help {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--kd-space-12);
+  padding: var(--kd-space-24);
+  border-radius: var(--kd-radius-xl);
+  background: var(--kd-brume);
+}
+
+.helpArt {
+  align-self: center;
+  width: 240px;
+  height: auto;
+}
+
+.helpTitle {
+  margin: 0;
+  font: var(--kd-titre-xs);
+  letter-spacing: var(--kd-tracking-titre);
+}
+
+.helpList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--kd-texte-m);
+  color: var(--kd-encre-douce);
+}
+
+.helpList li::before {
+  content: "· ";
+}
+
+@media (min-width: 600px) {
+  /* side by side while there is room, the button and the search wrap below when it is short */
+  .addFields,
+  .tools {
+    flex-flow: row wrap;
+    align-items: flex-end;
+  }
+
+  .tools {
+    align-items: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 736px) 340px;
+    gap: var(--kd-space-40);
+    align-items: start;
+  }
+
+  .title {
+    font: var(--kd-titre-l);
+    letter-spacing: var(--kd-tracking-titre);
+  }
+
+  .help {
+    position: sticky;
+    top: var(--kd-space-32);
+    margin-top: 72px;
+    padding-top: 0;
+  }
+
+  .helpArt {
+    width: 292px;
+    margin-top: -40px;
+  }
+}
+
+/* × on a product of the household: the row asks « Supprimer … ? » in place */
+.confirm {
+  flex-wrap: wrap;
+  background: var(--kd-fond-creux);
+}
+
+/* Row actions close together: 4px after « Choisir un rayon » / Déplacer, the icon buttons
+   side by side (each keeps its 44px target). */
+.row > .remove {
+  margin-left: calc(var(--kd-space-4) - var(--kd-space-12));
+}
+
+.row > .remove + .remove {
+  margin-left: calc(-1 * var(--kd-space-12));
+}
