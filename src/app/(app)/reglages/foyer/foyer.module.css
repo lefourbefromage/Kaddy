@@ -259,8 +259,8 @@
   opacity: 0.5;
 }
 
-/* « Allergies et intolérances »: filter chips (selected = lavande, DESIGN.md), the household's own
-   words with a ×, then a field to add one. */
+/* « Allergies et intolérances »: one field with suggestions (AllergenInput), then the household's
+   choices as small lavande pastilles, each with a × (asks before removing). */
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -271,46 +271,25 @@
 }
 
 .chip {
-  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--kd-space-4);
-  min-height: 36px;
-  padding: 0 var(--kd-space-16);
-  border: 1px solid var(--kd-filet-fort);
+  gap: var(--kd-space-2);
+  min-height: 28px;
+  padding: 0 var(--kd-space-4) 0 var(--kd-space-12);
+  border: 1px solid var(--kd-violet);
   border-radius: var(--kd-radius-pilule);
-  background: var(--kd-blanc);
-  color: var(--kd-encre);
-  font: var(--kd-texte-s-fort);
-  cursor: pointer;
-}
-
-button.chip::after {
-  content: "";
-  position: absolute;
-  inset: calc((100% - var(--kd-target)) / 2) 0; /* 44px hit area */
-}
-
-.chip[aria-pressed="true"],
-.chipOwn {
-  border-color: var(--kd-violet);
   background: var(--kd-lavande);
+  color: var(--kd-encre);
+  font: var(--kd-texte-xs-fort);
 }
 
-.chip:disabled {
-  opacity: 0.5;
-  cursor: default;
+/* the field takes the section's whole width */
+.allergyField {
+  width: 100%;
 }
 
-.chip:focus-visible,
-.chipRemove:focus-visible {
-  outline: var(--kd-focus);
-  outline-offset: 2px;
-}
-
-.chipOwn {
-  padding-right: var(--kd-space-8);
-  cursor: default;
+.allergyInput {
+  width: 100%;
 }
 
 .chipRemove {
@@ -326,14 +305,13 @@ button.chip::after {
   cursor: pointer;
 }
 
-.addRow {
-  display: flex;
-  gap: var(--kd-space-8);
+.chipRemove:hover {
+  background: var(--kd-brume);
 }
 
-.addRow .input {
-  flex: 1;
-  min-width: 0;
+.chipRemove:focus-visible {
+  outline: var(--kd-focus);
+  outline-offset: 2px;
 }
 
 .srOnly {

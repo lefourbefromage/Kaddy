@@ -10,21 +10,23 @@ const FLOOR = 96;
 /**
  * Fits an absolutely positioned dropdown (list) under its anchor in the room actually visible:
  * above the mobile bottom bar and the on-screen keyboard (visual viewport). Writes max-height
- * on the list and sets data-up when it should open above the anchor instead.
+ * on the list and sets data-up when it should open above the anchor instead. `cap`: the list is
+ * never taller than this, even with room to spare.
  */
 export function useDropdownSpace(
   anchor: RefObject<HTMLElement | null>,
   list: RefObject<HTMLElement | null>,
   open: boolean,
+  cap = Infinity,
 ) {
   // Every render: the options change as the user types.
   useLayoutEffect(() => {
-    if (open) fit(anchor.current, list.current);
+    if (open) fit(anchor.current, list.current, cap);
   });
 
   useEffect(() => {
     if (!open) return;
-    const refit = () => fit(anchor.current, list.current);
+    const refit = () => fit(anchor.current, list.current, cap);
     const vv = window.visualViewport;
     window.addEventListener("scroll", refit, true);
     window.addEventListener("resize", refit);
@@ -36,10 +38,10 @@ export function useDropdownSpace(
       vv?.removeEventListener("resize", refit);
       vv?.removeEventListener("scroll", refit);
     };
-  }, [open, anchor, list]);
+  }, [open, anchor, list, cap]);
 }
 
-function fit(anchor: HTMLElement | null, list: HTMLElement | null) {
+function fit(anchor: HTMLElement | null, list: HTMLElement | null, cap: number) {
   if (!anchor || !list) return;
   const vv = window.visualViewport;
   let top = (vv?.offsetTop ?? 0) + MARGIN;
@@ -63,6 +65,6 @@ function fit(anchor: HTMLElement | null, list: HTMLElement | null) {
   const needed = list.scrollHeight;
   const up = below < Math.min(needed, ENOUGH) && above > below;
 
-  list.style.maxHeight = `${Math.max(up ? above : below, FLOOR)}px`;
+  list.style.maxHeight = `${Math.min(Math.max(up ? above : below, FLOOR), cap)}px`;
   list.toggleAttribute("data-up", up);
 }

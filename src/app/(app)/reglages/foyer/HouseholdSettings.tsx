@@ -5,7 +5,9 @@ import Image from "next/image";
 import { collection, onSnapshot, orderBy, query, type Timestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { renameHousehold, setDefaultServings } from "@/lib/household";
-import { ALLERGENS, CUSTOM_LENGTH, CUSTOM_MAX, setAllergens } from "@/lib/allergens";
+import { AllergenInput, type AllergenPick } from "@/components/AllergenInput";
+import { useKaddy } from "@/components/KaddyProvider";
+import { CUSTOM_MAX, allergenLabel, setAllergens } from "@/lib/allergens";
 import { DEFAULT_SERVINGS } from "@/lib/recipes";
 import { refreshMembership, removeMember, renewCode } from "@/lib/householdApi";
 import type { FoyerErrorCode } from "@/lib/foyerTypes";
@@ -102,20 +104,32 @@ export function HouseholdSettings() {
 
   const chosen = household?.allergens ?? [];
   const custom = household?.customAllergens ?? [];
-  const [word, setWord] = useState("");
-  const toggleAllergen = (id: string) =>
-    setAllergens(householdId, {
-      allergens: chosen.includes(id) ? chosen.filter((a) => a !== id) : [...chosen, id],
-      customAllergens: custom,
-    });
-  const addWord = () => {
-    const t = word.trim().replace(/\s+/g, " ").slice(0, CUSTOM_LENGTH);
-    setWord("");
+  const { catalog, own } = useKaddy();
+  // the pastille whose × was pressed, waiting for « Retirer »
+  const [dropping, setDropping] = useState<AllergenPick | null>(null);
+  const addAllergen = (p: AllergenPick) => {
+    if (p.kind === "allergen") {
+      if (!chosen.includes(p.id)) setAllergens(householdId, { allergens: [...chosen, p.id], customAllergens: custom });
+      return;
+    }
+    const t = p.word;
     if (!t || custom.length >= CUSTOM_MAX || custom.some((c) => c.toLocaleLowerCase("fr") === t.toLocaleLowerCase("fr"))) return;
     setAllergens(householdId, { allergens: chosen, customAllergens: [...custom, t] });
   };
-  const removeWord = (t: string) =>
-    setAllergens(householdId, { allergens: chosen, customAllergens: custom.filter((c) => c !== t) });
+  const dropAllergen = (p: AllergenPick) => {
+    setAllergens(
+      householdId,
+      p.kind === "allergen"
+        ? { allergens: chosen.filter((a) => a !== p.id), customAllergens: custom }
+        : { allergens: chosen, customAllergens: custom.filter((c) => c !== p.word) },
+    );
+    setDropping(null);
+  };
+  const pickLabel = (p: AllergenPick) => (p.kind === "allergen" ? allergenLabel(p.id) : p.word);
+  const picks: AllergenPick[] = [
+    ...chosen.map((id) => ({ kind: "allergen" as const, id })),
+    ...custom.map((word) => ({ kind: "word" as const, word })),
+  ];
 
   const lastMember = members?.length === 1;
 
@@ -188,56 +202,56 @@ export function HouseholdSettings() {
         <p className={styles.note}>
           Kaddy ne retire aucune recette : il te prévient quand un plat en contient, sur la recette, dans le menu et dans Mon Kaddy.
         </p>
-        <ul className={styles.chips} aria-label="Allergènes du foyer">
-          {ALLERGENS.map((a) => (
-            <li key={a.id}>
-              <button
-                type="button"
-                className={styles.chip}
-                aria-pressed={chosen.includes(a.id)}
-                disabled={!household}
-                onClick={() => toggleAllergen(a.id)}
-              >
-                {chosen.includes(a.id) && <Icon name="coche" size={14} />}
-                {a.label}
-              </button>
-            </li>
-          ))}
-          {custom.map((t) => (
-            <li key={t}>
-              <span className={`${styles.chip} ${styles.chipOwn}`}>
-                {t}
-                <button type="button" className={`${styles.chipRemove} kd-hit`} aria-label={`Retirer ${t}`} onClick={() => removeWord(t)}>
-                  <Icon name="fermer" size={14} />
-                </button>
-              </span>
-            </li>
-          ))}
-        </ul>
-        <form
-          className={styles.addRow}
-          onSubmit={(e) => {
-            e.preventDefault();
-            addWord();
-          }}
-        >
-          <label htmlFor="allergie-autre" className={styles.srOnly}>
-            Autre allergie ou aliment à signaler
-          </label>
-          <input
-            id="allergie-autre"
-            className={styles.input}
-            value={word}
-            maxLength={CUSTOM_LENGTH}
-            placeholder="Autre (ex. champignons, kiwi)"
-            autoComplete="off"
-            disabled={!household || custom.length >= CUSTOM_MAX}
-            onChange={(e) => setWord(e.target.value)}
-          />
-          <Bouton variante="secondaire" taille="L" type="submit" disabled={!word.trim()}>
-            Ajouter
-          </Bouton>
-        </form>
+        <label htmlFor="allergie-autre" className={styles.srOnly}>
+          Ajouter une allergie ou un aliment à signaler
+        </label>
+        <AllergenInput
+          id="allergie-autre"
+          chosen={chosen}
+          custom={custom}
+          catalog={catalog}
+          own={own}
+          disabled={!household || custom.length >= CUSTOM_MAX}
+          className={`${styles.input} ${styles.allergyInput}`}
+          wrapClassName={styles.allergyField}
+          onPick={addAllergen}
+        />
+        {picks.length > 0 && (
+          <ul className={styles.chips} aria-label="Allergies et aliments signalés">
+            {picks.map((p) => {
+              const label = pickLabel(p);
+              return (
+                <li key={p.kind === "allergen" ? `a:${p.id}` : `w:${p.word}`} className={styles.chip}>
+                  {label}
+                  <button
+                    type="button"
+                    className={`${styles.chipRemove} kd-hit`}
+                    aria-label={`Retirer ${label}`}
+                    onClick={() => setDropping(p)}
+                  >
+                    <Icon name="fermer" size={12} />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {dropping && (
+          <div className={styles.confirm} role="alertdialog" aria-labelledby="allergie-confirm-titre">
+            <p id="allergie-confirm-titre" className={styles.confirmTitle}>
+              Retirer « {pickLabel(dropping)} » des allergies du foyer ?
+            </p>
+            <p className={styles.note}>Kaddy ne te préviendra plus quand un plat en contient.</p>
+            <div className={styles.confirmActions}>
+              <Bouton variante="secondaire" taille="L" onClick={() => setDropping(null)}>
+                Annuler
+              </Bouton>
+              <Bouton variante="primaire" taille="L" onClick={() => dropAllergen(dropping)}>
+                Retirer
+              </Bouton>
+            </div>
+          </div>
+        )}
         <p className={styles.note}>
           Kaddy repère les ingrédients courants d’après leur nom. Vérifie toujours les étiquettes des produits.
         </p>
