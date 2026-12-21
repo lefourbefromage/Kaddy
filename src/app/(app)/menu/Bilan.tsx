@@ -12,7 +12,10 @@ export type BilanData = {
   dishes: number;
   groupCounts: Record<GroupId, number>;
   newRecipes: number;
+  /** this week's products without an aisle, in Mon Kaddy's list or in Mon placard */
   toClassify: number;
+  /** where to classify them: the first row of the list, else Mon placard */
+  classifyHref: string;
   different: number;
   leftovers: number;
   filled: number;
@@ -104,7 +107,7 @@ export function Bilan({ data }: { data: BilanData }) {
           })}
         </ul>
         {data.toClassify > 0 && (
-          <Link href="/kaddy" className={styles.classify}>
+          <Link href={data.classifyHref} className={styles.classify}>
             <span>
               {data.toClassify} ingrédient{data.toClassify > 1 ? "s" : ""} à classer
             </span>

@@ -4,11 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useHousehold, useHouseholdId } from "@/components/HouseholdProvider";
+import { useKaddy } from "@/components/KaddyProvider";
+import { knownAisle } from "@/lib/aisles";
 import { Icon } from "@/components/icons/Icon";
 import { ListIcon } from "@/components/icons/ListIcon";
 import { useCatalog } from "@/lib/catalog";
 import { GROUPS, type GroupId } from "@/lib/foodGroups";
-import { aisleOf, useHouseholdIngredients } from "@/lib/ingredients";
 import { recipeArt } from "@/lib/recipeArt";
 import { DEFAULT_SERVINGS, useRecipes, type Recipe } from "@/lib/recipes";
 import { DESKTOP, useMediaQuery } from "@/lib/useMediaQuery";
@@ -85,7 +86,7 @@ export function MenuScreen() {
   const recipes = useRecipes(householdId);
   const weeks = useWeeks(householdId);
   const catalog = useCatalog();
-  const ownIngredients = useHouseholdIngredients(householdId);
+  const kaddy = useKaddy();
   const desktop = useMediaQuery(DESKTOP);
 
   const thisWeek = weekIdOf(new Date());
@@ -233,7 +234,6 @@ export function MenuScreen() {
   const bilan: BilanData = useMemo(() => {
     const groupCounts = Object.fromEntries(GROUPS.map((g) => [g.id, 0])) as Record<GroupId, number>;
     const meals = new Set<string>();
-    const unknown = new Set<string>();
     let dishes = 0;
     let leftovers = 0;
     for (const ref of ALL_SLOTS) {
@@ -253,9 +253,6 @@ export function MenuScreen() {
         if (!recipe) continue;
         dishes++;
         (groups.get(recipe.id) ?? []).forEach((g) => groupCounts[g]++);
-        if (catalog && ownIngredients) {
-          for (const ing of recipe.ingredients) if (!aisleOf(ing.key, ownIngredients, catalog)) unknown.add(ing.key);
-        }
       }
     }
     const start = mondayOf(weekId).getTime() - 12 * 36e5;
@@ -264,8 +261,18 @@ export function MenuScreen() {
       const t = r.createdAt?.toMillis();
       return t != null && t >= start && t < end;
     }).length;
-    return { dishes, groupCounts, newRecipes, toClassify: unknown.size, different: meals.size, leftovers, filled };
-  }, [week, weekId, recipes, recipesById, groups, catalog, ownIngredients, filled]);
+    // « À classer »: this week's products without an aisle, where « Classer » finds them: under
+    // « Ingrédients à classer » in Mon Kaddy's list, or in Mon placard for what it holds.
+    // Another week is in neither, so it shows nothing.
+    const thisList = weekId === kaddy.weekId;
+    const inList = thisList ? (kaddy.aisles ?? []).flatMap((a) => a.items).filter((i) => i.unclassified) : [];
+    const inPantry = thisList
+      ? kaddy.pantryUses.filter((u) => !u.rebuy && u.unclassified && !knownAisle(kaddy.pantry?.get(u.key)?.aisleId))
+      : [];
+    const toClassify = inList.length + inPantry.length;
+    const classifyHref = inList.length ? `/kaddy#ligne-${inList[0].itemKey}` : "/placard#a-classer";
+    return { dishes, groupCounts, newRecipes, toClassify, classifyHref, different: meals.size, leftovers, filled };
+  }, [week, weekId, recipes, recipesById, groups, kaddy.weekId, kaddy.aisles, kaddy.pantryUses, kaddy.pantry, filled]);
 
   // ---- Ce soir (always today, whatever week is shown) ----
   const tonightRef: SlotRef = { day: todayDay, meal: "dinner" };

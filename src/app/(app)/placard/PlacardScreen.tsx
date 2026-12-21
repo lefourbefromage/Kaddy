@@ -161,7 +161,7 @@ export function PlacardScreen() {
       ) : (
         <div className={k.aisles}>
           {aisles.map((a) => (
-            <section key={a.id} className={k.aisle} aria-labelledby={`${uid}-${a.id}`}>
+            <section key={a.id} id={a.unclassified ? "a-classer" : undefined} className={k.aisle} aria-labelledby={`${uid}-${a.id}`}>
               <h2 id={`${uid}-${a.id}`} className={k.aisleHead} style={{ "--rayon": `var(--kd-aisle-${a.id})` } as React.CSSProperties}>
                 <AisleIcon aisle={a} />
                 <span className={k.aisleName}>{a.unclassified ? "Ingrédients à classer" : a.label}</span>
