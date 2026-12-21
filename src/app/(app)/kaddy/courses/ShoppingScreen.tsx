@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useHouseholdId } from "@/components/HouseholdProvider";
 import { useKaddy } from "@/components/KaddyProvider";
 import { AllergenNote, useAllergenPrefs } from "@/components/AllergenAlert";
@@ -79,7 +78,6 @@ function Celebration({ onDone }: { onDone: () => void }) {
  */
 export function ShoppingScreen() {
   const householdId = useHouseholdId();
-  const router = useRouter();
   const { weekId, aisles, checked, total, done, catalog, own } = useKaddy();
   const allergenPrefs = useAllergenPrefs();
   const desktop = useMediaQuery(DESKTOP);
@@ -292,7 +290,7 @@ export function ShoppingScreen() {
           <Bouton variante="secondaire" taille="L" icone="chevron_gauche" onClick={() => setRecap(false)} className={styles.recapAction}>
             {desktop ? "Retour aux courses" : "Retour"}
           </Bouton>
-          <Bouton variante="primaire" taille="L" icone="coche" onClick={() => router.push("/kaddy")} className={styles.recapAction}>
+          <Bouton variante="primaire" taille="L" icone="coche" href="/kaddy" className={styles.recapAction}>
             {desktop ? "C’est bon, terminer" : "Terminer"}
           </Bouton>
         </div>
