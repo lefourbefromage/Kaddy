@@ -318,6 +318,15 @@ export function removeDish(householdId: string, weekId: string, week: Week | und
   return setSlot(householdId, weekId, ref, withDishes(slot, dishes));
 }
 
+/** Changes the text of a dish without a recipe (« Indien », « Picnic plage »); a recipe or a leftover keeps its name. */
+export function renameDish(householdId: string, weekId: string, week: Week | undefined, ref: SlotRef, index: number, name: string) {
+  const slot = getSlot(week, ref);
+  const text = name.trim();
+  if (!slot || !text) return;
+  const dishes = mealDishes(slot).map((d, i) => (i === index && "name" in d ? { ...d, name: text } : d));
+  return setSlot(householdId, weekId, ref, withDishes(slot, dishes));
+}
+
 /**
  * Moves one dish of a meal to another meal of the same week: added to the meal there, never onto a
  * cooked meal. A meal of a single dish going to a free meal moves whole (its people and leftovers

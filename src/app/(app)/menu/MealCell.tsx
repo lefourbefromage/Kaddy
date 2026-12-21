@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
 import Image from "next/image";
 import { Icon } from "@/components/icons/Icon";
+import { Bouton } from "@/components/ui/Bouton";
 import type { GroupId } from "@/lib/foodGroups";
 import type { Recipe } from "@/lib/recipes";
 import {
@@ -33,6 +34,8 @@ export type CellActions = {
   onAskMove: (dishIndex: number) => void;
   onAdd: () => void;
   onRemoveDish: (index: number) => void;
+  /** « Modifier le texte »: a dish without a recipe. */
+  onRenameDish: (index: number, name: string) => void;
   onClear: () => void;
   /** People of the meal's cooked dishes (null: back to the household default). */
   onServings: (n: number | null) => void;
@@ -98,7 +101,7 @@ const sourceOf = (of: string) => shortSlot(parseSlotKey(of.includes("/") ? of.sp
 /**
  * The « … » menu of one dish card (Figma « Menu · Repas · nombre de personnes » 134:1074):
  * Personnes − N + (a cooked dish: the meal's people; a leftover: its own, « ajoutés à jeu. midi »),
- * Plat / Repas cuisiné, Déplacer…, then the removal: « Retirer ce plat » (or « ce reste ») and
+ * Plat / Repas cuisiné, Modifier le texte (a dish without a recipe), Déplacer…, then the removal: « Retirer cette recette » (or « Retirer ce reste ») and
  * « Retirer tout le repas » when the meal has several dishes, else Retirer le repas / le reste.
  * « Ajouter un plat » is the button at the foot of the meal, not a menu row.
  */
@@ -134,6 +137,55 @@ function SlotMenu({
   const several = dishes.length > 1;
   const dishDone = !!dish?.done;
   const label = `${slotRef.meal === "lunch" ? "Midi" : "Soir"}`;
+  const plainName = dish && "name" in dish ? dish.name : null;
+  // « Modifier le texte »: the menu becomes a field to change the dish's text
+  const [editing, setEditing] = useState(false);
+  const [text, setText] = useState(plainName ?? "");
+
+  if (editing && plainName != null) {
+    const save = () => {
+      const t = text.trim();
+      onClose();
+      if (t && t !== plainName) actions.onRenameDish(dishIndex, t);
+    };
+    return (
+      <form
+        className={`${styles.slotMenu} ${styles.renameForm}`}
+        role="dialog"
+        aria-label="Modifier le texte du plat"
+        onSubmit={(e) => {
+          e.preventDefault();
+          save();
+        }}
+      >
+        <label className={styles.searchField}>
+          <span className={styles.srOnly}>Texte du plat</span>
+          <input
+            autoFocus
+            value={text}
+            maxLength={80}
+            onChange={(e) => setText(e.target.value)}
+            onFocus={(e) => e.target.select()}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                e.preventDefault();
+                e.stopPropagation();
+                setEditing(false);
+              }
+            }}
+          />
+        </label>
+        <div className={styles.renameActions}>
+          <Bouton taille="S" type="button" onClick={() => setEditing(false)}>
+            Annuler
+          </Bouton>
+          <Bouton taille="S" variante="primaire" type="submit" disabled={!text.trim()}>
+            Enregistrer
+          </Bouton>
+        </div>
+      </form>
+    );
+  }
 
   return (
     <div className={styles.slotMenu} role="dialog" aria-label={`Actions : ${label.toLowerCase()}`}>
@@ -161,6 +213,11 @@ function SlotMenu({
       <button type="button" className={styles.menuItem} onClick={run(() => actions.onMealDone(!slot.done))}>
         {slot.done ? "Repas pas encore cuisiné" : "Repas cuisiné"}
       </button>
+      {plainName != null && (
+        <button type="button" className={styles.menuItem} onClick={() => setEditing(true)}>
+          Modifier le texte
+        </button>
+      )}
       {!dishDone && (
         <button type="button" className={styles.menuItem} onClick={run(() => actions.onAskMove(dishIndex))}>
           {several ? (leftover ? "Déplacer ce reste…" : "Déplacer ce plat…") : "Déplacer…"}
@@ -171,7 +228,7 @@ function SlotMenu({
         <>
           {/* the dish's own menu removes the dish; the whole meal only when it says so */}
           <button type="button" className={`${styles.menuItem} ${styles.menuDanger}`} onClick={run(() => actions.onRemoveDish(dishIndex))}>
-            {leftover ? "Retirer ce reste" : "Retirer ce plat"}
+            {leftover ? "Retirer ce reste" : "Retirer cette recette"}
           </button>
           <button type="button" className={`${styles.menuItem} ${styles.menuDanger}`} onClick={run(actions.onClear)}>
             Retirer tout le repas
