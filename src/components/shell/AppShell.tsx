@@ -15,7 +15,7 @@ import { signOutAccount } from "@/lib/auth";
 import { useRecipes } from "@/lib/recipes";
 import { DAYS, getSlot, slotTitle, useWeeks, weekIdOf } from "@/lib/weeks";
 import { MOBILE_LINKS, NAV_LINKS, isActive, type NavLink } from "./nav";
-import { IconAisles, IconSignOut } from "./icons";
+import { IconAisles, IconIngredients, IconSignOut } from "./icons";
 import styles from "./shell.module.css";
 
 const AISLE_LABELS = new Map(aisles.map((a) => [a.id, a.label]));
@@ -230,11 +230,18 @@ function HouseholdMenu({ pathname, name, compact }: { pathname: string; name: st
           <Icon name="personnes" size={16} />
           Mon foyer
         </Link>
+        <p className={styles.householdLabel} aria-hidden="true">
+          Gestion
+        </p>
         <Link href="/reglages/rayons" className={styles.householdItem}>
           <IconAisles size={16} />
-          Ordre des rayons
+          Rayons
         </Link>
-        <button type="button" className={styles.householdItem} onClick={() => signOutAccount()}>
+        <Link href="/reglages/ingredients" className={styles.householdItem}>
+          <IconIngredients size={16} />
+          Ingrédients
+        </Link>
+        <button type="button" className={`${styles.householdItem} ${styles.householdSignOut}`} onClick={() => signOutAccount()}>
           <IconSignOut size={16} />
           Se déconnecter
         </button>
@@ -328,11 +335,22 @@ function MobileTopBar({ name, aislePreview }: { name: string; aislePreview: stri
               </span>
               <Icon name="chevron_droite" size={18} />
             </Link>
+            <p className={styles.sheetLabel} aria-hidden="true">
+              Gestion
+            </p>
             <Link href="/reglages/rayons" className={styles.sheetRow}>
               <IconAisles size={20} />
               <span className={styles.sheetRowText}>
-                Ordre des rayons
+                Rayons
                 <span>{aislePreview}</span>
+              </span>
+              <Icon name="chevron_droite" size={18} />
+            </Link>
+            <Link href="/reglages/ingredients" className={styles.sheetRow}>
+              <IconIngredients size={20} />
+              <span className={styles.sheetRowText}>
+                Ingrédients
+                <span>Le rayon de chaque produit</span>
               </span>
               <Icon name="chevron_droite" size={18} />
             </Link>

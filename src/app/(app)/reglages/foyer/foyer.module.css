@@ -258,3 +258,70 @@
 .checkInput:disabled + .checkBox {
   opacity: 0.5;
 }
+
+/* « Allergies et intolérances »: one field with suggestions (AllergenInput), then the household's
+   choices as small lavande pastilles, each with a × (asks before removing). */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kd-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kd-space-2);
+  min-height: 28px;
+  padding: 0 var(--kd-space-4) 0 var(--kd-space-12);
+  border: 1px solid var(--kd-violet);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-lavande);
+  color: var(--kd-encre);
+  font: var(--kd-texte-xs-fort);
+}
+
+/* the field takes the section's whole width */
+.allergyField {
+  width: 100%;
+}
+
+.allergyInput {
+  width: 100%;
+}
+
+.chipRemove {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--kd-radius-pilule);
+  background: none;
+  color: var(--kd-encre);
+  cursor: pointer;
+}
+
+.chipRemove:hover {
+  background: var(--kd-brume);
+}
+
+.chipRemove:focus-visible {
+  outline: var(--kd-focus);
+  outline-offset: 2px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

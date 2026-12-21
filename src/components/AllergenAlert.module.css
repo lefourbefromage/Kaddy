@@ -1,0 +1,59 @@
+/* Allergens (Réglages › Mon foyer): a warning, never a filter. Orange like Mon Kaddy's « à régler »
+   banner; violet stays for action and state (DESIGN.md). */
+
+.icon {
+  flex: none;
+}
+
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--kd-space-12);
+  margin: 0;
+  padding: var(--kd-space-12) var(--kd-space-16);
+  border-radius: var(--kd-radius-m);
+  background: var(--kd-orange-doux);
+  color: var(--kd-orange-texte);
+  font: var(--kd-texte-m);
+}
+
+.alert .icon {
+  margin-top: var(--kd-space-2);
+}
+
+.alert strong {
+  font: var(--kd-texte-m-fort);
+}
+
+.from {
+  color: var(--kd-orange-texte);
+}
+
+/* Menu card: the triangle after the name */
+.mark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  color: var(--kd-orange);
+}
+
+/* Mon Kaddy row: a line under the name */
+.note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kd-space-4);
+  color: var(--kd-orange-texte);
+  font: var(--kd-texte-xs-fort);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

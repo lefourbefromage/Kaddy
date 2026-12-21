@@ -5,6 +5,9 @@ import Image from "next/image";
 import { collection, onSnapshot, orderBy, query, type Timestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { renameHousehold, setDefaultServings } from "@/lib/household";
+import { AllergenInput, type AllergenPick } from "@/components/AllergenInput";
+import { useKaddy } from "@/components/KaddyProvider";
+import { CUSTOM_MAX, allergenLabel, setAllergens } from "@/lib/allergens";
 import { DEFAULT_SERVINGS } from "@/lib/recipes";
 import { refreshMembership, removeMember, renewCode } from "@/lib/householdApi";
 import type { FoyerErrorCode } from "@/lib/foyerTypes";
@@ -99,6 +102,35 @@ export function HouseholdSettings() {
     setDefaultServings(householdId, n);
   };
 
+  const chosen = household?.allergens ?? [];
+  const custom = household?.customAllergens ?? [];
+  const { catalog, own } = useKaddy();
+  // the pastille whose × was pressed, waiting for « Retirer »
+  const [dropping, setDropping] = useState<AllergenPick | null>(null);
+  const addAllergen = (p: AllergenPick) => {
+    if (p.kind === "allergen") {
+      if (!chosen.includes(p.id)) setAllergens(householdId, { allergens: [...chosen, p.id], customAllergens: custom });
+      return;
+    }
+    const t = p.word;
+    if (!t || custom.length >= CUSTOM_MAX || custom.some((c) => c.toLocaleLowerCase("fr") === t.toLocaleLowerCase("fr"))) return;
+    setAllergens(householdId, { allergens: chosen, customAllergens: [...custom, t] });
+  };
+  const dropAllergen = (p: AllergenPick) => {
+    setAllergens(
+      householdId,
+      p.kind === "allergen"
+        ? { allergens: chosen.filter((a) => a !== p.id), customAllergens: custom }
+        : { allergens: chosen, customAllergens: custom.filter((c) => c !== p.word) },
+    );
+    setDropping(null);
+  };
+  const pickLabel = (p: AllergenPick) => (p.kind === "allergen" ? allergenLabel(p.id) : p.word);
+  const picks: AllergenPick[] = [
+    ...chosen.map((id) => ({ kind: "allergen" as const, id })),
+    ...custom.map((word) => ({ kind: "word" as const, word })),
+  ];
+
   const lastMember = members?.length === 1;
 
   return (
@@ -161,6 +193,68 @@ export function HouseholdSettings() {
           </span>
         </div>
         <p className={styles.note}>Un repas peut toujours avoir son propre nombre, dans son menu « … ».</p>
+      </section>
+
+      <section className={styles.section} aria-labelledby="allergies-titre">
+        <h2 id="allergies-titre" className={styles.eyebrow}>
+          Allergies et intolérances
+        </h2>
+        <p className={styles.note}>
+          Kaddy ne retire aucune recette : il te prévient quand un plat en contient, sur la recette, dans le menu et dans Mon Kaddy.
+        </p>
+        <label htmlFor="allergie-autre" className={styles.srOnly}>
+          Ajouter une allergie ou un aliment à signaler
+        </label>
+        <AllergenInput
+          id="allergie-autre"
+          chosen={chosen}
+          custom={custom}
+          catalog={catalog}
+          own={own}
+          disabled={!household || custom.length >= CUSTOM_MAX}
+          className={`${styles.input} ${styles.allergyInput}`}
+          wrapClassName={styles.allergyField}
+          onPick={addAllergen}
+        />
+        {picks.length > 0 && (
+          <ul className={styles.chips} aria-label="Allergies et aliments signalés">
+            {picks.map((p) => {
+              const label = pickLabel(p);
+              return (
+                <li key={p.kind === "allergen" ? `a:${p.id}` : `w:${p.word}`} className={styles.chip}>
+                  {label}
+                  <button
+                    type="button"
+                    className={`${styles.chipRemove} kd-hit`}
+                    aria-label={`Retirer ${label}`}
+                    onClick={() => setDropping(p)}
+                  >
+                    <Icon name="fermer" size={12} />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {dropping && (
+          <div className={styles.confirm} role="alertdialog" aria-labelledby="allergie-confirm-titre">
+            <p id="allergie-confirm-titre" className={styles.confirmTitle}>
+              Retirer « {pickLabel(dropping)} » des allergies du foyer ?
+            </p>
+            <p className={styles.note}>Kaddy ne te préviendra plus quand un plat en contient.</p>
+            <div className={styles.confirmActions}>
+              <Bouton variante="secondaire" taille="L" onClick={() => setDropping(null)}>
+                Annuler
+              </Bouton>
+              <Bouton variante="primaire" taille="L" onClick={() => dropAllergen(dropping)}>
+                Retirer
+              </Bouton>
+            </div>
+          </div>
+        )}
+        <p className={styles.note}>
+          Kaddy repère les ingrédients courants d’après leur nom. Vérifie toujours les étiquettes des produits.
+        </p>
       </section>
 
       <section className={styles.section} aria-labelledby="membres-titre">
@@ -235,11 +329,13 @@ export function HouseholdSettings() {
           <span className={styles.checkBox} aria-hidden="true">
             <Icon name="coche" size={16} />
           </span>
-          Partager les recettes du foyer avec les autres foyers
+          Partager des recettes avec les autres foyers
         </label>
         <p id="partage-note" className={styles.note}>
-          Les autres foyers voient les recettes de ton foyer dans « Recettes des autres foyers » et peuvent en ajouter une copie à
-          leur carnet. Ils ne peuvent pas modifier les tiennes.
+          Chaque recette a alors une case « Partager avec les autres foyers » : coche celles que tu veux partager. Les autres
+          foyers les voient dans « Recettes des autres foyers » et peuvent en ajouter une copie à leur catalogue, sans pouvoir
+          modifier les tiennes. Si tu décoches cette option, toutes tes recettes redeviennent privées ; si tu la recoches, les
+          mêmes recettes sont à nouveau partagées.
         </p>
       </section>
 

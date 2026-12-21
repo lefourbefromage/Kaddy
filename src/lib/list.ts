@@ -84,10 +84,15 @@ export const deleteExtra = (householdId: string, weekId: string, id: string) =>
 
 /* ---------- The household's aisle choice (households/{hid}/ingredients/{key}) ---------- */
 
-export const setIngredientAisle = (householdId: string, key: string, name: string, aisleId: string) =>
+/** The household's aisle for a product (null: known to the household, not filed yet). */
+export const setIngredientAisle = (householdId: string, key: string, name: string, aisleId: string | null) =>
   setDoc(doc(db, "households", householdId, "ingredients", key), { name, aisleId }).catch((e) =>
     console.error("setIngredientAisle", e),
   );
+
+/** Takes out the household's choice: the product goes back to the catalogue's aisle, or « à classer ». */
+export const removeIngredient = (householdId: string, key: string) =>
+  deleteDoc(doc(db, "households", householdId, "ingredients", key)).catch((e) => console.error("removeIngredient", e));
 
 /* ---------- Product suggestions (catalogue + the household's own products) ---------- */
 

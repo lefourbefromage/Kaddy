@@ -38,7 +38,8 @@ export async function refreshMembership() {
   await auth.currentUser?.getIdToken(true).catch(() => {});
 }
 
-export const createHousehold = (name: string) => call<CreatedHousehold>("POST", "/api/foyers", { name });
+export const createHousehold = (name: string, shareRecipes = false) =>
+  call<CreatedHousehold>("POST", "/api/foyers", { name, shareRecipes });
 
 export const previewCode = (code: string) =>
   call<HouseholdPreview>("GET", `/api/foyers/code/${encodeURIComponent(code)}`);

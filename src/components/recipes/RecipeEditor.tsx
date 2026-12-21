@@ -32,6 +32,7 @@ import {
   type RecipeType,
   type Unit,
 } from "@/lib/recipes";
+import { setRecipeShared, useSharing } from "@/lib/sharing";
 import { addDish, useWeeks, type SlotRef } from "@/lib/weeks";
 import { IngredientNameInput } from "./IngredientNameInput";
 import styles from "./recipeEditor.module.css";
@@ -335,6 +336,12 @@ export function RecipeEditor({
   const [type, setType] = useState<RecipeType>(recipe?.type ?? "plat");
   const [time, setTime] = useState(recipe?.timeMinutes ? String(recipe.timeMinutes) : "");
   const [servings, setServings] = useState(String(recipe?.servings ?? DEFAULT_SERVINGS));
+  // « Partager avec les autres foyers », shown while the household's sharing option is on:
+  // null until changed, so it follows what is stored.
+  const sharing = useSharing(householdId);
+  const sharedNow = !!sharing && !!recipe && sharing.recipeIds.includes(recipe.id);
+  const [shareChoice, setShareChoice] = useState<boolean | null>(null);
+  const share = shareChoice ?? sharedNow;
   const [plateTags, setPlateTags] = useState<GroupId[] | null>(recipe?.plateTags ?? null);
   const [photo, setPhoto] = useState<PhotoState>(recipe?.photo ? { kind: "keep" } : { kind: "none" });
   const [groups, setGroups] = useState<Group[]>(() => {
@@ -558,6 +565,8 @@ export function RecipeEditor({
       return;
     }
     if (recipe?.photo && !nextPhoto) removeFullPhoto(householdId, id);
+    if (sharing?.enabled && share !== sharedNow)
+      setRecipeShared(householdId, id, share).catch((err) => console.error("setRecipeShared", err));
     if (forSlot) {
       addDish(householdId, forSlot.weekId, weeks?.get(forSlot.weekId), forSlot.ref, { recipeId: id });
       router.replace("/menu");
@@ -750,6 +759,28 @@ export function RecipeEditor({
           setError(null);
         }}
       />
+    </div>
+  );
+
+  const shareField = sharing?.enabled && (
+    <div className={styles.field}>
+      <label className={styles.check}>
+        <input
+          type="checkbox"
+          className={styles.checkInput}
+          checked={share}
+          onChange={(e) => setShareChoice(e.target.checked)}
+          aria-describedby={`${uid}-partage`}
+        />
+        <span className={styles.checkBox} aria-hidden="true">
+          <Icon name="coche" size={16} />
+        </span>
+        Partager avec les autres foyers
+      </label>
+      <p id={`${uid}-partage`} className={styles.hint}>
+        Les autres foyers la voient dans « Recettes des autres foyers » une fois complète, et peuvent en ajouter une copie à
+        leur catalogue.
+      </p>
     </div>
   );
 
@@ -1028,6 +1059,7 @@ export function RecipeEditor({
             {numbersField}
             {plateField}
             {linkField}
+            {shareField}
           </div>
           <div className={styles.main}>
             {errorBox}
@@ -1079,6 +1111,7 @@ export function RecipeEditor({
                 {numbersField}
                 {plateField}
                 {linkField}
+                {shareField}
                 {ingredientsField}
                 {deleteField}
               </>

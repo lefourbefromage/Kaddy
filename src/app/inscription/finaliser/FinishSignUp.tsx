@@ -22,6 +22,7 @@ import { HouseholdFound } from "@/components/foyer/HouseholdFound";
 import { HouseholdReady } from "@/components/foyer/HouseholdReady";
 import { LoadingScreen } from "@/components/LoadingCards";
 import { Bouton } from "@/components/ui/Bouton";
+import { ShareRecipesOption } from "@/components/foyer/ShareRecipesOption";
 import styles from "@/components/auth/authForm.module.css";
 
 const NAME_MAX = 40;
@@ -63,6 +64,7 @@ export function FinishSignUp() {
   const [joining, setJoining] = useState(urlCode !== null); // join with a code, or create a household
   const [code, setCode] = useState(formatCode(urlCode ?? ""));
   const [householdName, setHouseholdName] = useState("");
+  const [shareRecipes, setShareRecipes] = useState(false);
   const [preview, setPreview] = useState<{ code: string; household: HouseholdPreview } | null>(null);
   const [accountDone, setAccountDone] = useState(false);
   // The code from the link shows as its household only; the field appears to fix a refused code.
@@ -184,7 +186,7 @@ export function FinishSignUp() {
       await refreshMembership();
       return router.replace("/menu");
     }
-    const household = await createHousehold(householdName.trim());
+    const household = await createHousehold(householdName.trim(), shareRecipes);
     if (!household.ok) {
       setBusy(false);
       return fail(household.error);
@@ -405,6 +407,7 @@ export function FinishSignUp() {
             describedBy="finaliser-erreur"
           />
         )}
+        {!joining && <ShareRecipesOption checked={shareRecipes} onChange={setShareRecipes} />}
 
         <Bouton type="submit" variante="primaire" taille="L" className={styles.submit} disabled={busy}>
           {submitLabel}

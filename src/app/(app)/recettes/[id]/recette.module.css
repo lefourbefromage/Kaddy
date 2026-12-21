@@ -439,6 +439,13 @@
   font: var(--kd-texte-l);
 }
 
+/* an ingredient holding one of the household's allergens: the orange triangle after its name */
+.ingredientName {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kd-space-8);
+}
+
 .qty {
   flex: none;
   font: var(--kd-mono-s);
@@ -570,4 +577,9 @@
   .stepText {
     font: var(--kd-texte-l);
   }
+}
+
+/* « Attention, Carbonara contient des œufs » (Réglages › Mon foyer › Allergies et intolérances) */
+.allergens {
+  max-width: 560px;
 }

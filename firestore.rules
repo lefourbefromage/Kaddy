@@ -14,17 +14,22 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Households that share their recipes (Réglages › Mon foyer, off by default): the document
-    // exists while the household shares. Listed by every signed-in account; set or removed by a member.
+    // Recipe sharing, off by default: `enabled` is the household's option (Réglages › Mon foyer),
+    // `recipeIds` the recipes it chose to share (recipe editor), kept while the option is off.
+    // Listed by every signed-in account; set or removed by a member.
     match /sharedCatalogs/{hid} {
       allow read: if request.auth != null;
-      allow create: if isMember(hid) && request.resource.data.keys().hasOnly(['sharedAt']);
+      allow create, update: if isMember(hid)
+        && request.resource.data.keys().hasOnly(['sharedAt', 'enabled', 'recipeIds']);
       allow delete: if isMember(hid);
-      allow update: if false;
     }
 
-    function sharesRecipes(hid) {
-      return exists(/databases/$(database)/documents/sharedCatalogs/$(hid));
+    // The household shares this recipe: the option is on and the recipe is one it chose.
+    function sharesRecipe(hid, rid) {
+      let path = /databases/$(database)/documents/sharedCatalogs/$(hid);
+      return exists(path)
+        && get(path).data.get('enabled', false) == true
+        && rid in get(path).data.get('recipeIds', []);
     }
 
     // Invitation codes: server only (route handlers, Admin SDK).
@@ -56,9 +61,13 @@ service cloud.firestore {
 
     match /households/{hid} {
       allow read: if isMember(hid);
-      // From the app: the name, the aisle order and the default number of people only.
+      // From the app: the name, the aisle order, the default number of people and the allergens only.
       allow update: if isMember(hid)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'aisleOrder', 'defaultServings', 'updatedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'aisleOrder', 'defaultServings', 'allergens', 'customAllergens', 'updatedAt'])
+        && (!('allergens' in request.resource.data)
+            || (request.resource.data.allergens is list && request.resource.data.allergens.size() <= 20))
+        && (!('customAllergens' in request.resource.data)
+            || (request.resource.data.customAllergens is list && request.resource.data.customAllergens.size() <= 20))
         && (!('name' in request.resource.data)
             || (request.resource.data.name is string
                 && request.resource.data.name.size() >= 1
@@ -76,11 +85,12 @@ service cloud.firestore {
       }
 
       // A sharing household's recipes and their photos: read only, by any signed-in account.
+      // One by one (never the whole list).
       match /recipes/{rid} {
-        allow read: if request.auth != null && sharesRecipes(hid);
+        allow get: if request.auth != null && sharesRecipe(hid, rid);
       }
       match /recipePhotos/{rid} {
-        allow get: if request.auth != null && sharesRecipes(hid);
+        allow get: if request.auth != null && sharesRecipe(hid, rid);
       }
 
       // Everything else (recipes, weeks, checks, extras, ingredients, recipePhotos).

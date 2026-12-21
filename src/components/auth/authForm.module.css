@@ -351,3 +351,16 @@
   flex: none;
   color: var(--kd-encre);
 }
+
+/* « Partager des recettes avec les autres foyers » when creating a household (ShareRecipesOption). */
+.share {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-4);
+}
+
+.shareNote {
+  margin: 0 0 0 calc(20px + var(--kd-space-12)); /* under the label, past the box */
+  color: var(--kd-encre-douce);
+  font: var(--kd-texte-xs);
+}

@@ -21,6 +21,45 @@
   background: var(--kd-brume);
 }
 
+/* « Déplacer » (Ingrédients): a round icon button, 44 px */
+.iconButton {
+  display: grid;
+  place-items: center;
+  width: var(--kd-target);
+  height: var(--kd-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--kd-radius-pilule);
+  background: transparent;
+  color: var(--kd-encre-douce);
+  cursor: pointer;
+}
+
+.iconButton:hover,
+.iconButton[aria-expanded="true"] {
+  background: var(--kd-fond-creux);
+  color: var(--kd-encre);
+}
+
+/* the menu opens under the icon, towards the left: the icon sits at the end of its row */
+.iconButton + .menu {
+  right: 0;
+  left: auto;
+}
+
+/* « Changer »: the product already has an aisle, the chip stays quiet */
+.discret {
+  border: 1px solid var(--kd-filet-fort);
+  background: var(--kd-blanc);
+  color: var(--kd-encre-douce);
+  font: var(--kd-texte-s);
+}
+
+.discret:hover {
+  background: var(--kd-fond-creux);
+  color: var(--kd-encre);
+}
+
 .menu {
   position: absolute;
   top: calc(100% + var(--kd-space-4));

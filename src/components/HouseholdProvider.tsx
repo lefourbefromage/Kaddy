@@ -10,6 +10,9 @@ export type Household = {
   slug?: string;
   aisleOrder: string[];
   defaultServings?: number;
+  /** « Allergies et intolérances »: ids of src/lib/allergens.ts, and the household's own words */
+  allergens?: string[];
+  customAllergens?: string[];
   /** The member who created the household (the owner). */
   createdBy?: string;
   memberCount?: number;
