@@ -93,7 +93,7 @@ The catalogue only contains the household's own recipes. The list follows the me
 
 ## Capabilities and Constraints
 
-- **Pages, in navigation order:** Menu, Recettes, Mon Kaddy, Mon placard (on the phone bar Mon placard comes before Mon Kaddy) (plus the sign-in pages, Réglages › Mon foyer and the aisle-order setting). Desktop: a sidebar that opens (244px) or closes (icon rail). Phone: a floating bottom navigation bar.
+- **Pages, in navigation order:** Menu, Recettes, Mon Kaddy, Mon placard (on the phone bar Mon placard comes before Mon Kaddy) (plus the sign-in pages, Réglages › Mon foyer, and the two « Gestion » pages: Rayons and Ingrédients). Desktop: a sidebar that opens (244px) or closes (icon rail). Phone: a floating bottom navigation bar.
 - **Interface language:** French, addressing the user as "tu".
 - **Product vocabulary:**
   - "repas" (a meal of the week; the code calls it a slot, the interface never says "créneau"): midi (lunch) / soir (dinner);
@@ -145,6 +145,8 @@ The catalogue only contains the household's own recipes. The list follows the me
   - It is used to suggest products as you type (ingredients and off-menu items) and to file every known product into the right aisle automatically.
   - A household can file a product differently, or add an unknown one: that choice is stored for that household only and wins over the shared catalogue.
   - A product found in neither the catalogue nor the household's choices goes into "Ingrédients à classer".
+  - **Réglages › Ingrédients** (decided 21/12/2026): « Ajouter un ingrédient » (name + aisle, saved as the household's choice; a product that already exists just changes aisle), three tabs « À classer · N » (opens on it while it is not empty), « Mes ajouts · N » (what the household added, i.e. not in the catalogue, or filed itself) and « Tous · N », and a search. « À classer » lists every product without an aisle that the household meets: its recipes, Mon placard, this week's Hors menu; « Mes ajouts » and « Tous » (the whole catalogue added) go by aisle in the household's order, « Ingrédients à classer » first. Each row says where the product is used (recipe titles, « Mon placard », « Hors menu ») and has « Choisir un rayon » when it has no aisle, else the icon « Déplacer » (to another aisle). « Modifier » (pencil) renames a product of the household (not a catalogue product) everywhere: its recipes, its aisle choice, Mon placard; a name already taken shows « XX existe déjà ». A product of the household (not in the catalogue), à classer included, has ×: the row asks « Supprimer « X » ? » with where it is used, and deletes it everywhere (its lines in the recipes, its aisle choice, Mon placard, this week's Hors menu), with « Annuler » (decided 21/12/2026). On a catalogue product the household filed itself, × takes the choice out (back to Kaddy's aisle), with « Annuler ». Every aisle heading folds and unfolds its products (a search shows its matches anyway).
+- **Household menu** (sidebar and the phone's settings sheet): Mon foyer, then a non-clickable pre-title « Gestion » with « Rayons » (the aisle-order page, still titled « Ordre des rayons ») and « Ingrédients », then Se déconnecter (decided 21/12/2026).
 - **Sorting in Mon Kaddy:**
   - The order of the aisles can be customised in a setting.
   - A finished aisle (every item ticked) moves below the aisles still to do, its counter replaced by a tick.

@@ -241,6 +241,41 @@
   background: var(--kd-fond-creux);
 }
 
+/* « Se déconnecter » stands apart from the Gestion links */
+.householdSignOut {
+  position: relative;
+  margin-top: var(--kd-space-8);
+}
+
+.householdSignOut::before {
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--kd-space-4) - 1px);
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--kd-filet);
+}
+
+/* « Gestion »: pre-title of the Rayons and Ingrédients links, not a target */
+.householdLabel,
+.sheetLabel {
+  margin: 0;
+  color: var(--kd-encre-douce);
+  font: var(--kd-mono-etiquette);
+  letter-spacing: var(--kd-tracking-etiquette);
+  text-transform: uppercase;
+}
+
+.householdLabel {
+  padding: var(--kd-space-8) var(--kd-space-8) var(--kd-space-4);
+  border-top: 1px solid var(--kd-filet);
+  margin-top: var(--kd-space-4);
+}
+
+.sheetLabel {
+  padding: var(--kd-space-20) 0 var(--kd-space-4);
+}
+
 @keyframes menu-in {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: none; }

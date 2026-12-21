@@ -35,6 +35,14 @@ export const IconAisles = (p: IconProps) => (
   </Icon>
 );
 
+/** Ingrédients (Gestion): a price tag, the product and its place. */
+export const IconIngredients = (p: IconProps) => (
+  <Icon strokeWidth={2.2} {...p}>
+    <path d="M3 12.6V4h8.6l9 9-8.6 8.6-9-9z" />
+    <path d="M7.5 8.5h.01" />
+  </Icon>
+);
+
 export const IconSignOut = (p: IconProps) => (
   <Icon strokeWidth={2.2} {...p}>
     <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" />

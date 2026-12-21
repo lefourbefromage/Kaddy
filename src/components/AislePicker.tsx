@@ -1,12 +1,28 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { AISLES, aisleDot } from "@/lib/aisles";
 import { useDropdownSpace } from "@/lib/useDropdownSpace";
 import styles from "./AislePicker.module.css";
 
-/** "Choisir un rayon": a chip that opens the list of aisles. */
-export function AislePicker({ name, onPick }: { name: string; onPick: (aisleId: string) => void }) {
+/**
+ * "Choisir un rayon": a chip that opens the list of aisles. `discret` (« Changer »): a quiet chip
+ * for a product that already has an aisle. `icon`: a round icon button instead (Ingrédients,
+ * « Déplacer »), named by `label`.
+ */
+export function AislePicker({
+  name,
+  onPick,
+  discret = false,
+  icon,
+  label,
+}: {
+  name: string;
+  onPick: (aisleId: string) => void;
+  discret?: boolean;
+  icon?: ReactNode;
+  label?: string;
+}) {
   const uid = useId();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -37,13 +53,14 @@ export function AislePicker({ name, onPick }: { name: string; onPick: (aisleId: 
       <button
         ref={buttonRef}
         type="button"
-        className={`${styles.chip} kd-hit`}
+        className={icon ? styles.iconButton : `${styles.chip} ${discret ? styles.discret : ""} kd-hit`}
         aria-expanded={open}
         aria-controls={`${uid}-menu`}
-        aria-label={`Choisir un rayon pour ${name}`}
+        aria-label={label ?? (discret ? `Changer le rayon de ${name}` : `Choisir un rayon pour ${name}`)}
+        title={icon ? label : undefined}
         onClick={() => setOpen((o) => !o)}
       >
-        Choisir un rayon
+        {icon ?? (discret ? "Changer" : "Choisir un rayon")}
       </button>
       {open && (
         <div ref={menuRef} id={`${uid}-menu`} role="group" aria-label={`Rayon de ${name}`} className={styles.menu}>

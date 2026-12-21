@@ -5,7 +5,7 @@ import { useHousehold, useHouseholdId } from "./HouseholdProvider";
 import { useCatalog, type Catalog } from "@/lib/catalog";
 import { useHouseholdIngredients, type HouseholdIngredients } from "@/lib/ingredients";
 import { applyChecks, byAisle, kaddyItems, nextWeekOf, useChecks, type Check, type KaddyAisle } from "@/lib/kaddy";
-import { useExtras } from "@/lib/list";
+import { useExtras, type Extra } from "@/lib/list";
 import { splitPantry, usePantry, type Pantry, type PantryUse } from "@/lib/pantry";
 import { useRecipes } from "@/lib/recipes";
 import { useWeeks, weekIdOf, type Week } from "@/lib/weeks";
@@ -28,6 +28,8 @@ type Kaddy = {
   pantry: Pantry | null;
   /** the menu's products the pantry holds this week, one per product (rebought ones included) */
   pantryUses: PantryUse[];
+  /** this week's « Hors menu » products, as stored */
+  extras: Extra[];
 };
 
 const KaddyContext = createContext<Kaddy | null>(null);
@@ -56,12 +58,12 @@ export function KaddyProvider({ children }: { children: ReactNode }) {
     const week = weeks?.get(weekId);
     // Without the catalogue and the household's aisles, every product would land in "Autres".
     if (!recipes || !weeks || !extras || !checks || !catalog || !own || !pantry)
-      return { weekId, week, aisles: null, checked: new Set<string>(), checks: stored, total: 0, done: 0, catalog, own, pantry, pantryUses: [] };
+      return { weekId, week, aisles: null, checked: new Set<string>(), checks: stored, total: 0, done: 0, catalog, own, pantry, pantryUses: [], extras: extras ?? [] };
     const all = kaddyItems(week, nextWeekOf(weeks, weekId), new Map(recipes.map((r) => [r.id, r])), extras, own, catalog, defaultServings);
     const { toBuy: items, held } = splitPantry(all, pantry, week);
     const checked = applyChecks(items, stored);
     const aisles = byAisle(items, aisleOrder ?? []);
-    return { weekId, week, aisles, checked, checks: stored, total: items.length, done: checked.size, catalog, own, pantry, pantryUses: held };
+    return { weekId, week, aisles, checked, checks: stored, total: items.length, done: checked.size, catalog, own, pantry, pantryUses: held, extras };
   }, [weekId, recipes, weeks, extras, checks, own, catalog, pantry, aisleOrder, defaultServings]);
 
   return <KaddyContext.Provider value={value}>{children}</KaddyContext.Provider>;
