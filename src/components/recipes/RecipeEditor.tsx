@@ -69,6 +69,8 @@ type PhotoState =
   | { kind: "new"; file: File; preview: string };
 
 const qtyText = (n: number | null) => (n == null ? "" : String(n).replace(".", ","));
+// Near the top or bottom of the screen, dragging a step scrolls the page.
+const DRAG_EDGE = 96;
 const focusSoon = (id: string) => setTimeout(() => document.getElementById(id)?.focus(), 0);
 
 /** « modifiée il y a 2 min » */
@@ -414,6 +416,62 @@ export function RecipeEditor({
     });
     focusSoon(`${uid}-row-${key}`);
   };
+  /** « Ajouter en dessous »: a new ingredient right after this one, in its group. */
+  const addRowAfter = (after: Row) => {
+    const key = nextKey();
+    setRows((rs) => {
+      const at = rs.findIndex((r) => r.key === after.key);
+      const row = { key, ingId: newIngredientId(), name: "", qty: "", unit: null, group: after.group };
+      return [...rs.slice(0, at + 1), row, ...rs.slice(at + 1)];
+    });
+    focusSoon(`${uid}-row-${key}`);
+  };
+  /** « Ajouter en dessous »: a new step right after this one. */
+  const addStepAfter = (index: number) => {
+    const key = nextKey();
+    setSteps((ss) => [...ss.slice(0, index + 1), { key, text: "" }, ...ss.slice(index + 1)]);
+    focusSoon(`${uid}-step-${key}`);
+  };
+
+  /* Steps reorder by dragging their handle (mouse, finger, pen), like the aisles in Réglages. The
+     gesture is followed on the window: the step moves in the DOM as it is reordered. */
+  const stepsList = useRef<HTMLOListElement>(null);
+  const [dragStep, setDragStep] = useState<number | null>(null);
+  useEffect(() => {
+    if (dragStep == null) return;
+    const move = (e: globalThis.PointerEvent) => {
+      const list = stepsList.current;
+      if (!list) return;
+      if (e.clientY < DRAG_EDGE) window.scrollBy(0, -12);
+      else if (e.clientY > window.innerHeight - DRAG_EDGE) window.scrollBy(0, 12);
+      // new place = number of other steps whose middle is above the pointer
+      let to = 0;
+      for (const li of list.children) {
+        if (Number((li as HTMLElement).dataset.step) === dragStep) continue;
+        const r = li.getBoundingClientRect();
+        if (e.clientY > r.top + r.height / 2) to++;
+      }
+      setSteps((ss) => {
+        const from = ss.findIndex((x) => x.key === dragStep);
+        if (from < 0 || from === to) return ss;
+        const next = [...ss];
+        const [moved] = next.splice(from, 1);
+        next.splice(to, 0, moved);
+        return next;
+      });
+    };
+    const end = () => setDragStep(null);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+    window.addEventListener("blur", end);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+      window.removeEventListener("blur", end);
+    };
+  }, [dragStep]);
 
   function pickPhoto(file: File | undefined) {
     if (!file) return;
@@ -738,7 +796,7 @@ export function RecipeEditor({
         </select>
         <RowMenu
           label={`Actions : ${name}`}
-          items={[...moves, { label: "Retirer l’ingrédient", danger: true, onSelect: () => setRows((rs) => rs.filter((r) => r.key !== row.key)) }]}
+          items={[{ label: "Ajouter en dessous", onSelect: () => addRowAfter(row) }, ...moves, { label: "Retirer l’ingrédient", danger: true, onSelect: () => setRows((rs) => rs.filter((r) => r.key !== row.key)) }]}
         />
       </div>
     );
@@ -829,9 +887,30 @@ export function RecipeEditor({
       <h2 id={`${uid}-steps`} className={desktop ? styles.sectionTitle : styles.srOnly}>
         Préparation
       </h2>
-      <ol className={styles.steps}>
+      <ol ref={stepsList} className={styles.steps}>
         {steps.map((s, i) => (
-          <li key={s.key} className={styles.step}>
+          <li key={s.key} data-step={s.key} className={`${styles.step} ${dragStep === s.key ? styles.stepDragging : ""}`}>
+            {steps.length > 1 && (
+              <span
+                className={styles.stepHandle}
+                aria-hidden="true"
+                title="Glisser pour déplacer"
+                onPointerDown={(e) => {
+                  if (e.pointerType === "mouse" && e.button !== 0) return;
+                  e.preventDefault();
+                  setDragStep(s.key);
+                }}
+              >
+                <svg width="16" height="20" viewBox="0 0 16 20">
+                  <circle cx="5" cy="4" r="1.5" />
+                  <circle cx="11" cy="4" r="1.5" />
+                  <circle cx="5" cy="10" r="1.5" />
+                  <circle cx="11" cy="10" r="1.5" />
+                  <circle cx="5" cy="16" r="1.5" />
+                  <circle cx="11" cy="16" r="1.5" />
+                </svg>
+              </span>
+            )}
             <span className={styles.stepNumber} aria-hidden="true">
               {i + 1}
             </span>
@@ -845,6 +924,7 @@ export function RecipeEditor({
             <RowMenu
               label={`Actions de l’étape ${i + 1}`}
               items={[
+                { label: "Ajouter en dessous", onSelect: () => addStepAfter(i) },
                 ...(i > 0 ? [{ label: "Monter", onSelect: () => moveStep(i, i - 1) }] : []),
                 ...(i < steps.length - 1 ? [{ label: "Descendre", onSelect: () => moveStep(i, i + 1) }] : []),
                 { label: "Retirer l’étape", danger: true, onSelect: () => setSteps((ss) => ss.filter((x) => x.key !== s.key)) },

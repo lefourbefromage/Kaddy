@@ -585,6 +585,39 @@
   gap: var(--kd-space-8);
 }
 
+/* with a handle (two steps or more): handle, number, field, « … » */
+.step:has(.stepHandle) {
+  grid-template-columns: 20px 32px minmax(0, 1fr) var(--kd-target);
+  gap: var(--kd-space-4) var(--kd-space-8);
+}
+
+.stepHandle {
+  display: grid;
+  place-items: center;
+  height: var(--kd-target);
+  color: var(--kd-encre-discrete);
+  cursor: grab;
+  touch-action: none;
+}
+
+.stepHandle svg {
+  fill: currentColor;
+}
+
+/* the step being dragged floats above the others (shadow only on a floating element) */
+.stepDragging {
+  position: relative;
+  z-index: 1;
+  border-radius: var(--kd-radius-m);
+  background: var(--kd-blanc);
+  box-shadow: var(--kd-ombre-flottante);
+  user-select: none;
+}
+
+.stepDragging .stepHandle {
+  cursor: grabbing;
+}
+
 .step .rowMenu {
   padding-top: var(--kd-space-8);
 }
