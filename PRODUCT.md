@@ -88,7 +88,7 @@ The catalogue only contains the household's own recipes. The list follows the me
    - **@mentions in the steps:** typing @ in a step lists the recipe's ingredients; the mention shows in violet. On the recipe page it reads "courgettes (2)", recomputed for the chosen number of people. Variants: `@courgettes/50%` (50 % of the quantity), `@courgettes/3` (a third), `@parmesan=20g` (an exact quantity, unit optional). Rounding: pièce to the nearest half, g/cl/ml to the unit. Renaming an ingredient updates its mentions; deleting it leaves the word as plain text.
    - **Recipe page:** full page with the big photo, time, people, last time cooked, Ingrédients and Préparation side by side (two tabs on a phone). A "N pers." selector recomputes every quantity, mentions included. "Ajouter au menu" takes the selected number of people.
    - **Editing:** full page (two tabs on a phone: "Infos & ingrédients" and "Préparation"), Annuler / Enregistrer always visible.
-5. **Weekly summary (Bilan)** on the Menu page: a sentence from Kaddy, meals planned (10/14), different meals, leftovers, new recipes, the "Dans l'assiette" bar with its legend, ingredients to sort; next to it the "Ce soir" card.
+5. **Weekly summary (Bilan)** on the Menu page: a sentence from Kaddy, meals planned (10/14), different meals, leftovers, new recipes, the "Dans l'assiette" bar with its legend (without Fruits, decided 21/12/2026: most recipes are mains or starters, so it would always read 0 and « Un peu court en fruits »), ingredients to sort; next to it the "Ce soir" card.
 
 ## Capabilities and Constraints
 

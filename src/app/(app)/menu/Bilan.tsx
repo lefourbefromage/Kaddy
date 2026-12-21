@@ -19,7 +19,9 @@ export type BilanData = {
 };
 
 const LOW = 2; // a group under this many portions in a week of 4+ dishes is « un peu court »
-const SHORT_OF: Partial<Record<GroupId, string>> = { veg: "légumes", fruit: "fruits", pulses: "légumineuses", dairy: "laitiers" };
+const SHORT_OF: Partial<Record<GroupId, string>> = { veg: "légumes", pulses: "légumineuses", dairy: "laitiers" };
+// Most recipes are mains or starters, so fruit would always read 0: the Bilan leaves it out.
+const BILAN_GROUPS = GROUPS.filter((g) => g.id !== "fruit");
 
 function headline(d: BilanData): [string, string?] {
   if (d.filled === 0) return ["Le bilan se remplit au fil des repas."];
@@ -34,8 +36,8 @@ function headline(d: BilanData): [string, string?] {
 /** « Bilan de la semaine » + « Dans l'assiette » (Figma « Desktop · Menu », bottom left). */
 export function Bilan({ data }: { data: BilanData }) {
   const [a, b] = headline(data);
-  const portions = GROUPS.reduce((n, g) => n + data.groupCounts[g.id], 0);
-  const present = GROUPS.filter((g) => data.groupCounts[g.id] > 0);
+  const portions = BILAN_GROUPS.reduce((n, g) => n + data.groupCounts[g.id], 0);
+  const present = BILAN_GROUPS.filter((g) => data.groupCounts[g.id] > 0);
   return (
     <div className={styles.bilanWrap}>
     <section className={styles.bilan} aria-labelledby="bilan-titre">
@@ -89,7 +91,7 @@ export function Bilan({ data }: { data: BilanData }) {
           {!present.length && <span className={styles.plateBarEmpty} />}
         </div>
         <ul className={styles.plateLegend}>
-          {GROUPS.map((g) => {
+          {BILAN_GROUPS.map((g) => {
             const n = data.groupCounts[g.id];
             const low = data.dishes >= 4 && n < LOW && g.id in SHORT_OF;
             return (
