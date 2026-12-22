@@ -417,7 +417,7 @@
   }
 }
 
-/* « Recettes des autres foyers »: recipes shared by other households, below the carnet. */
+/* « Recettes des autres foyers »: recipes shared by other households, below the catalogue. */
 .shared {
   display: flex;
   flex-direction: column;

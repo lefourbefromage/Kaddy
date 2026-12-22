@@ -28,8 +28,8 @@ const SIDEBAR_KEY = "kaddy.sidebar";
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const state = useHousehold();
-  const name =
-    state.status === "signedIn" ? (state.household?.name ?? state.householdId) : "";
+  // Empty while the household loads (never its technical id).
+  const name = state.status === "signedIn" ? (state.household?.name ?? "") : "";
   const aisleOrder = state.status === "signedIn" ? (state.household?.aisleOrder ?? []) : [];
   const aislePreview = `${aisleOrder
     .slice(0, 3)
