@@ -14,8 +14,8 @@ import { fold } from "@/lib/normalize";
 import { GROUP_SHORT, groupDot, groupVars, recipeGroups } from "@/lib/plate";
 import { recipeArt } from "@/lib/recipeArt";
 import { cookedShort, timeLabel } from "@/lib/recipeLabels";
-import { RECIPE_TYPE_LABELS, findDuplicate, useRecipes, type Recipe, type RecipeType } from "@/lib/recipes";
-import { copySharedRecipe, useSharedRecipes, type SharedRecipe } from "@/lib/sharing";
+import { RECIPE_TYPE_LABELS, useRecipes, type Recipe, type RecipeType } from "@/lib/recipes";
+import { copySharedRecipe, useOthersRecipes, type SharedRecipe } from "@/lib/sharing";
 import { DESKTOP, useMediaQuery } from "@/lib/useMediaQuery";
 import { cookStats, useWeeks } from "@/lib/weeks";
 import styles from "./recettes.module.css";
@@ -113,22 +113,10 @@ export function RecipesScreen() {
   const [seed, setSeed] = useState(0);
   // « Mes recettes » / « Toutes »: Toutes adds the recipes other households share
   const [scope, setScope] = useState<"mes" | "toutes">("toutes");
-  const sharedAll = useSharedRecipes(householdId);
+  const othersOrNull = useOthersRecipes(householdId, recipes);
 
   const all = useMemo(() => recipes ?? [], [recipes]);
-  // Other households' recipes, minus those close to one already in the catalogue, once each.
-  const others = useMemo(() => {
-    const seen = new Set<string>();
-    return (sharedAll ?? [])
-      .filter((r) => {
-        if (findDuplicate(r.title, all, null, [])) return false;
-        const k = fold(r.title);
-        if (seen.has(k)) return false; // the same recipe shared by two households: once
-        seen.add(k);
-        return true;
-      })
-      .sort((a, b) => a.title.localeCompare(b.title, "fr", { sensitivity: "base" }));
-  }, [sharedAll, all]);
+  const others = useMemo(() => othersOrNull ?? [], [othersOrNull]);
   const withOthers = scope === "toutes" && others.length > 0;
   // A type chip shows only when the recipes in view have that type (or it is the one selected).
   const typesInView = new Set([...all, ...(withOthers ? others : [])].map((r) => r.type));
@@ -412,7 +400,8 @@ function SharedRecipes({ householdId, list, desktop }: { householdId: string; li
     setAdding(r.id);
     setFailed(false);
     try {
-      const id = await copySharedRecipe(householdId, r);
+      const { id, saved } = copySharedRecipe(householdId, r);
+      await saved;
       router.push(`/recettes/${id}`);
     } catch {
       setFailed(true);

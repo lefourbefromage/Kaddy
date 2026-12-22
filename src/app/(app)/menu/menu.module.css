@@ -112,6 +112,19 @@
   }
 }
 
+/* Shows or hides the recipes on the right: the sidebar's icon, mirrored */
+.panelToggle {
+  position: relative;
+}
+
+.panelToggle svg {
+  transform: scaleX(-1);
+}
+
+.panelToggle[aria-expanded="true"] {
+  background: var(--kd-fond-creux);
+}
+
 /* « Partager » (ShareMenuButton): the week leaves as a picture. A little menu card (white,
    ink edge, three dish lines in aisle colours) flies up out of the icon and fades; once copied
    or downloaded the icon becomes a violet tick that pops in, and the new label rises into
@@ -452,6 +465,7 @@
 }
 
 @media (hover: hover) {
+  .panelToggle:hover .viewTip,
   .viewOption:hover .viewTip {
     opacity: 1;
     transform: translate(-50%, 0);
@@ -459,9 +473,17 @@
   }
 }
 
+.panelToggle:focus-visible .viewTip,
 .viewOption:has(:focus-visible) .viewTip {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+
+/* the button is at the right edge of the page: its bubble opens to the left */
+.panelToggle .viewTip {
+  right: 0;
+  left: auto;
+  translate: 50% 0; /* cancels the centring of .viewTip */
 }
 
 /* One row per day: the day, then midi | soir side by side */
@@ -1342,7 +1364,7 @@ button.cardOpen:focus-visible::after {
   border-left: 1px solid var(--kd-filet);
 }
 
-/* Medium screens: the panel floats over the week as a drawer (MenuScreen PANEL_ROOM), so the 7 day
+/* Medium screens: the panel floats over the week as a drawer (MenuScreen PANEL_FLOATS), so the 7 day
    columns keep their width. A floating element: it takes the floating shadow. */
 .panelFloating {
   position: fixed;
@@ -1430,9 +1452,11 @@ button.cardOpen:focus-visible::after {
   color: var(--kd-encre-discrete);
 }
 
-.randomButton {
-  display: grid;
-  place-items: center;
+.filterButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--kd-space-4);
   flex: none;
   width: 52px;
   min-height: var(--kd-target);
@@ -1480,10 +1504,145 @@ button.cardOpen:focus-visible::after {
   background: var(--kd-fond-creux);
 }
 
-.chipGroup[aria-pressed="true"] {
-  border-color: var(--dot);
-  background: var(--fond);
-  color: var(--texte);
+/* « Toutes / Miennes / Partagées »: same track and white knob as the calendar / list switch */
+.sourceTabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  min-height: var(--kd-target);
+  padding: var(--kd-space-4);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-fond-creux);
+}
+
+.sourceTabs::before {
+  content: "";
+  position: absolute;
+  top: var(--kd-space-4);
+  bottom: var(--kd-space-4);
+  left: var(--kd-space-4);
+  width: calc((100% - 2 * var(--kd-space-4)) / 3);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-blanc);
+  box-shadow: var(--kd-ombre-legere);
+  transition: transform var(--kd-dur-enter) var(--kd-ease-in-out);
+}
+
+.sourceTabs:has(input[value="own"]:checked)::before {
+  transform: translateX(100%);
+}
+
+.sourceTabs:has(input[value="shared"]:checked)::before {
+  transform: translateX(200%);
+}
+
+.sourceTab {
+  position: relative;
+  display: flex;
+}
+
+.sourceTab input {
+  position: absolute;
+  inset: calc(-1 * var(--kd-space-4)) 0; /* the segment + the track's padding: a 44px hit area */
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.sourceTab span {
+  position: relative; /* above the knob */
+  flex: 1;
+  display: grid;
+  place-items: center;
+  border-radius: var(--kd-radius-pilule);
+  color: var(--kd-encre-douce);
+  font: var(--kd-texte-xs-fort);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.sourceTab input:checked + span {
+  color: var(--kd-encre);
+}
+
+.sourceTab input:focus-visible + span {
+  outline: var(--kd-focus);
+  outline-offset: 1px;
+}
+
+/* at least one filter is on */
+.filterButtonOn {
+  border-color: var(--kd-violet);
+  background: var(--kd-lavande);
+  color: var(--kd-violet);
+}
+
+/* inside the button: the scrolling panel would cut anything that sticks out, the focus ring too */
+.filterButton:focus-visible {
+  outline-offset: -2px;
+}
+
+.filterCount {
+  font: var(--kd-texte-xs-fort);
+}
+
+.filterMenu {
+  position: relative;
+  flex: none;
+}
+
+.filterPanel {
+  position: absolute;
+  top: calc(100% + var(--kd-space-4));
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  padding: var(--kd-space-8) 0;
+  border: 1px solid var(--kd-filet);
+  border-radius: var(--kd-radius-l);
+  background: var(--kd-blanc);
+  box-shadow: var(--kd-ombre-popover);
+}
+
+/* room for the open filters when the list under them is short (the panel and the sheet scroll) */
+.recipes:has(.filterPanel) {
+  min-height: 480px;
+}
+
+.filterOption {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-8);
+  min-height: var(--kd-target);
+  padding: 0 var(--kd-space-12);
+  font: var(--kd-texte-m);
+  cursor: pointer;
+}
+
+.filterOption input {
+  accent-color: var(--kd-violet);
+}
+
+.filterOption:hover {
+  background: var(--kd-fond-creux);
+}
+
+.filterApart,
+.filterClear {
+  border-top: 1px solid var(--kd-filet);
+}
+
+.filterClear {
+  min-height: var(--kd-target);
+  padding: 0 var(--kd-space-12);
+  border-width: 1px 0 0;
+  background: none;
+  color: var(--kd-violet);
+  font: var(--kd-texte-m-fort);
+  text-align: left;
+  cursor: pointer;
 }
 
 .recipesHint {
@@ -1616,6 +1775,55 @@ button.cardOpen:focus-visible::after {
   margin: 0;
   font: var(--kd-texte-xs);
   color: var(--kd-encre-discrete);
+}
+
+.recipesEmpty p {
+  margin: 0;
+}
+
+/* « Créer une recette » under « Ton catalogue est encore vide. » */
+.recipesCreate {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--kd-target);
+  color: var(--kd-violet);
+  font: var(--kd-texte-m-fort);
+}
+
+/* « Chili · Au menu et ajoutée à ton catalogue »: the ink toast of Mon Kaddy, without a button */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--kd-space-16) + 60px + var(--kd-space-12) + env(safe-area-inset-bottom)); /* above the phone's nav bar */
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  width: min(var(--kd-nav-mobile), calc(100% - 2 * var(--kd-space-16)));
+  padding: var(--kd-space-12) var(--kd-space-16);
+  border-radius: var(--kd-radius-m);
+  background: var(--kd-encre);
+  color: var(--kd-blanc);
+  font: var(--kd-texte-xs);
+  box-shadow: var(--kd-ombre-flottante);
+  transform: translateX(-50%);
+  animation: menu-toast var(--kd-dur-enter) var(--kd-ease-out);
+}
+
+.toast strong {
+  font: var(--kd-texte-m-fort);
+}
+
+@keyframes menu-toast {
+  from { opacity: 0; transform: translate(-50%, var(--kd-space-8)); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@media (min-width: 900px) {
+  .toast {
+    bottom: var(--kd-space-24);
+    width: auto;
+    max-width: calc(100% - 2 * var(--kd-space-32));
+  }
 }
 
 /* ================= Sheets and dialogs ================= */
@@ -2227,6 +2435,7 @@ button.cardOpen:focus-visible::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .toast,
   .slotMenu,
   .picker {
     animation: none;
@@ -2234,6 +2443,7 @@ button.cardOpen:focus-visible::after {
 
   .agendaCell,
   .lineupCell,
+  .sourceTabs::before,
   .viewSwitch::before,
   .viewIcon,
   .viewTip,
