@@ -343,7 +343,7 @@ export function RecipesScreen() {
       )}
 
       {recipes === null ? (
-        <LoadingCards label="Chargement du carnet…" />
+        <LoadingCards label="Chargement du catalogue…" />
       ) : list.length ? (
         <ul className={styles.grid}>
           {list.map((r) => {
@@ -379,7 +379,7 @@ export function RecipesScreen() {
         <div className={styles.empty}>
           {all.length === 0 ? (
             <>
-              <p className={styles.emptyTitle}>Ton carnet est encore vide.</p>
+              <p className={styles.emptyTitle}>Ton catalogue est encore vide.</p>
               <p>Ajoute ta première recette avec « Nouvelle recette ».</p>
             </>
           ) : (
@@ -398,7 +398,7 @@ export function RecipesScreen() {
 
 /**
  * « Recettes des autres foyers »: the recipes other households share (Réglages › Mon foyer), minus
- * those close to one already in the carnet. « Ajouter » copies one into the household and opens it.
+ * those close to one already in the catalogue. « Ajouter » copies one into the household and opens it.
  */
 function SharedRecipes({ householdId, list, desktop }: { householdId: string; list: SharedRecipe[]; desktop: boolean }) {
   const catalog = useCatalog();
@@ -427,7 +427,7 @@ function SharedRecipes({ householdId, list, desktop }: { householdId: string; li
           Recettes des autres foyers
           <span className={styles.titleCount}>{list.length}</span>
         </h2>
-        <p className={styles.sharedNote}>Partagées par d’autres foyers. Ajoute celles qui te plaisent à ton carnet.</p>
+        <p className={styles.sharedNote}>Partagées par d’autres foyers. Ajoute celles qui te plaisent à ton catalogue.</p>
       </div>
       {failed && (
         <p className={styles.sharedError} role="alert">
