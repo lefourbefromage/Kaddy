@@ -43,6 +43,13 @@ export const IconIngredients = (p: IconProps) => (
   </Icon>
 );
 
+/** Tableau de bord (admin): three columns on a baseline. */
+export const IconDashboard = (p: IconProps) => (
+  <Icon strokeWidth={2.2} {...p}>
+    <path d="M4 20h16M7 16v-4M12 16V5M17 16V9" />
+  </Icon>
+);
+
 export const IconSignOut = (p: IconProps) => (
   <Icon strokeWidth={2.2} {...p}>
     <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" />

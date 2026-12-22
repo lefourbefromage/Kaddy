@@ -1,0 +1,269 @@
+/* Tableau de bord (admin only, no Figma frame): DESIGN.md, « Tableau de bord ». */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-32);
+  color: var(--kd-encre);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--kd-space-16);
+}
+
+.title {
+  font: var(--kd-titre-m);
+  letter-spacing: var(--kd-tracking-titre);
+}
+
+.intro {
+  font: var(--kd-texte-m);
+  color: var(--kd-encre-douce);
+}
+
+.start {
+  align-self: flex-start;
+}
+
+.updated {
+  min-height: var(--kd-space-24);
+  padding-top: var(--kd-space-8);
+  font: var(--kd-mono-xs);
+  color: var(--kd-encre-douce);
+}
+
+.error {
+  padding: var(--kd-space-12) var(--kd-space-16);
+  border-radius: var(--kd-radius-m);
+  background: var(--kd-orange-doux);
+  color: var(--kd-orange-texte);
+  font: var(--kd-texte-m-fort);
+}
+
+/* ---- Totals ---- */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--kd-space-12);
+  margin: 0;
+}
+
+.tile,
+.chart {
+  border: 1px solid var(--kd-filet);
+  border-radius: var(--kd-radius-l);
+  background: var(--kd-blanc);
+  padding: var(--kd-space-16);
+}
+
+.tile dd {
+  margin: 0;
+}
+
+.tileLabel {
+  font: var(--kd-texte-m-fort);
+}
+
+.tile .tileValue {
+  margin: var(--kd-space-8) 0 var(--kd-space-4);
+  font: var(--kd-chiffre);
+}
+
+.tileNote {
+  font: var(--kd-texte-xs);
+  color: var(--kd-encre-douce);
+}
+
+/* ---- Week by week ---- */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-16);
+}
+
+.sectionTitle {
+  font: var(--kd-titre-xs);
+  letter-spacing: var(--kd-tracking-titre);
+}
+
+.charts {
+  display: grid;
+  gap: var(--kd-space-12);
+}
+
+.chart {
+  margin: 0;
+  min-width: 0;
+}
+
+.chartHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-4);
+}
+
+.chartTitle {
+  font: var(--kd-texte-m-fort);
+}
+
+.readout {
+  display: flex;
+  align-items: baseline;
+  gap: var(--kd-space-8);
+  font: var(--kd-texte-xs);
+  color: var(--kd-encre-douce);
+}
+
+.readout strong {
+  font: var(--kd-mono-xl);
+  color: var(--kd-encre);
+}
+
+.plot {
+  display: flex;
+  height: 120px;
+  margin-top: var(--kd-space-16);
+  border-bottom: 1px solid var(--kd-filet-fort);
+}
+
+/* the whole height of a week answers the pointer, not only its column */
+.slot {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.column {
+  width: calc(100% - var(--kd-space-4));
+  max-width: 24px;
+  min-height: var(--kd-space-4);
+  border-radius: var(--kd-radius-xs) var(--kd-radius-xs) 0 0;
+  background: var(--kd-violet-casquette);
+}
+
+.slot[data-shown] .column {
+  background: var(--kd-encre);
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  padding-top: var(--kd-space-8);
+  font: var(--kd-mono-xxs);
+  color: var(--kd-encre-douce);
+}
+
+.note {
+  padding-top: var(--kd-space-8);
+  font: var(--kd-texte-xs);
+  color: var(--kd-encre-douce);
+}
+
+.summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--kd-target);
+  color: var(--kd-violet);
+  font: var(--kd-texte-m-fort);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ---- Tables ---- */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--kd-texte-m);
+}
+
+.table th,
+.table td {
+  padding: var(--kd-space-12) var(--kd-space-8);
+  border-bottom: 1px solid var(--kd-filet);
+  text-align: right;
+}
+
+.table th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.table thead th {
+  font: var(--kd-texte-xs);
+  color: var(--kd-encre-douce);
+  vertical-align: bottom;
+}
+
+.table tbody th {
+  font: var(--kd-texte-m-fort);
+  overflow-wrap: anywhere;
+}
+
+.table td {
+  font: var(--kd-mono-s);
+}
+
+/* On a phone each household is a block: its name, then its four numbers with their label. */
+@media (max-width: 899px) {
+  .households thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .households,
+  .households tbody {
+    display: block;
+  }
+
+  .households tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--kd-space-4) var(--kd-space-16);
+    padding: var(--kd-space-16) 0;
+    border-bottom: 1px solid var(--kd-filet);
+  }
+
+  .households tbody th {
+    grid-column: 1 / -1;
+  }
+
+  .households tbody th,
+  .households td {
+    padding: 0;
+    border: 0;
+  }
+
+  .households td {
+    text-align: left;
+  }
+
+  .households td::before {
+    content: attr(data-label);
+    display: block;
+    font: var(--kd-texte-xs);
+    color: var(--kd-encre-douce);
+  }
+}
+
+@media (min-width: 900px) {
+  .title {
+    font: var(--kd-titre-l);
+    letter-spacing: var(--kd-tracking-titre);
+  }
+
+  .tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .charts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
