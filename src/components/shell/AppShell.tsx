@@ -18,7 +18,7 @@ import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useRecipes } from "@/lib/recipes";
 import { DAYS, getSlot, slotTitle, useWeeks, weekIdOf } from "@/lib/weeks";
 import { MOBILE_LINKS, NAV_LINKS, isActive, type NavLink } from "./nav";
-import { IconAisles, IconIngredients, IconSignOut } from "./icons";
+import { IconAisles, IconDashboard, IconIngredients, IconSignOut } from "./icons";
 import styles from "./shell.module.css";
 
 const AISLE_LABELS = new Map(aisles.map((a) => [a.id, a.label]));
@@ -197,6 +197,8 @@ function Tonight() {
 
 function HouseholdMenu({ pathname, name, compact }: { pathname: string; name: string; compact: boolean }) {
   const ref = useRef<HTMLDetailsElement>(null);
+  const state = useHousehold();
+  const isAdmin = state.status === "signedIn" && state.account.isAdmin;
 
   // A <details> menu stays open on its own: close it on navigation, outside click and Esc.
   useEffect(() => {
@@ -251,6 +253,12 @@ function HouseholdMenu({ pathname, name, compact }: { pathname: string; name: st
           <IconIngredients size={16} />
           Ingrédients
         </Link>
+        {isAdmin && (
+          <Link href="/admin" className={styles.householdItem}>
+            <IconDashboard size={16} />
+            Admin
+          </Link>
+        )}
         <button type="button" className={`${styles.householdItem} ${styles.householdSignOut}`} onClick={() => signOutAccount()}>
           <IconSignOut size={16} />
           Se déconnecter
@@ -364,6 +372,16 @@ function MobileTopBar({ name, aislePreview }: { name: string; aislePreview: stri
               </span>
               <Icon name="chevron_droite" size={18} />
             </Link>
+            {state.status === "signedIn" && state.account.isAdmin && (
+              <Link href="/admin" className={styles.sheetRow}>
+                <IconDashboard size={20} />
+                <span className={styles.sheetRowText}>
+                  Admin
+                  <span>Comptes, foyers, recettes</span>
+                </span>
+                <Icon name="chevron_droite" size={18} />
+              </Link>
+            )}
             <button type="button" className={styles.sheetRow} onClick={() => signOutAccount()}>
               <IconSignOut size={20} />
               <span className={styles.sheetRowText}>Se déconnecter</span>

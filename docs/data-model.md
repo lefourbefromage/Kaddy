@@ -31,6 +31,15 @@ Runtime: `package.json` pins Node 24 (`engines`) and `jwks-rsa` 3 (`overrides`).
 
 **Code format:** 8 characters from `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (no 0, O, 1, I, L), drawn with `crypto.randomInt`, stored without the dash, shown as `7Q4M-X2KP`. Typing is forgiving: lowercase, spaces and the dash are ignored.
 
+## Admin dashboard
+`GET /api/admin/stats` (`src/lib/server/stats.ts`) feeds `/admin`. It answers only to an account whose token has the claim `admin: true` (403 `notAdmin` otherwise), given with `node scripts/set-admin.mjs <email>` and taken back with `--remove`. The household routes keep that claim when they rewrite `households`. The Firestore rules ignore it: an admin reads no other household from the client.
+
+- **Sources:** Firebase Auth `listUsers` (creation, last token refresh = last visit, to the hour) and, with the Admin SDK, `households`, every `recipes` (`createdAt` only) and every `weeks` (`slots` only). Weeks are cut in the Europe/Paris time zone.
+- **Active accounts per day:** the app calls `POST /api/visites` when it is opened or comes back to the screen, once a day per device (`src/lib/useDailyVisit.ts`). In a transaction the server adds 1 to `dailyVisits/{day}` unless `users/{uid}/private/visits.lastDay` is already today, then overwrites that day: only the last day of an account is kept, never a list. No Firestore rule names `dailyVisits`: closed to clients by default. A visit from localhost counts too (same database).
+- **Cost:** one Firestore read per household, recipe, week and `dailyVisits` document at each opening (about 80 in December 2026; the free plan gives 50 000 a day). To be replaced by stored counters if it reaches a few thousand.
+- **Test households:** the ids listed in `src/lib/server/testHouseholds.ts` (KaddyTest) are left out of every number, with their accounts, recipes and menus, and their visits are not counted.
+- **Limits:** what was deleted (accounts, households, recipes) also leaves the past weeks. An imported recipe keeps its original `createdAt`.
+
 ## Account e-mails (Resend)
 Firebase's templates cannot be redesigned (only the password-reset body is editable, the email-link sign-in has no template at all), so Kaddy sends the three account e-mails itself, in its design (`design/emails/*.html`, built by `src/lib/server/emails.ts`; pictures in `public/email/*.png`).
 
@@ -68,6 +77,9 @@ users/{uid}                                  // one per account; read and partly
   installHintSeenAt: timestamp // the « Retrouve Kaddy simplement ! » sheet was shown, or Kaddy was opened from the home screen; missing = not yet
   createdAt, updatedAt: timestamp
 users/{uid}/private/limits                   // server only: code attempts { count, windowStart }
+users/{uid}/private/visits                   // server only: { lastDay: "2026-12-22" }, the last day counted in dailyVisits
+
+dailyVisits/{YYYY-MM-DD}                     // server only: { accounts: number }, accounts active that day (Europe/Paris), no uid
 
 sharedCatalogs/{householdId}                 // the household's recipe sharing (off by default); deleted with the household
   sharedAt: timestamp          // last time the option was changed
