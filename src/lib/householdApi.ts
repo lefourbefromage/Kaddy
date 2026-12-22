@@ -1,4 +1,5 @@
 import { auth } from "./firebase";
+import type { AdminStats } from "./adminTypes";
 import type {
   CreatedHousehold,
   FoyerErrorCode,
@@ -51,6 +52,12 @@ export const renewCode = (householdId: string) =>
 
 export const removeMember = (householdId: string, uid: string) =>
   call<{ ok: true }>("DELETE", `/api/foyers/${encodeURIComponent(householdId)}/membres/${encodeURIComponent(uid)}`);
+
+/** The admin dashboard's numbers (refused without the `admin` claim). */
+export const fetchAdminStats = () => call<AdminStats>("GET", "/api/admin/stats");
+
+/** Counts the account among today's active ones (src/lib/useDailyVisit.ts). */
+export const sendVisit = () => call<{ ok: true }>("POST", "/api/visites");
 
 /** The invitation link: opens Kaddy with the code filled in (/rejoindre sends each case to the right screen). */
 export const inviteLink = (code: string) => `${window.location.origin}/rejoindre?code=${code}`;

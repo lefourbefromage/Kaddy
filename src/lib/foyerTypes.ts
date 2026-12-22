@@ -9,6 +9,7 @@ export type FoyerErrorCode =
   | "tooMany" // 10 failed codes in an hour
   | "notMember"
   | "notOwner"
+  | "notAdmin" // GET /api/admin/stats without the `admin` claim
   | "network"
   | "unknown";
 

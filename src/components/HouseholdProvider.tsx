@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { onIdTokenChanged, type User } from "firebase/auth";
 import { doc, onSnapshot, type Timestamp } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
+import { useDailyVisit } from "@/lib/useDailyVisit";
 
 export type Household = {
   name: string;
@@ -25,6 +26,8 @@ export type Account = {
   firstName: string;
   email: string;
   emailVerified: boolean;
+  /** The `admin` claim: shows the link to /admin (the server checks it again). */
+  isAdmin: boolean;
 };
 
 type HouseholdState =
@@ -52,11 +55,12 @@ function recall(uid: string) {
   }
 }
 
-const accountOf = (user: User): Account => ({
+const accountOf = (user: User, isAdmin: boolean): Account => ({
   uid: user.uid,
   firstName: user.displayName ?? "",
   email: user.email ?? "",
   emailVerified: user.emailVerified,
+  isAdmin,
 });
 
 /**
@@ -72,6 +76,8 @@ export function HouseholdProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<HouseholdState>({ status: "loading" });
   const householdId = state.status === "signedIn" ? state.householdId : null;
 
+  useDailyVisit("account" in state ? state.account.uid : null);
+
   // Who is signed in, and in which household.
   useEffect(
     () =>
@@ -81,16 +87,18 @@ export function HouseholdProvider({ children }: { children: ReactNode }) {
           return;
         }
         let hid: string | null;
+        let isAdmin = false;
         try {
           const { claims } = await user.getIdTokenResult();
           hid = householdFromClaims(claims);
+          isAdmin = claims.admin === true;
           remember(user.uid, hid);
         } catch {
           // Offline with an expired token (it lasts an hour): keep the last known household,
           // Firestore serves its cache meanwhile.
           hid = recall(user.uid);
         }
-        const account = accountOf(user);
+        const account = accountOf(user, isAdmin);
         if (!hid) {
           setState({ status: "noHousehold", account });
           return;
