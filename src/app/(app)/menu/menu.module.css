@@ -519,7 +519,7 @@
   background: var(--kd-brume);
 }
 
-/* the dishes stack on the left, the foot of the meal (Repas cuisiné · Ajouter un plat) on their right */
+/* the dishes stack on the left, the foot of the meal (Ajouter un plat) on their right */
 .lineupCell > .cell {
   flex: 1;
   display: grid;
@@ -561,7 +561,7 @@
   padding: 0 var(--kd-space-12);
 }
 
-/* beside the dishes, the two foot buttons keep their icon only (the name is their tooltip and label) */
+/* beside the dishes, « Ajouter un plat » keeps its icon only (the name is its tooltip and label) */
 .lineupCell .cell:not(.cellEmpty) .addFoot {
   flex: none;
   width: var(--kd-target);
@@ -570,10 +570,6 @@
 
 .lineupCell .cell:not(.cellEmpty) .addFoot > span {
   display: none;
-}
-
-.lineupCell .addFoot + .addFoot {
-  border-top: 0;
 }
 
 /* the bar sits inside its dish, on the right, so it never covers the meal above */
@@ -706,7 +702,7 @@
   margin: calc(var(--kd-space-4) - var(--kd-space-12)) calc(var(--kd-space-4) - var(--kd-space-12)) 0;
   aspect-ratio: 6 / 5;
   overflow: hidden;
-  border-radius: var(--kd-radius-s);
+  border-radius: calc(var(--kd-radius-m) - 1px - var(--kd-space-4)); /* the card's, less its border and the 4px frame */
   background: var(--kd-fond-creux);
 }
 
@@ -837,8 +833,7 @@ button.cardOpen:focus-visible::after {
   border-radius: 50%;
 }
 
-/* Foot of a meal, empty or not: « ✓ Repas cuisiné » (today and before) and « + Ajouter un plat »
-   (today and after), a quiet full-width row under a 1px rule, pushed to the bottom of the agenda
+/* Foot of a meal, empty or not: « + Ajouter un plat » (today and after), a quiet full-width row under a 1px rule, pushed to the bottom of the agenda
    cell; on the phone it closes the meal's stack of cards */
 .footRow {
   display: flex;
@@ -869,16 +864,6 @@ button.cardOpen:focus-visible::after {
   color: var(--kd-violet);
 }
 
-/* a meal still to tick: the action stands out */
-.cookedFoot {
-  color: var(--kd-violet);
-}
-
-/* « Repas cuisiné » above « Ajouter un plat »: the same 1px rule between them */
-.addFoot + .addFoot {
-  border-top: 1px solid var(--kd-filet);
-}
-
 .addFoot > span {
   white-space: nowrap;
 }
@@ -905,7 +890,7 @@ button.cardOpen:focus-visible::after {
 }
 
 @media (hover: hover) {
-  /* the foot of a meal (its rule and both buttons) shows on hover or keyboard focus only */
+  /* the foot of a meal (its rule and its button) shows on hover or keyboard focus only */
   .agendaCell .footRow,
   .lineupCell .footRow {
     border-top-color: transparent;
@@ -936,22 +921,107 @@ button.cardOpen:focus-visible::after {
   }
 }
 
-/* Floating bar over a meal: Valider · Recette · « … » */
+/* Bar of a dish: Valider (or Déplacer, on a day to come) · Recette · « … » (list view: inside its card, on the right) */
 .actionBar {
+  --bar-radius: var(--kd-radius-s); /* its buttons follow: less its border and padding */
   position: absolute;
-  bottom: calc(100% - var(--kd-space-4)); /* just above its dish card, never over its name */
   right: var(--kd-space-4);
   z-index: 3;
   display: flex;
   gap: var(--kd-space-2);
   padding: var(--kd-space-2);
   border: 1px solid var(--kd-filet);
-  border-radius: var(--kd-radius-pilule);
+  border-radius: var(--bar-radius);
   background: var(--kd-blanc);
   box-shadow: var(--kd-ombre-popover);
 }
 
+/* Calendar: as wide as the card, its buttons share the width. A dish without photo: the card
+   itself grows downwards, over what follows. The outline is the card's own border, never a second
+   box beside it: two borders fall a pixel apart on a zoomed or 125 % screen */
+.agendaCell .card {
+  --bar-height: calc(var(--kd-bouton-s) + 2 * var(--kd-space-2) + 1px);
+}
+
+.agendaCell .actionBar {
+  --bar-radius: var(--kd-radius-m); /* the foot of the card */
+  top: 100%;
+  right: 0;
+  left: 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* with a photo: on top of it, in the same frame (4px inset, the photo's radius) */
+.agendaCell .cardWithPhoto > .actionBar {
+  --bar-radius: calc(var(--kd-radius-m) - 1px - var(--kd-space-4));
+  top: var(--kd-space-4);
+  right: var(--kd-space-4);
+  left: var(--kd-space-4);
+  border-width: 1px;
+  border-radius: var(--bar-radius);
+  background: var(--kd-blanc);
+  box-shadow: var(--kd-ombre-popover);
+}
+
+.agendaCell .actionBar > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.agendaCell .actionButton,
+.agendaCell .moreButton {
+  width: 100%;
+}
+
+/* side by side, a hit area must not spill over the next button */
+.agendaCell .actionBar button::after {
+  width: 100%;
+}
+
+/* narrow day column (recipes panel open): two comfortable buttons rather than three slivers, the
+   dish's name opens its recipe anyway */
+@container meal (max-width: 119px) {
+  .agendaCell .actionBar .barRecipe {
+    display: none;
+  }
+}
+
+/* no hover, the bars stay visible: without photo, in the card rather than over the next one */
+@media (hover: none) {
+  .agendaCell .card:not(.cardWithPhoto) > .actionBar {
+    position: static;
+    align-self: stretch;
+  }
+}
+
 @media (hover: hover) {
+  /* the card grows by its bar; the negative margin keeps the dishes below where they are */
+  .agendaCell .card:not(.cardWithPhoto):is(:hover, :has(:focus-visible), :has([aria-expanded="true"])) {
+    z-index: 3;
+    margin-bottom: calc(-1 * var(--bar-height));
+    box-shadow: var(--kd-ombre-popover);
+  }
+
+  .agendaCell .card:not(.cardWithPhoto):is(:hover, :has(:focus-visible), :has([aria-expanded="true"]))::after {
+    content: "";
+    flex: none;
+    height: var(--bar-height);
+    margin-top: calc(-1 * var(--kd-space-8)); /* the card's gap */
+  }
+
+  .agendaCell .card:not(.cardWithPhoto):is(:hover, :has(:focus-visible), :has([aria-expanded="true"])) > .actionBar {
+    top: auto;
+    bottom: 0;
+  }
+
+  /* its open « … » menu stays above a neighbour hovered meanwhile */
+  .agendaCell .card:not(.cardWithPhoto):has([aria-expanded="true"]) {
+    z-index: 20;
+  }
+
   .actionBar {
     opacity: 0;
     pointer-events: none;
@@ -975,7 +1045,7 @@ button.cardOpen:focus-visible::after {
   height: var(--kd-bouton-s);
   padding: 0;
   border: 0;
-  border-radius: var(--kd-radius-pilule);
+  border-radius: calc(var(--bar-radius, var(--kd-radius-m)) - 1px - var(--kd-space-2));
   background: transparent;
   color: var(--kd-encre-douce);
   cursor: pointer;
@@ -1029,18 +1099,8 @@ button.cardOpen:focus-visible::after {
   padding: var(--kd-space-4) var(--kd-space-12) var(--kd-space-8);
 }
 
-.peopleText {
-  display: flex;
-  flex-direction: column;
-}
-
 .peopleTitle {
   font: var(--kd-texte-m);
-}
-
-.peopleSub {
-  font: var(--kd-mono-xxs);
-  color: var(--kd-encre-discrete);
 }
 
 .stepper {
