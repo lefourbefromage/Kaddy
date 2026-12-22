@@ -244,7 +244,13 @@ function isMember(hid) {
 - `households/{hid}`: read by a member. Updated by a member only for `name`, `aisleOrder`, `defaultServings`, `allergens`, `customAllergens` (lists of 20 at most) and `updatedAt`. Created and deleted only by the server.
 - `households/{hid}/members/*`: read by a member, written only by the server.
 - Every other document under `households/{hid}` (recipes, weeks, checks, extras, ingredients, recipePhotos): read and written by a member.
-- The rules are tested on the emulator with `@firebase/rules-unit-testing` before each deploy (`npm run deploy:rules`).
+
+### Testing the rules
+`npm run test:rules` runs `tests/firestore.rules.test.mjs` (`@firebase/rules-unit-testing`, Node's test runner) on the Firestore emulator. Run it after every change to `firestore.rules` and before `npm run deploy:rules`: nothing runs it automatically.
+
+- **Needs Java 25 or later** on the PATH (`java -version`), for the emulator. The first run also downloads the Firebase CLI (version pinned in the script, through `npx`, not a project dependency) and the emulator.
+- **Never touches the real project:** the project id is `demo-kaddy`, and the Firebase CLI keeps `demo-` projects on the emulator. No `.env.local` or service account is read. The emulator listens on 127.0.0.1:8080 (`firebase.json`).
+- **Covers**, allowed and denied: isolation between households, the server-only documents, the fields a member may update on `households/{hid}`, `users/{uid}`, `catalog`, and recipe sharing. A new rule or a new collection comes with its tests.
 
 ## Account security (Firebase console and Google Cloud, free)
 - **Email enumeration protection** on (Authentication › Settings): sign-in errors stay « E-mail ou mot de passe incorrect » and « Mot de passe oublié » answers the same for every address.
