@@ -7,6 +7,9 @@ service-account*.json
 next-env.d.ts
 *.tsbuildinfo
 
+# Firestore emulator logs (npm run test:rules)
+*-debug.log
+
 # Recipe photos made for scripts/add-recipe.mjs (stored in Firestore, not in git)
 data/recipes/photos/
 
