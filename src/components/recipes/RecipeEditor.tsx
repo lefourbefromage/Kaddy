@@ -57,9 +57,9 @@ const UNIT_HINTS: Record<Unit, string> = {
   cm: "centimètres",
   pincée: "pincée",
   pièce: "à l’unité",
-  boîte: "conserve moyenne, environ 400 g",
-  "petite boîte": "conserve d’environ 200 g",
-  "grosse boîte": "conserve d’environ 800 g",
+  boîte: "conserve moyenne, environ 265 g égoutté",
+  "petite boîte": "petite conserve, environ 130 g égoutté",
+  "grosse boîte": "grosse conserve, environ 530 g égoutté",
 };
 
 // Local keys for the editable rows, groups and steps (React keys only, never stored).

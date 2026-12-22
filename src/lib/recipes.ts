@@ -19,7 +19,7 @@ import type { GroupId } from "./foodGroups";
 export const UNITS = ["g", "cl", "ml", "càc", "càs", "cm", "pincée", "pièce", "boîte", "petite boîte", "grosse boîte"] as const;
 export type Unit = (typeof UNITS)[number];
 
-/** The cans: « boîte » is the medium one (~400 g), the norm; the small (~200 g) and big (~800 g) count from it. */
+/** The cans: « boîte » is the medium one (~265 g drained), the norm; the small (~130 g) and big (~530 g) count from it. */
 export const CAN_UNITS = ["petite boîte", "boîte", "grosse boîte"] as const satisfies readonly Unit[];
 export const isCan = (unit: Unit | null): unit is (typeof CAN_UNITS)[number] =>
   (CAN_UNITS as readonly (Unit | null)[]).includes(unit);
