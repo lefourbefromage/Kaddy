@@ -1737,6 +1737,7 @@ button.cardOpen:focus-visible::after {
 
 .bilan {
   display: grid;
+  height: 100%; /* as tall as « Ce soir » beside it */
   gap: var(--kd-space-24);
   padding: var(--kd-space-24);
   border: 1px solid var(--kd-filet);
@@ -1884,11 +1885,9 @@ button.cardOpen:focus-visible::after {
 }
 
 .ceSoir {
-  position: relative;
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--kd-space-16);
+  flex-direction: column;
+  gap: var(--kd-space-12);
   overflow: hidden;
   min-height: 240px;
   padding: var(--kd-space-24);
@@ -1896,21 +1895,41 @@ button.cardOpen:focus-visible::after {
   background: var(--kd-brume);
 }
 
-.ceSoirText {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--kd-space-12);
-  align-self: stretch;
-  justify-content: flex-start;
-}
-
+/* over the whole width of the card, the picture sits under it */
 .ceSoirTitle {
+  display: -webkit-box;
+  flex: none;
   margin: 0;
+  padding-bottom: 0.1em; /* the clamp would cut the g and p of the last line */
+  overflow: hidden;
   font: var(--kd-titre-m);
   letter-spacing: var(--kd-tracking-titre);
+  overflow-wrap: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.ceSoirLong {
+  font: var(--kd-titre-xs);
+}
+
+.ceSoirRow {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--kd-space-16);
+}
+
+.ceSoirText {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: stretch;
+  gap: var(--kd-space-12);
+  min-width: min-content; /* the button, on a narrow card */
+  max-width: 60%;
 }
 
 .ceSoirTags {
@@ -1935,10 +1954,10 @@ button.cardOpen:focus-visible::after {
 }
 
 .ceSoirArt {
+  flex: 0 1 270px;
   width: 46%;
-  max-width: 270px;
+  min-width: 0;
   height: auto;
-  flex: none;
   align-self: flex-end;
   margin: 0 calc(-1 * var(--kd-space-8)) calc(-1 * var(--kd-space-8)) 0;
 }

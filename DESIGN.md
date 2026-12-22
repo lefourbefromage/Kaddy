@@ -264,7 +264,7 @@ All three are loaded by `next/font/google` in `src/app/fonts.ts` and exposed as 
 ### Hierarchy
 - **Titre XL** 44px: sign-in.
 - **Titre L** 40px: desktop page title (« Menu », « Recettes », « Mon Kaddy »).
-- **Titre M** 34px: mobile page title, « Ce soir » card.
+- **Titre M** 34px: mobile page title, « Ce soir » card (short name).
 - **Titre S** 28px: recipe title on mobile, dialog titles.
 - **Titre XS** 22px: section titles, the Bilan sentence.
 - **Titre rayon** 18px: aisle header. **Titre groupe** 16px: ingredient group, compact sticky title.
