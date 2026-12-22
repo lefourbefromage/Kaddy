@@ -8,10 +8,12 @@ import { useKaddy } from "@/components/KaddyProvider";
 import { knownAisle } from "@/lib/aisles";
 import { Icon } from "@/components/icons/Icon";
 import { ListIcon } from "@/components/icons/ListIcon";
+import { SidebarToggleIcon } from "@/components/icons/SidebarToggleIcon";
 import { useCatalog } from "@/lib/catalog";
 import { GROUPS, type GroupId } from "@/lib/foodGroups";
 import { recipeArt } from "@/lib/recipeArt";
 import { DEFAULT_SERVINGS, useRecipes, type Recipe } from "@/lib/recipes";
+import { copySharedRecipe, useOthersRecipes } from "@/lib/sharing";
 import { DESKTOP, useMediaQuery } from "@/lib/useMediaQuery";
 import {
   ALL_SLOTS,
@@ -74,9 +76,8 @@ const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const PANEL_KEY = "kaddy.menu.recettes";
 const VIEW_KEY = "kaddy.menu.vue";
 type MenuView = "calendrier" | "liste";
-/** Width of the Menu below which the Recettes panel floats over the week instead of narrowing it:
- *  room for 7 day columns of 100px + the meal labels (744px), the gap and the 240px panel. */
-const PANEL_ROOM = 1008;
+/** Up to this window width the Recettes panel floats over the week instead of narrowing it. */
+const PANEL_FLOATS = "(max-width: 1400px)";
 
 export function MenuScreen() {
   const householdId = useHouseholdId();
@@ -84,6 +85,7 @@ export function MenuScreen() {
   const household = useHousehold();
   const defaultServings = (household.status === "signedIn" && household.household?.defaultServings) || DEFAULT_SERVINGS;
   const recipes = useRecipes(householdId);
+  const others = useOthersRecipes(householdId, recipes);
   const weeks = useWeeks(householdId);
   const catalog = useCatalog();
   const kaddy = useKaddy();
@@ -97,8 +99,7 @@ export function MenuScreen() {
   // Desktop: the week as a calendar (7 day columns) or as a list (one row per day, midi | soir)
   const [view, setView] = useState<MenuView>("calendrier");
   // Medium screens: the panel is a drawer over the week, opened on demand, hidden while a recipe is dragged out of it
-  const screenRef = useRef<HTMLDivElement>(null);
-  const [roomy, setRoomy] = useState(true);
+  const roomy = !useMediaQuery(PANEL_FLOATS);
   const [drawer, setDrawer] = useState(false);
   const [draggingOut, setDraggingOut] = useState(false);
   const [picker, setPicker] = useState<string | null>(null); // desktop: slotKey of the open « Ajouter »
@@ -107,19 +108,19 @@ export function MenuScreen() {
   // « Déplacer… »: one dish of a meal (a leftover too)
   const [moving, setMoving] = useState<{ ref: SlotRef; index: number } | null>(null);
   const [announce, setAnnounce] = useState("");
+  // « Chili ajouté à ton catalogue »: a recipe of another household was just copied
+  const [copied, setCopied] = useState<{ text: string; sub: string } | null>(null);
+  useEffect(() => {
+    if (!copied) return;
+    const t = window.setTimeout(() => setCopied(null), 5000);
+    return () => clearTimeout(t);
+  }, [copied]);
 
   useEffect(() => {
-    // Restores the « Recettes » panel as it was left (open by default).
+    // Restores the recipes panel as it was left (open by default).
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (localStorage.getItem(PANEL_KEY) === "0") setPanelOpen(false);
     if (localStorage.getItem(VIEW_KEY) === "liste") setView("liste");
-  }, []);
-  useEffect(() => {
-    const el = screenRef.current;
-    if (!el) return;
-    const observer = new ResizeObserver(([entry]) => setRoomy(entry.contentRect.width >= PANEL_ROOM));
-    observer.observe(el);
-    return () => observer.disconnect();
   }, []);
   useEffect(() => {
     if (!drawer) return;
@@ -153,9 +154,11 @@ export function MenuScreen() {
   };
   const inlinePanel = desktop && roomy && panelOpen;
   const floatingPanel = desktop && !roomy && drawer;
+  const panelShown = roomy ? panelOpen : drawer;
 
   const recipesById = useMemo(() => new Map((recipes ?? []).map((r) => [r.id, r])), [recipes]);
   const groups = useMemo(() => recipeGroups(recipes, catalog), [recipes, catalog]);
+  const panelGroups = useMemo(() => new Map([...recipeGroups(others, catalog), ...groups]), [others, catalog, groups]);
   const allergenPrefs = useAllergenPrefs();
   const allergens = useMemo(
     () => new Map((recipes ?? []).map((r) => [r.id, allergensIn(r.ingredients.map((i) => i.name), allergenPrefs)])),
@@ -174,10 +177,25 @@ export function MenuScreen() {
   const say = (text: string) => setAnnounce(text);
 
   // ---- Writes ----
+  /** A shared recipe not in the catalogue yet, by its id. */
+  const sharedOf = (id: string | null) => (id && !recipesById.has(id) ? others?.find((r) => r.id === id) : undefined);
   const addTo = (ref: SlotRef, dish: Dish, wk = weekId) => {
+    // A meal only points at the household's own recipes: another household's is copied first.
+    const shared = "recipeId" in dish ? sharedOf(dish.recipeId) : undefined;
+    if (shared) {
+      const { id, saved } = copySharedRecipe(householdId, shared);
+      setCopied({ text: shared.title, sub: "Au menu et ajoutée à ton catalogue" });
+      saved.catch((e) => {
+        console.error("copySharedRecipe", e);
+        const sub = `« ${shared.title} » n’a pas été ajoutée. Réessaie dans un instant.`;
+        setCopied({ text: "Ça n’a pas abouti", sub });
+        say(sub);
+      });
+      dish = { recipeId: id };
+    }
     addDish(householdId, wk, weeks?.get(wk), ref, dish);
-    const name = "name" in dish ? dish.name : (titleOf(dishRecipeId(dish)!) ?? "");
-    say(`${name} ajouté : ${DAY_LABELS[ref.day]} ${ref.meal === "lunch" ? "midi" : "soir"}`);
+    const name = shared?.title ?? ("name" in dish ? dish.name : (titleOf(dishRecipeId(dish)!) ?? ""));
+    say(`${name} ajouté : ${DAY_LABELS[ref.day]} ${ref.meal === "lunch" ? "midi" : "soir"}${shared ? ", et à ton catalogue" : ""}`);
   };
   // a leftover joins the meal like a dish (a leftover and a dessert)
   const addLeftover = (ref: SlotRef, s: LeftoverSource) => {
@@ -448,7 +466,7 @@ export function MenuScreen() {
   const panel = (
         <aside
           className={`${styles.panel} ${floatingPanel ? styles.panelFloating : ""} ${floatingPanel && draggingOut ? styles.panelDragging : ""}`}
-          aria-label="Recettes"
+          aria-label="Recettes à ajouter"
           onDragStartCapture={floatingPanel ? () => setDraggingOut(true) : undefined}
         >
           {floatingPanel && (
@@ -458,8 +476,9 @@ export function MenuScreen() {
           )}
           <RecipesPanel
             mode="panel"
-            recipes={recipes ?? []}
-            groups={groups}
+            recipes={recipes}
+            others={others}
+            groups={panelGroups}
             stats={stats}
             artOf={artOf}
             onPick={(r) => setPlacing({ recipeId: r.id })}
@@ -470,7 +489,7 @@ export function MenuScreen() {
   const chooseRef = choose?.ref ?? null;
 
   return (
-    <div ref={screenRef} className={`${styles.screen} ${inlinePanel ? styles.withPanel : ""}`}>
+    <div className={`${styles.screen} ${inlinePanel ? styles.withPanel : ""}`}>
       <div className={styles.main}>
         <header className={styles.header}>
           <div className={styles.titleBlock}>
@@ -484,9 +503,17 @@ export function MenuScreen() {
               {weekNav}
               {viewSwitch}
               {share}
-              <button type="button" className={styles.toolButton} aria-pressed={roomy ? panelOpen : drawer} onClick={togglePanel}>
-                <Icon name="recettes" size={18} />
-                Recettes
+              <button
+                type="button"
+                className={`${styles.roundButton} ${styles.panelToggle}`}
+                aria-label={panelShown ? "Masquer les recettes" : "Afficher les recettes"}
+                aria-expanded={panelShown}
+                onClick={togglePanel}
+              >
+                <SidebarToggleIcon />
+                <span className={styles.viewTip} aria-hidden="true">
+                  {panelShown ? "Masquer les recettes" : "Afficher les recettes"}
+                </span>
               </button>
             </div>
           )}
@@ -659,12 +686,21 @@ export function MenuScreen() {
         {announce}
       </span>
 
+      {copied && (
+        // read out by the status above
+        <div className={styles.toast} aria-hidden="true">
+          <strong>{copied.text}</strong>
+          <span>{copied.sub}</span>
+        </div>
+      )}
+
       {choose && (
         <ChooseSheet etiquette={chooseRef ? slotEtiquette(weekId, chooseRef) : "Ajouter au menu"} onClose={() => setChoose(null)}>
           <RecipesPanel
             mode="sheet"
-            recipes={recipes ?? []}
-            groups={groups}
+            recipes={recipes}
+            others={others}
+            groups={panelGroups}
             stats={stats}
             artOf={artOf}
             onPick={(r) => {
@@ -734,7 +770,7 @@ export function MenuScreen() {
 
       {placing && (
         <SlotPicker
-          etiquette={"name" in placing ? placing.name : (titleOf(dishRecipeId(placing)!) ?? "")}
+          etiquette={"name" in placing ? placing.name : (titleOf(dishRecipeId(placing)!) ?? sharedOf(dishRecipeId(placing))?.title ?? "")}
           title="Pour quel repas ?"
           weekId={weekId}
           describe={(ref) => {

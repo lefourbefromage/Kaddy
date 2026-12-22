@@ -519,10 +519,17 @@
   flex-direction: column;
   width: 248px;
   padding: var(--kd-space-8) 0;
+  scroll-margin: var(--kd-space-8);
   border: 1px solid var(--kd-filet);
   border-radius: var(--kd-radius-l);
   background: var(--kd-blanc);
   box-shadow: var(--kd-ombre-popover);
+}
+
+/* no room under the row (ItemRow) */
+.rowMenu[data-up] {
+  top: auto;
+  bottom: calc(100% - var(--kd-space-4));
 }
 
 .rowMenuItem {
@@ -1007,6 +1014,11 @@
   font: var(--kd-titre-groupe);
 }
 
+/* Sunday: the only day left, no ‹ › */
+.dayTitle:only-child {
+  margin-inline: auto;
+}
+
 .daySub {
   font: var(--kd-mono-xxs);
   color: var(--kd-encre-douce);
@@ -1078,7 +1090,7 @@
   justify-content: center;
 }
 
-/* 7 dots side by side: 32 × 44 each, touching (‹ › do the same job at full size) */
+/* one dot per day left, side by side: 32 × 44 each, touching (‹ › do the same job at full size) */
 .pagerDot {
   position: relative;
   width: 32px;
@@ -1107,14 +1119,16 @@
   background: var(--kd-violet);
 }
 
+/* « Au menu » sheet: padded like the « Ajouter un produit » one */
 .sheetBody {
   position: relative;
+  padding: var(--kd-space-8) var(--kd-space-16) var(--kd-space-24);
 }
 
 .sheetClose {
   position: absolute;
-  top: 0;
-  right: 0;
+  top: var(--kd-space-8);
+  right: var(--kd-space-16);
   z-index: 1;
   display: grid;
   place-items: center;
@@ -1525,7 +1539,7 @@
   }
 
   .aisle {
-    overflow: visible; /* the row « … » menu opens below its row */
+    overflow: visible; /* the row « … » menu passes its row, below or above */
     margin-bottom: var(--kd-space-24);
     border: 0;
     border-radius: 0;

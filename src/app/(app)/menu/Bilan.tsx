@@ -120,6 +120,9 @@ export function Bilan({ data }: { data: BilanData }) {
   );
 }
 
+/** Over this many characters, tonight's meal is written smaller. */
+const LONG_TITLE = 24;
+
 /** « Ce soir »: tonight's meal, its groups and its recipe (Figma « Desktop · Menu », bottom right). */
 export function CeSoir({
   title,
@@ -134,40 +137,44 @@ export function CeSoir({
 }) {
   return (
     <section className={styles.ceSoir} aria-labelledby="ce-soir-titre">
-      <div className={styles.ceSoirText}>
-        <h2 id="ce-soir-titre" className={styles.etiquette}>
-          Ce soir
-        </h2>
-        <p className={styles.ceSoirTitle}>{title ?? "Rien de prévu"}</p>
-        {groups.length > 0 && (
-          <ul className={styles.ceSoirTags} aria-label="Dans l’assiette">
-            {groups.map((g) => (
-              <li key={g} style={groupVars(g)}>
-                {GROUP_SHORT[g].toLowerCase()}
-              </li>
-            ))}
-          </ul>
-        )}
-        {title ? (
-          onRecipe && (
-            <Bouton variante="primaire" icone="recettes" onClick={onRecipe} className={styles.ceSoirAction}>
-              Voir la recette
+      <h2 id="ce-soir-titre" className={styles.etiquette}>
+        Ce soir
+      </h2>
+      <p className={`${styles.ceSoirTitle} ${title && title.length > LONG_TITLE ? styles.ceSoirLong : ""}`} title={title ?? undefined}>
+        {title ?? "Rien de prévu"}
+      </p>
+      <div className={styles.ceSoirRow}>
+        <div className={styles.ceSoirText}>
+          {groups.length > 0 && (
+            <ul className={styles.ceSoirTags} aria-label="Dans l’assiette">
+              {groups.map((g) => (
+                <li key={g} style={groupVars(g)}>
+                  {GROUP_SHORT[g].toLowerCase()}
+                </li>
+              ))}
+            </ul>
+          )}
+          {title ? (
+            onRecipe && (
+              <Bouton variante="primaire" icone="recettes" onClick={onRecipe} className={styles.ceSoirAction}>
+                Voir la recette
+              </Bouton>
+            )
+          ) : (
+            <Bouton variante="doux" icone="ajouter" onClick={onAdd} className={styles.ceSoirAction}>
+              Choisir le repas
             </Bouton>
-          )
-        ) : (
-          <Bouton variante="doux" icone="ajouter" onClick={onAdd} className={styles.ceSoirAction}>
-            Choisir le repas
-          </Bouton>
-        )}
+          )}
+        </div>
+        <Image
+          src="/illustrations/connexion-cuisiner.webp"
+          alt=""
+          width={420}
+          height={280}
+          className={styles.ceSoirArt}
+          sizes="(min-width: 900px) 260px, 50vw"
+        />
       </div>
-      <Image
-        src="/illustrations/connexion-cuisiner.webp"
-        alt=""
-        width={420}
-        height={280}
-        className={styles.ceSoirArt}
-        sizes="(min-width: 900px) 260px, 50vw"
-      />
     </section>
   );
 }
