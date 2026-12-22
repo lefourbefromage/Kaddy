@@ -10,6 +10,7 @@ import { RecipeImage } from "@/components/recipes/RecipeImage";
 import { Bouton } from "@/components/ui/Bouton";
 import { allergensIn } from "@/lib/allergens";
 import { useCatalog } from "@/lib/catalog";
+import { Qty } from "@/components/Qty";
 import { scaledQty, stepParts } from "@/lib/mentions";
 import { useFullPhoto } from "@/lib/photos";
 import { GROUP_SHORT, groupVars, recipeGroups } from "@/lib/plate";
@@ -228,7 +229,7 @@ export function RecipePage() {
                     {ing.name}
                     <AllergenMark subject={ing.name} hits={allergens.filter((h) => h.ingredients.includes(ing.name))} />
                   </span>
-                  <span className={styles.qty}>{scaledQty(ing, ratio)}</span>
+                  <span className={styles.qty}><Qty qty={scaledQty(ing, ratio)} unit={ing.unit} /></span>
                 </li>
               ))}
             </ul>

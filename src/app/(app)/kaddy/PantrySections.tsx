@@ -7,8 +7,8 @@ import { JarIcon } from "@/components/icons/JarIcon";
 import { Modal } from "@/components/Modal";
 import { Bouton } from "@/components/ui/Bouton";
 import type { KaddyItem } from "@/lib/kaddy";
+import { showQty } from "@/lib/recipes";
 import { checkPantry, menuLine, rebuy, uncheckPantry, type PantryUse } from "@/lib/pantry";
-import { formatQty } from "@/lib/recipes";
 import styles from "./kaddy.module.css";
 
 /**
@@ -205,7 +205,7 @@ export function ItemSheet({
   onClose: () => void;
 }) {
   const uid = useId();
-  const qty = formatQty(item.qty, item.unit);
+  const qty = showQty(item.qty, item.unit);
   return (
     <Modal labelledBy={`${uid}-titre`} onClose={onClose} sheet>
       <div className={styles.itemSheet}>

@@ -17,6 +17,9 @@ import {
   DEFAULT_SERVINGS,
   RECIPE_TYPES,
   RECIPE_TYPE_LABELS,
+  CAN_SIZES,
+  CAN_UNITS,
+  isCan,
   UNITS,
   createRecipe,
   deleteRecipe,
@@ -54,6 +57,9 @@ const UNIT_HINTS: Record<Unit, string> = {
   cm: "centimètres",
   pincée: "pincée",
   pièce: "à l’unité",
+  boîte: "conserve moyenne, environ 400 g",
+  "petite boîte": "conserve d’environ 200 g",
+  "grosse boîte": "conserve d’environ 800 g",
 };
 
 // Local keys for the editable rows, groups and steps (React keys only, never stored).
@@ -819,11 +825,18 @@ export function RecipeEditor({
           onChange={(e) => patchRow(row.key, { unit: (e.target.value || null) as Unit | null })}
         >
           <option value="">—</option>
-          {UNITS.map((u) => (
+          {UNITS.filter((u) => !isCan(u)).map((u) => (
             <option key={u} value={u} title={UNIT_HINTS[u]}>
               {unitLabel(u, parseQty(row.qty))}
             </option>
           ))}
+          <optgroup label="Conserve">
+            {CAN_UNITS.map((u) => (
+              <option key={u} value={u} title={UNIT_HINTS[u]}>
+                {CAN_SIZES[u].charAt(0).toUpperCase() + CAN_SIZES[u].slice(1)}
+              </option>
+            ))}
+          </optgroup>
         </select>
         <RowMenu
           label={`Actions : ${name}`}

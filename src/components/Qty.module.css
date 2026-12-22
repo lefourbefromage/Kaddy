@@ -1,0 +1,20 @@
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* one size of can: number, icon, size, never cut in the middle */
+.can {
+  white-space: nowrap;
+}
+
+.canIcon {
+  display: inline-block;
+  vertical-align: -3px;
+}

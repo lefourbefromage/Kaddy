@@ -390,7 +390,7 @@
 .row {
   display: grid;
   /* « … » is 32px wide with a 44px hit area (.kd-hit): the name keeps the room (Figma 168:1296) */
-  grid-template-columns: minmax(0, 1fr) 56px 80px 32px;
+  grid-template-columns: minmax(0, 1fr) 56px 100px 32px;
   align-items: center;
   gap: var(--kd-space-8);
 }
@@ -416,7 +416,7 @@
 /* small phones (≤ 380px): a little more room for the ingredient name */
 @media (max-width: 380px) {
   .row {
-    grid-template-columns: minmax(0, 1fr) 48px 80px 24px;
+    grid-template-columns: minmax(0, 1fr) 48px 96px 24px;
     gap: var(--kd-space-4);
   }
 

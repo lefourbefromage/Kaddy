@@ -25,7 +25,7 @@ const only = onlyIndex > 0 ? process.argv[onlyIndex + 1] : null;
 if (onlyIndex > 0 && !only) throw new Error('--household needs an id');
 
 const DEFAULT_SERVINGS = 4;
-const V2_UNITS = new Set(['g', 'cl', 'ml', 'càc', 'càs', 'cm', 'pincée', 'pièce']);
+const V2_UNITS = new Set(['g', 'cl', 'ml', 'càc', 'càs', 'cm', 'pincée', 'pièce', 'boîte', 'petite boîte', 'grosse boîte']);
 const CONVERT = { kg: ['g', 1000], l: ['cl', 100], CC: ['càc', 1], CS: ['càs', 1] };
 
 const warnings = [];

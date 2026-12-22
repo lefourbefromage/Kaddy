@@ -12,20 +12,24 @@ import { allergensIn } from "@/lib/allergens";
 import { Modal } from "@/components/Modal";
 import { Bouton } from "@/components/ui/Bouton";
 import { fitArt } from "@/lib/aisles";
+import { Qty } from "@/components/Qty";
+import { showQty } from "@/lib/recipes";
 import type { KaddyAisle, KaddyItem } from "@/lib/kaddy";
 import { addExtra, deleteExtra, setIngredientAisle, updateExtra } from "@/lib/list";
 import { addToPantry, checkPantry, rebuy, removeFromPantry, uncheckPantry } from "@/lib/pantry";
-import { formatQty } from "@/lib/recipes";
 import { DESKTOP, useMediaQuery } from "@/lib/useMediaQuery";
 import { ALL_SLOTS, getSlot, isLeftover, onlyLeftovers, weekRange } from "@/lib/weeks";
 import { AddProduct } from "./AddProduct";
 import { AuMenu } from "./AuMenu";
 import { ItemRow } from "./ItemRow";
 import { ItemSheet, PantryCheck, PantryHeld, PantryToast } from "./PantrySections";
-import { removedKeys, restoreRemoved, setRowQty, stepQty, warnings } from "./kaddyModel";
+import { cansAfter, removedKeys, restoreRemoved, setRowQty, stepQty, warnings } from "./kaddyModel";
 import styles from "./kaddy.module.css";
 
 /** « Gnocchi · risotto », « hors menu ». */
+/** « Maïs, grosse boîte »: tells the rows of a product's can sizes apart. */
+const rowLabel = (item: KaddyItem) => (item.cans ? `${item.name}, ${item.unit}` : item.name);
+
 export const sourcesLabel = (item: KaddyItem) =>
   [...new Set(item.sources.map((s) => (s.id.startsWith("extra:") ? "hors menu" : s.label)))].join(" · ");
 
@@ -98,13 +102,19 @@ export function KaddyScreen() {
     .join(" et ");
 
   function change(item: KaddyItem, dir: 1 | -1) {
-    const next = stepQty(item, dir);
-    setRowQty(householdId, weekId, item, next);
-    setStatus(next == null ? `${item.name} retiré de la liste.` : `${item.name} : ${formatQty(next, item.unit)}`);
+    setRow(item, stepQty(item, dir));
+  }
+
+  /** Says the product's total: the cans may regroup in another size. */
+  function setRow(item: KaddyItem, qty: number | null) {
+    setRowQty(householdId, weekId, item, qty);
+    const next = cansAfter(item, qty);
+    setStatus(next == null ? `${item.name} retiré de la liste.` : `${item.name} : ${showQty(next, item.cans ? item.cans.unit : item.unit)}`);
   }
 
   /** « Je l'ai déjà »: into Mon placard for good, out of the list; « Annuler » puts it all back. */
-  function haveIt(item: KaddyItem) {
+  function haveIt(row: KaddyItem) {
+    const item = row.cans ?? row;
     const wasInPantry = !!pantry?.has(item.key);
     const wasRebuy = !!week?.pantryRebuy?.[item.key];
     const wasChecked = !!week?.pantryChecked?.[item.key];
@@ -136,8 +146,7 @@ export function KaddyScreen() {
   }
 
   function removeRow(item: KaddyItem) {
-    setRowQty(householdId, weekId, item, null);
-    setStatus(`${item.name} retiré de la liste.`);
+    setRow(item, null);
   }
 
   const showCheck = pantryUses.some((u) => !u.checked) || pantryUses.some((u) => answered.has(u.key));
@@ -286,16 +295,16 @@ export function KaddyScreen() {
                       <AllergenNote hits={allergensIn([item.name], allergenPrefs)} />
                       {item.unclassified && <AislePicker name={item.name} onPick={(id) => classify(item, id)} />}
                     </span>
-                    <span className={styles.stepper} role="group" aria-label={`Quantité de ${item.name}`}>
+                    <span className={styles.stepper} role="group" aria-label={`Quantité de ${rowLabel(item)}`}>
                       <button
                         type="button"
-                        aria-label={stepQty(item, -1) == null ? `Retirer ${item.name}` : `Moins de ${item.name}`}
+                        aria-label={stepQty(item, -1) == null ? `Retirer ${rowLabel(item)}` : `Moins de ${rowLabel(item)}`}
                         onClick={() => change(item, -1)}
                       >
                         <Icon name="moins" size={16} />
                       </button>
-                      <output>{formatQty(item.qty, item.unit) || "—"}</output>
-                      <button type="button" aria-label={`Plus de ${item.name}`} onClick={() => change(item, 1)}>
+                      <output>{item.qty == null ? "—" : <Qty qty={item.qty} unit={item.unit} />}</output>
+                      <button type="button" aria-label={`Plus de ${rowLabel(item)}`} onClick={() => change(item, 1)}>
                         <Icon name="plus" size={16} />
                       </button>
                     </span>
