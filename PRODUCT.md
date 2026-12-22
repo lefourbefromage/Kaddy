@@ -93,7 +93,7 @@ The catalogue only contains the household's own recipes. The list follows the me
 
 ## Capabilities and Constraints
 
-- **Pages, in navigation order:** Menu, Recettes, Mon Kaddy, Mon placard (on the phone bar Mon placard comes before Mon Kaddy) (plus the sign-in pages, Réglages › Mon foyer, and the two « Gestion » pages: Rayons and Ingrédients). Desktop: a sidebar that opens (244px) or closes (icon rail). Phone: a floating bottom navigation bar.
+- **Pages, in navigation order:** Menu, Recettes, Mon Kaddy, Mon placard (on the phone bar Mon placard comes before Mon Kaddy) (plus the sign-in pages, Réglages › Mon foyer, and the two « Gestion » pages: Rayons and Ingrédients). Desktop: a sidebar that opens (244px) or closes (icon rail); in a window up to 1200px wide it starts closed, and opening it there is not remembered. Phone: a floating bottom navigation bar.
 - **Interface language:** French, addressing the user as "tu".
 - **Product vocabulary:**
   - "repas" (a meal of the week; the code calls it a slot, the interface never says "créneau"): midi (lunch) / soir (dinner);
