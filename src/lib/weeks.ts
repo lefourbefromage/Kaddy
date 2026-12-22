@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { FieldPath, collection, deleteField, doc, onSnapshot, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 import { db } from "./firebase";
+import { noteMealAdded } from "./install";
 
 /* ---------- Week & day arithmetic (ISO weeks, local time) ---------- */
 
@@ -300,6 +301,7 @@ export function addDish(
   /** People of a new meal (the recipe page's « N pers. »); a meal already cooking keeps its own. */
   servings?: number,
 ) {
+  noteMealAdded();
   const slot = getSlot(week, ref);
   if (slot) {
     // a meal of leftovers only had nothing cooked yet: the first cooked dish brings its people

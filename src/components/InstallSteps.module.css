@@ -1,0 +1,55 @@
+/* Numbered steps « add Kaddy to the home screen » (DESIGN.md, Installer Kaddy). */
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: etape;
+}
+
+.steps li {
+  counter-increment: etape;
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-12);
+  min-height: var(--kd-target);
+  padding: var(--kd-space-8) 0;
+  font: var(--kd-texte);
+}
+
+.steps li + li {
+  border-top: 1px solid var(--kd-filet);
+}
+
+.steps li::before {
+  content: counter(etape);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-fond-creux);
+  font: var(--kd-mono-s);
+}
+
+.steps strong {
+  font: var(--kd-texte-fort);
+}
+
+.help {
+  display: block;
+  margin-top: var(--kd-space-2);
+  font: var(--kd-texte-s);
+  color: var(--kd-encre-douce);
+}
+
+.glyph {
+  margin: 0 var(--kd-space-2);
+  vertical-align: -4px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

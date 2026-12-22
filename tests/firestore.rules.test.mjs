@@ -276,6 +276,11 @@ describe('users/{uid}: ownership', () => {
       }),
     ));
 
+  it('installHintSeenAt: written by its owner only', async () => {
+    await assertSucceeds(setDoc(at(alice, 'users/alice'), { installHintSeenAt: new Date() }, { merge: true }));
+    await assertFails(setDoc(at(bob, 'users/alice'), { installHintSeenAt: new Date() }, { merge: true }));
+  });
+
   it('never created with householdIds, nor for somebody else', async () => {
     await assertFails(setDoc(at(newcomer, 'users/newcomer'), { displayName: 'Nour', householdIds: [A] }));
     await assertFails(setDoc(at(newcomer, 'users/other'), { displayName: 'Nour' }));

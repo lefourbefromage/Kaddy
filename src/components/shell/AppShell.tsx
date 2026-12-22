@@ -12,6 +12,7 @@ import { Icon } from "@/components/icons/Icon";
 import { SidebarToggleIcon } from "@/components/icons/SidebarToggleIcon";
 import { JarIcon } from "@/components/icons/JarIcon";
 import { InstallHint } from "@/components/InstallHint";
+import { InstallSheet } from "@/components/InstallSheet";
 import { signOutAccount } from "@/lib/auth";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useRecipes } from "@/lib/recipes";
@@ -88,6 +89,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </main>
         </div>
         <MobileNav pathname={pathname} />
+        <InstallSheet />
       </div>
     </KaddyProvider>
   );
