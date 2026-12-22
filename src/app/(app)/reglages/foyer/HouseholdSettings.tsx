@@ -298,7 +298,8 @@ export function HouseholdSettings() {
         <h2 id="inviter-titre" className={styles.eyebrow}>
           Inviter quelqu’un
         </h2>
-        {household?.invite ? (
+        {/* nothing while the household loads: the button would replace a code that exists */}
+        {!household ? null : household.invite ? (
           <InviteCode
             code={household.invite.code}
             expiresAt={household.invite.expiresAt?.toDate()}
