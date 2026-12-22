@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Icon } from "@/components/icons/Icon";
 import { JarIcon } from "@/components/icons/JarIcon";
 import styles from "./kaddy.module.css";
@@ -10,6 +10,7 @@ const ACTIONS = 152;
 const OPEN_AT = 60; // released past this, the row stays open
 const SLOP = 8; // a finger moving less than this is still a tap or a press
 const LONG_PRESS_MS = 500;
+const MENU_MARGIN = 8; // kept free under the « … » menu
 
 /**
  * A Mon Kaddy row with its two actions: « Je l'ai déjà » (Mon placard) and « Retirer cette semaine ».
@@ -65,6 +66,23 @@ function DesktopRow({
 }) {
   const wrap = useRef<HTMLLIElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+
+  // The menu opens above its row when there is no room under it: at the bottom of the window, or of
+  // the list, whose CSS columns cut whatever passes their start or their end.
+  useLayoutEffect(() => {
+    const el = menu.current;
+    const row = wrap.current?.getBoundingClientRect();
+    if (!open || !el || !row) return;
+    // a menu split between two columns has one box in each
+    const height = [...el.getClientRects()].reduce((sum, r) => sum + r.height, 0);
+    const list = el.closest(`.${styles.aisles}`)?.getBoundingClientRect();
+    const fitsBelow = row.bottom + height <= Math.min(window.innerHeight - MENU_MARGIN, list?.bottom ?? Infinity);
+    const fitsAbove = row.top - height >= (list?.top ?? 0);
+    el.toggleAttribute("data-up", !fitsBelow && fitsAbove);
+    el.scrollIntoView({ block: "nearest" }); // first row of a column, at the bottom of the window
+  }, [open]);
+
   // The parent passes a new function on each render: keep the listeners on the latest one.
   const change = useRef(onOpenChange);
   useEffect(() => {
@@ -113,7 +131,7 @@ function DesktopRow({
         <Icon name="plus_actions" variant="full" size={20} className={styles.moreFull} />
       </button>
       {open && (
-        <div className={styles.rowMenu} role="menu" aria-label={`Actions pour ${name}`}>
+        <div ref={menu} className={styles.rowMenu} role="menu" aria-label={`Actions pour ${name}`}>
           <button
             type="button"
             role="menuitem"

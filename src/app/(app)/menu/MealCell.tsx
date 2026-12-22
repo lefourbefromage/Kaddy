@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "rea
 import Image from "next/image";
 import { AllergenAlert, AllergenMark } from "@/components/AllergenAlert";
 import { Icon } from "@/components/icons/Icon";
+import { MoveIcon } from "@/components/icons/MoveIcon";
 import { Bouton } from "@/components/ui/Bouton";
 import type { AllergenHit } from "@/lib/allergens";
 import type { GroupId } from "@/lib/foodGroups";
@@ -22,7 +23,7 @@ import {
   type SlotRef,
 } from "@/lib/weeks";
 import { startDragGhost } from "./dragGhost";
-import { DRAG_DISH, DRAG_RECIPE, DRAG_SLOT, dishName, groupDot, shortSlot, sortedDishes } from "./menuModel";
+import { DRAG_DISH, DRAG_RECIPE, DRAG_SLOT, dishName, groupDot, sortedDishes } from "./menuModel";
 import { Dots } from "./RecipesPanel";
 import styles from "./menu.module.css";
 
@@ -55,7 +56,7 @@ type Props = CellActions & {
   slotRef: SlotRef;
   /** A day before today: nothing is added to it any more. */
   past: boolean;
-  /** Today or before: the meal can be ticked « cuisiné » from its foot. */
+  /** Today or before: a meal to come can't be ticked « cuisiné » (one already ticked can be unticked). */
   cookable: boolean;
   slot: Slot | undefined;
   recipesById: Map<string, Recipe>;
@@ -99,12 +100,9 @@ function useDismiss(open: boolean, ref: React.RefObject<HTMLElement | null>, clo
   }, [open, ref, close]);
 }
 
-/** "jeu. midi": the meal a leftover comes from (last Sunday: "dim. soir"). */
-const sourceOf = (of: string) => shortSlot(parseSlotKey(of.includes("/") ? of.split("/")[1] : of));
-
 /**
  * The « … » menu of one dish card (Figma « Menu · Repas · nombre de personnes » 134:1074):
- * Personnes − N + (a cooked dish: the meal's people; a leftover: its own, « ajoutés à jeu. midi »),
+ * Personnes − N + (a cooked dish: the meal's people; a leftover: its own),
  * Plat / Repas cuisiné, Modifier le texte (a dish without a recipe), Déplacer…, then the removal: « Retirer cette recette » (or « Retirer ce reste ») and
  * « Retirer tout le repas » when the meal has several dishes, else Retirer le repas / le reste.
  * « Ajouter un plat » is the button at the foot of the meal, not a menu row.
@@ -114,6 +112,7 @@ function SlotMenu({
   slotRef,
   defaultServings,
   dishIndex,
+  cookable,
   actions,
   alert,
   onClose,
@@ -122,6 +121,7 @@ function SlotMenu({
   slotRef: SlotRef;
   defaultServings: number;
   dishIndex: number;
+  cookable: boolean;
   actions: CellActions;
   /** « Attention, Carbonara contient des œufs », at the top of the menu */
   alert: { subject: string; hits: AllergenHit[] } | null;
@@ -198,10 +198,7 @@ function SlotMenu({
     <div className={styles.slotMenu} role="dialog" aria-label={`Actions : ${label.toLowerCase()}`}>
       {alert && alert.hits.length > 0 && <AllergenAlert subject={alert.subject} hits={alert.hits} className={styles.menuAllergens} />}
       <div className={styles.peopleRow}>
-        <span className={styles.peopleText}>
-          <span className={styles.peopleTitle}>Personnes</span>
-          <span className={styles.peopleSub}>{leftover ? `ajoutés à ${sourceOf(leftover.of)}` : `par défaut : ${defaultServings}`}</span>
-        </span>
+        <span className={styles.peopleTitle}>Personnes</span>
         <span className={styles.stepper} role="group" aria-label="Nombre de personnes">
           <button type="button" aria-label="Une personne de moins" disabled={people <= min} onClick={() => setPeople(people - 1)}>
             <Icon name="moins" size={16} />
@@ -213,14 +210,16 @@ function SlotMenu({
         </span>
       </div>
       <div className={styles.menuRule} />
-      {several && (
+      {several && (cookable || dishDone) && (
         <button type="button" className={styles.menuItem} onClick={run(() => actions.onToggleDish(dishIndex))}>
           {leftover ? (dishDone ? "Reste pas encore mangé" : "Reste mangé") : dishDone ? "Plat pas encore cuisiné" : "Plat cuisiné"}
         </button>
       )}
-      <button type="button" className={styles.menuItem} onClick={run(() => actions.onMealDone(!slot.done))}>
-        {slot.done ? "Repas pas encore cuisiné" : "Repas cuisiné"}
-      </button>
+      {(cookable || slot.done) && (
+        <button type="button" className={styles.menuItem} onClick={run(() => actions.onMealDone(!slot.done))}>
+          {slot.done ? "Repas pas encore cuisiné" : "Repas cuisiné"}
+        </button>
+      )}
       {plainName != null && (
         <button type="button" className={styles.menuItem} onClick={() => setEditing(true)}>
           Modifier le texte
@@ -305,7 +304,7 @@ export function MealCell(props: Props) {
         <Icon name="plus_actions" size={18} />
       </button>
       {menu === index && slot && (
-        <SlotMenu slot={slot} slotRef={slotRef} defaultServings={defaultServings} dishIndex={index} actions={props} alert={alertOf(index)} onClose={() => setMenu(null)} />
+        <SlotMenu slot={slot} slotRef={slotRef} defaultServings={defaultServings} dishIndex={index} cookable={props.cookable} actions={props} alert={alertOf(index)} onClose={() => setMenu(null)} />
       )}
     </div>
   );
@@ -319,23 +318,7 @@ export function MealCell(props: Props) {
       </span>
     </button>
   );
-  // « ✓ Repas cuisiné » at the foot of a meal of today or before that is not ticked yet
-  const cookedFoot =
-    slot && !slot.done && props.cookable ? (
-      <button type="button" className={`${styles.addFoot} ${styles.cookedFoot}`} onClick={() => props.onMealDone(true)} aria-label="Repas cuisiné" title={layout === "row" ? "Repas cuisiné" : undefined}>
-        <Icon name="coche" size={16} />
-        {/* a narrow day column keeps « ✓ cuisiné », like the tag of a cooked dish */}
-        <span>
-          <span className={styles.addFootMore}>Repas </span>cuisiné
-        </span>
-      </button>
-    ) : null;
-  const foot = (addFoot || cookedFoot) && (
-    <div className={styles.footRow}>
-      {cookedFoot}
-      {addFoot}
-    </div>
-  );
+  const foot = addFoot && <div className={styles.footRow}>{addFoot}</div>;
 
   // ---- Empty ----
   if (!slot) {
@@ -447,7 +430,7 @@ export function MealCell(props: Props) {
           </div>
         );
       })}
-      {/* at the foot of the meal, phone and desktop: « Repas cuisiné » and « Ajouter un plat » are not actions of one dish */}
+      {/* at the foot of the meal, phone and desktop: « Ajouter un plat » is not an action of one dish */}
       {foot}
       {props.picker}
     </div>
@@ -500,29 +483,37 @@ function CardBody({
   );
 }
 
-/** Desktop: the floating bar over a dish on hover or focus — Valider (this dish), Recette, « … ». */
+/** Desktop: the bar of a dish on hover or focus, as wide as its card — Valider (today or before) or Déplacer (a day to come), Recette, « … ». */
 function ActionBar({
   done,
+  cookable,
   index,
   name,
   menu,
   recipeId,
   onToggleDish,
+  onAskMove,
   onOpenRecipe,
-}: CellActions & { done: boolean; index: number; name: string; menu: ReactNode; recipeId?: string }) {
+}: CellActions & { done: boolean; cookable: boolean; index: number; name: string; menu: ReactNode; recipeId?: string }) {
   return (
     <div className={styles.actionBar}>
-      <button
-        type="button"
-        className={`${styles.actionButton} kd-hit`}
-        aria-pressed={done}
-        aria-label={done ? `Marquer ${name} comme pas encore cuisiné` : `Valider : ${name} cuisiné`}
-        onClick={() => onToggleDish(index)}
-      >
-        <Icon name="coche" size={16} />
-      </button>
+      {cookable || done ? (
+        <button
+          type="button"
+          className={`${styles.actionButton} kd-hit`}
+          aria-pressed={done}
+          aria-label={done ? `Marquer ${name} comme pas encore cuisiné` : `Valider : ${name} cuisiné`}
+          onClick={() => onToggleDish(index)}
+        >
+          <Icon name="coche" size={16} />
+        </button>
+      ) : (
+        <button type="button" className={`${styles.actionButton} kd-hit`} aria-label={`Déplacer : ${name}`} title="Déplacer" onClick={() => onAskMove(index)}>
+          <MoveIcon size={16} />
+        </button>
+      )}
       {recipeId && (
-        <button type="button" className={`${styles.actionButton} kd-hit`} aria-label={`Recette : ${name}`} onClick={() => onOpenRecipe(recipeId)}>
+        <button type="button" className={`${styles.actionButton} ${styles.barRecipe} kd-hit`} aria-label={`Recette : ${name}`} onClick={() => onOpenRecipe(recipeId)}>
           <Icon name="recettes" size={16} />
         </button>
       )}

@@ -9,9 +9,12 @@ import aisles from "../../../data/aisles.json";
 import { useHousehold, useHouseholdId } from "../HouseholdProvider";
 import { KaddyProvider, useKaddy } from "../KaddyProvider";
 import { Icon } from "@/components/icons/Icon";
+import { SidebarToggleIcon } from "@/components/icons/SidebarToggleIcon";
 import { JarIcon } from "@/components/icons/JarIcon";
 import { InstallHint } from "@/components/InstallHint";
+import { InstallSheet } from "@/components/InstallSheet";
 import { signOutAccount } from "@/lib/auth";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useRecipes } from "@/lib/recipes";
 import { DAYS, getSlot, slotTitle, useWeeks, weekIdOf } from "@/lib/weeks";
 import { MOBILE_LINKS, NAV_LINKS, isActive, type NavLink } from "./nav";
@@ -20,6 +23,8 @@ import styles from "./shell.module.css";
 
 const AISLE_LABELS = new Map(aisles.map((a) => [a.id, a.label]));
 const SIDEBAR_KEY = "kaddy.sidebar";
+
+const NARROW = "(max-width: 1200px)";
 
 /**
  * Shared frame of the signed-in screens (DESIGN.md, Navigation): desktop sidebar that opens
@@ -38,12 +43,26 @@ export function AppShell({ children }: { children: ReactNode }) {
     .join(", ")}…`;
 
   // Open by default; the choice is remembered on this device. Read after mount (no SSR mismatch).
-  const [closed, setClosed] = useState(false);
+  const [closedByChoice, setClosed] = useState(false);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one read of localStorage after mount
     setClosed(localStorage.getItem(SIDEBAR_KEY) === "fermee");
   }, []);
+  // Up to 1200px it starts closed whatever that choice: opening it there lasts until the window
+  // widens or the page reloads, and is not remembered.
+  const narrow = useMediaQuery(NARROW);
+  const [wasNarrow, setWasNarrow] = useState(narrow);
+  const [openedNarrow, setOpenedNarrow] = useState(false);
+  if (narrow !== wasNarrow) {
+    setWasNarrow(narrow);
+    setOpenedNarrow(false);
+  }
+  const closed = narrow ? !openedNarrow : closedByChoice;
   const toggle = () => {
+    if (narrow) {
+      setOpenedNarrow((o) => !o);
+      return;
+    }
     setClosed((c) => {
       localStorage.setItem(SIDEBAR_KEY, c ? "ouverte" : "fermee");
       return !c;
@@ -70,6 +89,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </main>
         </div>
         <MobileNav pathname={pathname} />
+        <InstallSheet />
       </div>
     </KaddyProvider>
   );
@@ -94,16 +114,6 @@ function NavIcon({ icon, active, size = 24 }: { icon: NavLink["icon"]; active: b
 }
 
 /* ---------- Desktop sidebar ---------- */
-
-function SidebarToggleIcon() {
-  // Panel icon of the Figma sidebar: outside the doodle set, drawn here.
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
-      <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
-      <path d="M9.5 4.5v15" />
-    </svg>
-  );
-}
 
 function Sidebar({
   pathname,

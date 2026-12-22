@@ -16,7 +16,7 @@ import styles from "./kaddy.module.css";
 const todayDay = (): Day => DAYS[(new Date().getDay() + 6) % 7];
 
 /**
- * « Au menu »: the week's meals day by day, ‹ › and dots to move (Figma 66:1287 right panel,
+ * « Au menu »: the week's meals day by day from today on (past days are of no use in the shop), ‹ › and dots to move (Figma 66:1287 right panel,
  * 149:1327 sheet). Read only: the Menu is where meals change.
  */
 export function AuMenu({ headingId, compact = false }: { headingId: string; compact?: boolean }) {
@@ -24,11 +24,13 @@ export function AuMenu({ headingId, compact = false }: { headingId: string; comp
   const { weekId, catalog } = useKaddy();
   const weeks = useWeeks(householdId);
   const recipes = useRecipes(householdId);
-  const [day, setDay] = useState<Day>(todayDay);
+  const [picked, setDay] = useState<Day>(todayDay);
+  const days = DAYS.slice(DAYS.indexOf(todayDay()));
+  const day = days.includes(picked) ? picked : days[0]; // left open past midnight
   const week = weeks?.get(weekId);
   const byId = useMemo(() => new Map((recipes ?? []).map((r) => [r.id, r])), [recipes]);
   const groups = useMemo(() => recipeGroups(recipes, catalog), [recipes, catalog]);
-  const i = DAYS.indexOf(day);
+  const i = days.indexOf(day);
   const meals = MEALS.filter((m) => getSlot(week, { day, meal: m }));
   const isToday = day === todayDay();
   const date = dateOf(weekId, day).getDate();
@@ -49,15 +51,17 @@ export function AuMenu({ headingId, compact = false }: { headingId: string; comp
         Au menu
       </h2>
       <div className={styles.dayNav}>
-        <button
-          type="button"
-          className={styles.roundSmall}
-          aria-label="Jour précédent"
-          disabled={i === 0}
-          onClick={() => setDay(DAYS[i - 1])}
-        >
-          <Icon name="chevron_gauche" size={18} />
-        </button>
+        {days.length > 1 && (
+          <button
+            type="button"
+            className={styles.roundSmall}
+            aria-label="Jour précédent"
+            disabled={i === 0}
+            onClick={() => setDay(days[i - 1])}
+          >
+            <Icon name="chevron_gauche" size={18} />
+          </button>
+        )}
         <p className={styles.dayTitle} aria-live="polite">
           <span>
             {DAY_LABELS[day].charAt(0).toUpperCase() + DAY_LABELS[day].slice(1)} {date}
@@ -66,15 +70,17 @@ export function AuMenu({ headingId, compact = false }: { headingId: string; comp
             {[isToday && "aujourd’hui", meals.length === 0 ? "rien de prévu" : `${meals.length} repas`].filter(Boolean).join(" · ")}
           </span>
         </p>
-        <button
-          type="button"
-          className={styles.roundSmall}
-          aria-label="Jour suivant"
-          disabled={i === DAYS.length - 1}
-          onClick={() => setDay(DAYS[i + 1])}
-        >
-          <Icon name="chevron_droite" size={18} />
-        </button>
+        {days.length > 1 && (
+          <button
+            type="button"
+            className={styles.roundSmall}
+            aria-label="Jour suivant"
+            disabled={i === days.length - 1}
+            onClick={() => setDay(days[i + 1])}
+          >
+            <Icon name="chevron_droite" size={18} />
+          </button>
+        )}
       </div>
 
       {meals.length === 0 && <p className={styles.menuEmpty}>Aucun repas prévu ce jour-là.</p>}
@@ -117,18 +123,20 @@ export function AuMenu({ headingId, compact = false }: { headingId: string; comp
         );
       })}
 
-      <div className={styles.pager} role="group" aria-label="Jours de la semaine">
-        {DAYS.map((d) => (
-          <button
-            key={d}
-            type="button"
-            className={styles.pagerDot}
-            aria-label={DAY_LABELS[d]}
-            aria-current={d === day ? "true" : undefined}
-            onClick={() => setDay(d)}
-          />
-        ))}
-      </div>
+      {days.length > 1 && (
+        <div className={styles.pager} role="group" aria-label="Jours de la semaine">
+          {days.map((d) => (
+            <button
+              key={d}
+              type="button"
+              className={styles.pagerDot}
+              aria-label={DAY_LABELS[d]}
+              aria-current={d === day ? "true" : undefined}
+              onClick={() => setDay(d)}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

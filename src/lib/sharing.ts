@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   arrayRemove,
   arrayUnion,
@@ -13,8 +13,9 @@ import {
   setDoc,
 } from "firebase/firestore";
 import { db } from "./firebase";
+import { fold } from "./normalize";
 import { saveFullPhoto, type PhotoData } from "./photos";
-import { createRecipe, type Recipe } from "./recipes";
+import { createRecipe, findDuplicate, type Recipe } from "./recipes";
 
 // Sharing recipes with the other households, in two steps (decided 21/12/2026):
 // 1. Réglages › Mon foyer turns the option on (`enabled`); off by default.
@@ -108,10 +109,32 @@ export function useSharedRecipes(householdId: string) {
 }
 
 /**
+ * The recipes of the other households this one can take: minus those close to one already in its
+ * catalogue, once each, in alphabetical order. Null while either side loads.
+ */
+export function useOthersRecipes(householdId: string, own: Recipe[] | null) {
+  const shared = useSharedRecipes(householdId);
+  return useMemo(() => {
+    if (!shared || !own) return null;
+    const seen = new Set<string>();
+    return shared
+      .filter((r) => {
+        if (findDuplicate(r.title, own, null, [])) return false;
+        const k = fold(r.title);
+        if (seen.has(k)) return false; // the same recipe shared by two households: once
+        seen.add(k);
+        return true;
+      })
+      .sort((a, b) => a.title.localeCompare(b.title, "fr", { sensitivity: "base" }));
+  }, [shared, own]);
+}
+
+/**
  * Copies a shared recipe into the household. Ingredient ids are kept, so the @mentions of the
  * steps still point at them. The full-size photo is copied too when there is one.
+ * The id is known at once (the Menu fills a meal with it straight away); `saved` resolves once stored.
  */
-export async function copySharedRecipe(householdId: string, recipe: SharedRecipe) {
+export function copySharedRecipe(householdId: string, recipe: SharedRecipe) {
   const { id, saved } = createRecipe(householdId, {
     title: recipe.title,
     sourceUrl: recipe.sourceUrl,
@@ -129,6 +152,5 @@ export async function copySharedRecipe(householdId: string, recipe: SharedRecipe
       .then((snap) => (snap.exists() ? saveFullPhoto(householdId, id, snap.data() as PhotoData) : undefined))
       .catch((e) => console.warn("copySharedRecipe photo", e));
   }
-  await saved;
-  return id;
+  return { id, saved };
 }
