@@ -287,7 +287,7 @@ export function MenuScreen() {
     const inPantry = thisList
       ? kaddy.pantryUses.filter((u) => !u.rebuy && u.unclassified && !knownAisle(kaddy.pantry?.get(u.key)?.aisleId))
       : [];
-    const toClassify = inList.length + inPantry.length;
+    const toClassify = new Set(inList.map((i) => i.key)).size + inPantry.length;
     const classifyHref = inList.length ? `/kaddy#ligne-${inList[0].itemKey}` : "/placard#a-classer";
     return { dishes, groupCounts, newRecipes, toClassify, classifyHref, different: meals.size, leftovers, filled };
   }, [week, weekId, recipes, recipesById, groups, kaddy.weekId, kaddy.aisles, kaddy.pantryUses, kaddy.pantry, filled]);

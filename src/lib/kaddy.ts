@@ -7,13 +7,13 @@ import { AISLES, fullOrder, knownAisle, type AisleArt } from "./aisles";
 import type { Catalog } from "./catalog";
 import { aisleOf, type HouseholdIngredients } from "./ingredients";
 import type { Extra } from "./list";
-import { DEFAULT_SERVINGS, roundQty, type Recipe, type Unit } from "./recipes";
+import { DEFAULT_SERVINGS, canFactor, isCan, roundQty, splitCans, type Recipe, type Unit } from "./recipes";
 import { ALL_SLOTS, getSlot, recipeIdsOf, shiftWeek, slotKey, slotLeftovers, type Week } from "./weeks";
 
 /* ---------- The shopping list of a week (docs/data-model.md, "Mon Kaddy computation") ---------- */
 
 export type KaddyItem = {
-  itemKey: string; // `${key}__${unit ?? "-"}`, id of its weeks/{weekId}/checks document
+  itemKey: string; // itemKeyOf(key, unit), id of its weeks/{weekId}/checks document
   key: string;
   name: string;
   qty: number | null;
@@ -21,6 +21,8 @@ export type KaddyItem = {
   aisleId: string; // "autres" when the product has no aisle yet
   unclassified: boolean;
   sources: { id: string; label: string; qty: number | null }[]; // id: "recipe:<id>" or "extra:<id>"; label: recipe title or "Hors menu"
+  /** A row of one can size: the product's cans all together, counted in « boîte » (its edits are made on them). */
+  cans?: KaddyItem;
   /** Ticked earlier, but the list has asked for more since: the row is to buy again (see checkState). */
   topUp?: TopUp;
 };
@@ -35,7 +37,8 @@ export type TopUp = {
 
 export type KaddyAisle = { id: string; label: string; illustration: AisleArt | null; unclassified: boolean; items: KaddyItem[] };
 
-export const itemKeyOf = (key: string, unit: Unit | null) => `${key}__${unit ?? "-"}`;
+/** One row per product and unit; the cans share one, whatever their size, counted in « boîte ». */
+export const itemKeyOf = (key: string, unit: Unit | null) => `${key}__${isCan(unit) ? "boîte" : (unit ?? "-")}`;
 const UNCLASSIFIED = "autres";
 
 /**
@@ -66,6 +69,7 @@ export function leftoverPeople(week: Week | undefined, nextMonday: Week | undefi
  * The week's shopping list (docs/data-model.md, "Mon Kaddy computation"): every recipe dish of
  * the meals, scaled by the meal's people (plus the leftovers it feeds) over the recipe's servings,
  * merged by key + unit; then the week's list edits; then the Hors menu items.
+ * The sizes of a can add up in one row, counted in « boîte » (splitCanRows gives each size its row).
  * A recipe planned in two meals counts twice. `nextWeek` brings the Monday leftovers of Sunday.
  */
 export function kaddyItems(
@@ -81,12 +85,14 @@ export function kaddyItems(
   const add = (
     key: string,
     name: string,
-    qty: number | null,
-    unit: Unit | null,
+    ownQty: number | null,
+    ownUnit: Unit | null,
     aisleId: string | null,
     sourceId: string,
     source: string,
   ) => {
+    const unit = isCan(ownUnit) ? "boîte" : ownUnit;
+    const qty = ownQty == null ? null : ownQty * canFactor(ownUnit);
     const itemKey = itemKeyOf(key, unit);
     const item = items.get(itemKey) ?? {
       itemKey,
@@ -136,6 +142,26 @@ export function kaddyItems(
   for (const x of extras) add(x.key, x.name, x.qty, x.unit, knownAisle(x.aisleId) ?? aisleOf(x.key, own, catalog), `extra:${x.id}`, "Hors menu");
   return [...items.values()];
 }
+
+/**
+ * One row per can size, as few cans as possible, the biggest first: 10 small ones → 2 grosse boîte,
+ * then 1 boîte. Each has its own tick; `cans` keeps the product's total and its itemKey.
+ */
+export const splitCanRows = (items: KaddyItem[]): KaddyItem[] =>
+  items.flatMap((item) => {
+    if (item.qty == null || !isCan(item.unit)) return [item];
+    const cans = { ...item, qty: roundQty(item.qty, item.unit) };
+    return splitCans(cans.qty, cans.unit).map(({ n, size }) => ({
+      ...item,
+      itemKey: size === "boîte" ? item.itemKey : `${item.itemKey}-${size.split(" ")[0]}`,
+      qty: n,
+      unit: size,
+      cans,
+    }));
+  });
+
+/** The itemKey of the product behind a row: the same for all its can sizes. */
+export const productKeyOf = (item: KaddyItem) => item.cans?.itemKey ?? item.itemKey;
 
 /** The week after `weekId`, for the Monday leftovers of its Sunday. */
 export const nextWeekOf = (weeks: Map<string, Week>, weekId: string) => weeks.get(shiftWeek(weekId, 1));

@@ -2,13 +2,16 @@
 // `@[id]` whole quantity, `@[id]/50%` a share, `@[id]/3` divided by N, `@[id]=20g` exact quantity;
 // `@{Group name}` a whole ingredient group → « marinade (huile d'olive, sel, poivre) ».
 
-import { UNITS, formatQty, roundQty, type Ingredient, type Unit } from "./recipes";
+import { CAN_PATTERN, UNITS, roundQty, showQty, unitOf, type Ingredient, type Unit } from "./recipes";
 
 export type StepPart =
   | { kind: "text"; text: string }
   | { kind: "mention"; name: string; qty: string | null; id: string };
 
-const MENTION = /@\{([^}]+)\}|@\[([\w-]+)\](?:\/(\d+(?:[.,]\d+)?)(%)?|=(\d+(?:[.,]\d+)?)\s*(\p{L}+)?)?/gu;
+const MENTION = new RegExp(
+  String.raw`@\{([^}]+)\}|@\[([\w-]+)\](?:\/(\d+(?:[.,]\d+)?)(%)?|=(\d+(?:[.,]\d+)?)\s*(${CAN_PATTERN}|\p{L}+)?)?`,
+  "giu",
+);
 
 const num = (s: string) => parseFloat(s.replace(",", "."));
 
@@ -43,13 +46,12 @@ export function stepParts(step: string, ingredients: Ingredient[], ratio: number
     let unit: Unit | null = ing.unit;
     if (m[5]) {
       qty = num(m[5]);
-      const u = m[6]?.toLowerCase();
-      if (u && (UNITS as readonly string[]).includes(u)) unit = u as Unit;
+      unit = (m[6] && unitOf(m[6])) || unit;
     } else if (m[3] && qty != null) {
       qty = m[4] ? (qty * num(m[3])) / 100 : qty / num(m[3]);
     }
     const scaled = qty == null ? null : roundQty(qty * ratio, unit);
-    parts.push({ kind: "mention", id: ing.id, name: ing.name.toLowerCase(), qty: scaled == null ? null : formatQty(scaled, unit) });
+    parts.push({ kind: "mention", id: ing.id, name: ing.name.toLowerCase(), qty: scaled == null ? null : showQty(scaled, unit) });
   }
   if (last < step.length) parts.push({ kind: "text", text: step.slice(last) });
   return parts;
@@ -57,7 +59,7 @@ export function stepParts(step: string, ingredients: Ingredient[], ratio: number
 
 /** A recipe quantity for `people` instead of the recipe's servings. */
 export const scaledQty = (ing: Ingredient, ratio: number) =>
-  ing.qty == null ? "" : formatQty(ratio === 1 ? ing.qty : roundQty(ing.qty * ratio, ing.unit), ing.unit);
+  ing.qty == null || ratio === 1 ? ing.qty : roundQty(ing.qty * ratio, ing.unit);
 
 /* ---------- Editing: « @crème fraîche/50% » on screen, « @[id]/50% » stored ---------- */
 
@@ -67,7 +69,7 @@ export type MentionTarget = { id: string; name: string; group?: boolean };
 const stored = (t: MentionTarget) => (t.group ? `@{${t.id}}` : `@[${t.id}]`);
 
 const isLetter = (c: string | undefined) => !!c && /[\p{L}\p{N}]/u.test(c);
-const MODIFIER = new RegExp(`^(?:\\/\\d+(?:[.,]\\d+)?%?|=\\d+(?:[.,]\\d+)?\\s?(?:(?:${UNITS.join("|")})s?)?)`, "u");
+const MODIFIER = new RegExp(`^(?:\\/\\d+(?:[.,]\\d+)?%?|=\\d+(?:[.,]\\d+)?\\s?(?:${CAN_PATTERN}|(?:${UNITS.join("|")})s?)?)`, "iu");
 
 /** The ingredient named right after an « @ » at `at` (longest name first, whole words only). */
 function nameAt(text: string, at: number, targets: MentionTarget[]) {

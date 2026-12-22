@@ -50,6 +50,15 @@ export const IconDashboard = (p: IconProps) => (
   </Icon>
 );
 
+/** Conserve: a can, its lid half open (provisional, until the doodle set has one). */
+export const IconCan = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4.5 9h15M4.5 21.5h15M6 9v12.5M18 9v12.5" />
+    <path d="M5 8.5l12.5-6" />
+    <path d="M6 13h12M6 17.5h12" />
+  </Icon>
+);
+
 export const IconSignOut = (p: IconProps) => (
   <Icon strokeWidth={2.2} {...p}>
     <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" />

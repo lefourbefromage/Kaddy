@@ -11,8 +11,9 @@ import { Icon } from "@/components/icons/Icon";
 import { allergensIn } from "@/lib/allergens";
 import { Modal } from "@/components/Modal";
 import { Bouton } from "@/components/ui/Bouton";
+import { Qty } from "@/components/Qty";
+import { showQty } from "@/lib/recipes";
 import { checkOf, setCheck, type KaddyAisle, type KaddyItem } from "@/lib/kaddy";
-import { formatQty } from "@/lib/recipes";
 import { DESKTOP, useMediaQuery } from "@/lib/useMediaQuery";
 import { AddProduct } from "../AddProduct";
 import { AisleIcon, aisleTitle, sourcesLabel } from "../KaddyScreen";
@@ -173,15 +174,13 @@ export function ShoppingScreen() {
   const toggle = (item: KaddyItem) =>
     setCheck(householdId, weekId, item.itemKey, checked.has(item.itemKey) ? { checked: false, at: null } : checkOf(item));
 
-  const qtyOf = (item: KaddyItem) => {
-    const more = !checked.has(item.itemKey) ? item.topUp?.more : undefined;
-    return formatQty(more ?? item.qty, item.unit);
-  };
+  const qtyOf = (item: KaddyItem) => (!checked.has(item.itemKey) ? item.topUp?.more : undefined) ?? item.qty;
   const countIn = (a: KaddyAisle) => a.items.filter((i) => checked.has(i.itemKey)).length;
   const pct = total ? Math.round((done / total) * 100) : 0;
 
   const checkbox = (item: KaddyItem, compact = false) => {
-    const qty = qtyOf(item);
+    const toBuy = qtyOf(item);
+    const qty = showQty(toBuy, item.unit);
     const on = checked.has(item.itemKey);
     const isNew = !compact && news.fresh.has(item.itemKey);
     return (
@@ -212,12 +211,12 @@ export function ShoppingScreen() {
           </span>
           {!compact && (
             <span className={item.sources.every((s) => s.id.startsWith("extra:")) ? styles.rowExtra : styles.rowSrc}>
-              {item.topUp && !on ? `encore ${qty} · déjà ${formatQty(item.topUp.takenQty, item.unit) || "pris"}` : sourcesLabel(item)}
+              {item.topUp && !on ? `encore ${qty} · déjà ${showQty(item.topUp.takenQty, item.unit) || "pris"}` : sourcesLabel(item)}
             </span>
           )}
           <AllergenNote hits={allergensIn([item.name], allergenPrefs)} />
         </span>
-        {qty && <span className={styles.checkQty}>{qty}</span>}
+        {qty && <span className={styles.checkQty}><Qty qty={toBuy} unit={item.unit} /></span>}
       </label>
     );
   };

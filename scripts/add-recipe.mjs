@@ -19,7 +19,7 @@
 //     ],
 //     "steps": ["Couvrir @[poulet] de jus de citron.", "Mélanger @{Pour la marinade}…"]
 //   }
-// unit: g, cl, ml, càc, càs, cm, pincée, pièce, or omitted/null. V1 units are converted like
+// unit: g, cl, ml, càc, càs, cm, pincée, pièce, boîte, petite boîte, grosse boîte, or omitted/null. V1 units are converted like
 // scripts/migrate-v2.mjs (kg → g ×1000, l → cl ×100, CC → càc, CS → càs).
 // id: optional, letters/digits/_/- only; lets a step mention the ingredient with @[id] (see
 // src/lib/mentions.ts: @[id], @[id]/50%, @[id]/3, @[id]=20g, @{Group}). Missing ids are generated.
@@ -44,7 +44,7 @@ import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import sharp from 'sharp';
 
-const UNITS = ['g', 'cl', 'ml', 'càc', 'càs', 'cm', 'pincée', 'pièce'];
+const UNITS = ['g', 'cl', 'ml', 'càc', 'càs', 'cm', 'pincée', 'pièce', 'boîte', 'petite boîte', 'grosse boîte'];
 const CONVERT = { kg: ['g', 1000], l: ['cl', 100], CC: ['càc', 1], CS: ['càs', 1] };
 const TYPES = ['entree', 'plat', 'dessert', 'autre'];
 const DEFAULT_SERVINGS = 4;

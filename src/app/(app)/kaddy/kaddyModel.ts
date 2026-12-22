@@ -1,9 +1,9 @@
 // Mon Kaddy V2 helpers: list edits for this week only (PRODUCT.md « List (prepare) »), the
 // « à régler » warnings and what is typed in « Ajouter un produit ».
 
-import type { KaddyAisle, KaddyItem } from "@/lib/kaddy";
+import { productKeyOf, type KaddyAisle, type KaddyItem } from "@/lib/kaddy";
 import { deleteExtra, updateExtra } from "@/lib/list";
-import { UNITS, roundQty, type Unit } from "@/lib/recipes";
+import { CAN_PATTERN, canFactor, roundQty, unitOf, type Unit } from "@/lib/recipes";
 import { setItemOverride, type Week } from "@/lib/weeks";
 
 /** The − / + step of a quantity: 10 or 50 g / ml under or over 100, 5 cl, 1 for the rest. */
@@ -21,6 +21,13 @@ export function stepQty(item: KaddyItem, dir: 1 | -1): number | null {
   return dir < 0 && item.qty - step <= 0 ? null : next;
 }
 
+/** The product's cans once the row of one size is at `qty`, in « boîte »; null = none left. */
+export function cansAfter(item: KaddyItem, qty: number | null): number | null {
+  if (!item.cans) return qty;
+  const total = (item.cans.qty ?? 0) + ((qty ?? 0) - (item.qty ?? 0)) * canFactor(item.unit);
+  return total > 0 ? total : null;
+}
+
 const extraIds = (item: KaddyItem) => item.sources.filter((s) => s.id.startsWith("extra:")).map((s) => s.id.slice(6));
 const hasRecipe = (item: KaddyItem) => item.sources.some((s) => s.id.startsWith("recipe:"));
 
@@ -28,7 +35,8 @@ const hasRecipe = (item: KaddyItem) => item.sources.some((s) => s.id.startsWith(
  * Sets the row to `qty` for this week (null = remove it). The recipe part goes into the week's
  * itemOverrides, the Hors menu part into its extras: the recipes themselves never change.
  */
-export function setRowQty(householdId: string, weekId: string, item: KaddyItem, qty: number | null) {
+export function setRowQty(householdId: string, weekId: string, item: KaddyItem, qty: number | null): void {
+  if (item.cans) return setRowQty(householdId, weekId, item.cans, cansAfter(item, qty));
   const extras = extraIds(item);
   const extraQty = item.sources.filter((s) => s.id.startsWith("extra:")).reduce((n, s) => n + (s.qty ?? 0), 0);
   if (qty == null) {
@@ -46,7 +54,7 @@ export function setRowQty(householdId: string, weekId: string, item: KaddyItem, 
     return;
   }
   const [first, ...rest] = extras;
-  if (first) updateExtra(householdId, weekId, first, { qty });
+  if (first) updateExtra(householdId, weekId, first, { qty, unit: item.unit });
   for (const id of rest) deleteExtra(householdId, weekId, id);
 }
 
@@ -61,7 +69,9 @@ export const restoreRemoved = (householdId: string, weekId: string, keys: string
 
 /** « à régler avant les courses »: products without an aisle, products in two units. */
 export function warnings(aisles: KaddyAisle[]) {
-  const items = aisles.flatMap((a) => a.items);
+  // the can sizes of a product are one product, not two units
+  const rows = aisles.flatMap((a) => a.items);
+  const items = rows.filter((i, n) => rows.findIndex((r) => productKeyOf(r) === productKeyOf(i)) === n);
   const unclassified = items.filter((i) => i.unclassified);
   const byKey = new Map<string, KaddyItem[]>();
   for (const i of items) byKey.set(i.key, [...(byKey.get(i.key) ?? []), i]);
@@ -69,7 +79,7 @@ export function warnings(aisles: KaddyAisle[]) {
   const parts = [
     // « » with no-break spaces: a guillemet never ends or starts a line alone
     ...unclassified.map((i) => `«\u00a0${i.name}\u00a0» n’a pas de rayon`),
-    ...clashes.map((list) => `«\u00a0${list[0].name.toLowerCase()}\u00a0» est ${list.map((i) => (i.unit ? `en\u00a0${i.unit}` : "sans unité")).join(" et ")}`),
+    ...clashes.map((list) => `«\u00a0${list[0].name.toLowerCase()}\u00a0» est ${list.map((i) => (i.unit ? `en\u00a0${i.cans ? "conserve" : i.unit}` : "sans unité")).join(" et ")}`),
   ];
   return {
     count: parts.length,
@@ -80,21 +90,21 @@ export function warnings(aisles: KaddyAisle[]) {
   };
 }
 
-/** « 2 pots de crème » → 2 + « pots de crème »; « 500 g farine » → 500 g + « farine ». */
+/**
+ * « 2 pots de crème » → 2 + « pots de crème »; « 500 g farine » → 500 g + « farine » ;
+ * « 2 petites boîtes de thon » → 2 petite boîte + « thon »; « 2 boîtes de thon » → 2 boîte (the medium one).
+ */
 export function parseTyped(text: string): { qty: number | null; unit: Unit | null; name: string } {
   const m = text.trim().match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);
   if (!m) return { qty: null, unit: null, name: text.trim() };
   const qty = Number.parseFloat(m[1].replace(",", "."));
   let rest = m[2];
   let unit: Unit | null = null;
-  const u = rest.match(/^(\p{L}+)\.?\s+(.*)$/u);
-  if (u) {
-    const word = u[1].toLowerCase().replace(/s$/, "");
-    const found = UNITS.find((x) => x === word || (x === "pièce" && word === "piece"));
-    if (found) {
-      unit = found;
-      rest = u[2];
-    }
+  const u = rest.match(new RegExp(`^(${CAN_PATTERN}|\\p{L}+)\\.?\\s+(.*)$`, "iu"));
+  const found = u && unitOf(u[1]);
+  if (found) {
+    unit = found;
+    rest = u[2];
   }
   rest = rest.replace(/^(de |d’|d')/i, "").trim();
   return rest ? { qty: qty > 0 ? qty : null, unit, name: rest } : { qty: null, unit: null, name: text.trim() };

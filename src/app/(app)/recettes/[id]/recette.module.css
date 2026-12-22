@@ -448,6 +448,8 @@
 
 .qty {
   flex: none;
+  max-width: 50%; /* « 2 ⌷ grosses + 1 ⌷ moyenne »: one size per line when it does not fit */
+  text-align: right;
   font: var(--kd-mono-s);
   color: var(--kd-encre-douce);
 }
