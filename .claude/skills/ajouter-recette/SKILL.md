@@ -64,10 +64,13 @@ Règles :
     « Ail », pas « Ail (3 gousses) ». La liste de courses regroupe les produits par leur nom :
     « Ail » de deux recettes s'additionne, « Ail (3 gousses) » non. Les précisions vont dans les
     étapes (« 3 gousses d'@[ail], hachées »). « facultatif » va aussi dans les étapes.
-  - `unit` parmi : `g`, `cl`, `ml`, `càc`, `càs`, `cm`, `pincée`, `pièce`, ou absente.
+  - `unit` parmi : `g`, `cl`, `ml`, `càc`, `càs`, `cm`, `pincée`, `pièce`, `boîte`, `petite boîte`,
+    `grosse boîte`, ou absente.
     Conversions : kg → g, l → cl, cuillère à café / tsp → `càc`, cuillère à soupe / tbsp → `càs`,
     cup → g ou ml selon le produit (farine ≈ 125 g, sucre ≈ 200 g, liquide 240 ml), pouce de
-    gingembre → 3 `cm`, gousse / oignon / œuf → `pièce`. Pas de quantité connue : ni `qty` ni `unit`
+    gingembre → 3 `cm`, gousse / oignon / œuf → `pièce`, conserve → `boîte` (moyenne,
+    la norme : ≈ 265 g égoutté, 400 g net), sinon `petite boîte` (≈ 130 g égoutté, 200 g net) ou
+    `grosse boîte` (≈ 530 g égoutté, 800 g net). Pas de quantité connue : ni `qty` ni `unit`
     (« Sel », « Huile d'olive »).
   - `group` seulement si la recette a de vraies parties (« Marinade », « Sauce », « Pâte »,
     « Garniture »). Sinon pas de groupe.

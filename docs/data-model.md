@@ -127,7 +127,7 @@ households/{hid}/recipes/{recipeId}
     id: string                 // short random id, stable across renames: the target of @mentions
     name: string, key: string,
     qty: number | null,
-    unit: "g"|"cl"|"ml"|"càc"|"càs"|"cm"|"pincée"|"pièce" | null   // closed list; V1 also had kg, l, CC, CS
+    unit: "g"|"cl"|"ml"|"càc"|"càs"|"cm"|"pincée"|"pièce"|"boîte"|"petite boîte"|"grosse boîte" | null   // closed list; V1 also had kg, l, CC, CS
     group: string | null       // "Pour la marinade"; null = ungrouped (listed first). Ignored by Mon Kaddy
   }[]
   steps: string[]              // may hold mentions, see « Mentions in steps »
@@ -197,13 +197,13 @@ Two people in the shop tick **different items at the same time**. With one docum
 ### Mon Kaddy computation (client side)
 1. For every recipe dish (`{ recipeId }`, not a leftover) of the week's slots, take the recipe's ingredients scaled by `people / recipe.servings`, where `people` = the meal's `servings` (or `household.defaultServings`) **plus** the `servings` of every leftover dish whose `of` points at this meal and whose `recipeId` is this dish (for Sunday meals, this includes the next week's Monday leftovers). A **leftover** adds nothing by itself; the cooked dishes next to it in its meal count as usual. A recipe planned in two meals counts twice, each with its own scaling.
 2. Apply `itemOverrides` to the merged items (step 3), then add `extras`.
-3. Merge by `key + unit`, summing quantities, and keep the sources for the "2 Gnocchi + 3 One pot" label.
+3. Merge by `key + unit`, summing quantities (the cans merge whatever their size: petite = ½ boîte, grosse = 2 boîtes; the total counts in `boîte`, then `splitCanRows` gives each size its row, as few cans as possible), and keep the sources for the "2 Gnocchi + 3 One pot" label.
 4. Find each item's aisle, in this order:
    1. `households/{hid}/ingredients/{key}.aisleId` (the household's choice);
    2. `catalog/{key}.aisleId`, also searched via the `aliases`;
    3. otherwise "Autres", marked "Rayon à choisir", and the product shows in "Ingrédients à classer".
 5. Order the aisles by `household.aisleOrder`, and **sort alphabetically** inside each aisle: `localeCompare('fr', { sensitivity: 'base' })`.
-6. `itemKey` = `${key}__${unit ?? "-"}`, used for `checks`.
+6. `itemKey` = `${key}__${unit ?? "-"}`, used for `checks` and `itemOverrides`. The three cans share `${key}__boîte`, and the quantities of `itemOverrides` under it count in `boîte`; the ticks are per size (`${key}__boîte`, `${key}__boîte-petite`, `${key}__boîte-grosse`, counted in that size).
 7. **Ticks against what is asked now** (`checkState` in `src/lib/kaddy.ts`). A tick with `qty` counts only while the list asks for no more than was taken:
    - both quantities known: the item is back to buy when the total exceeds `qty`, as an ordinary row whose quantity is only the difference ("200 g");
    - otherwise (no quantity on either side): it is back to buy when a source absent from `sources` appears;

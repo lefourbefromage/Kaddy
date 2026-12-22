@@ -4,7 +4,7 @@ import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { useHousehold, useHouseholdId } from "./HouseholdProvider";
 import { useCatalog, type Catalog } from "@/lib/catalog";
 import { useHouseholdIngredients, type HouseholdIngredients } from "@/lib/ingredients";
-import { applyChecks, byAisle, kaddyItems, nextWeekOf, useChecks, type Check, type KaddyAisle } from "@/lib/kaddy";
+import { applyChecks, byAisle, kaddyItems, nextWeekOf, splitCanRows, useChecks, type Check, type KaddyAisle } from "@/lib/kaddy";
 import { useExtras, type Extra } from "@/lib/list";
 import { splitPantry, usePantry, type Pantry, type PantryUse } from "@/lib/pantry";
 import { useRecipes } from "@/lib/recipes";
@@ -60,7 +60,8 @@ export function KaddyProvider({ children }: { children: ReactNode }) {
     if (!recipes || !weeks || !extras || !checks || !catalog || !own || !pantry)
       return { weekId, week, aisles: null, checked: new Set<string>(), checks: stored, total: 0, done: 0, catalog, own, pantry, pantryUses: [], extras: extras ?? [] };
     const all = kaddyItems(week, nextWeekOf(weeks, weekId), new Map(recipes.map((r) => [r.id, r])), extras, own, catalog, defaultServings);
-    const { toBuy: items, held } = splitPantry(all, pantry, week);
+    const { toBuy, held } = splitPantry(all, pantry, week);
+    const items = splitCanRows(toBuy);
     const checked = applyChecks(items, stored);
     const aisles = byAisle(items, aisleOrder ?? []);
     return { weekId, week, aisles, checked, checks: stored, total: items.length, done: checked.size, catalog, own, pantry, pantryUses: held, extras };

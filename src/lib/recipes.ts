@@ -16,8 +16,21 @@ import { areClose, keyOf, titleWords } from "./normalize";
 import type { GroupId } from "./foodGroups";
 
 /** Closed list of units (V2). V1 also had kg, l, CC and CS: converted by scripts/migrate-v2.mjs. */
-export const UNITS = ["g", "cl", "ml", "càc", "càs", "cm", "pincée", "pièce"] as const;
+export const UNITS = ["g", "cl", "ml", "càc", "càs", "cm", "pincée", "pièce", "boîte", "petite boîte", "grosse boîte"] as const;
 export type Unit = (typeof UNITS)[number];
+
+/** The cans: « boîte » is the medium one (~265 g drained), the norm; the small (~130 g) and big (~530 g) count from it. */
+export const CAN_UNITS = ["petite boîte", "boîte", "grosse boîte"] as const satisfies readonly Unit[];
+export const isCan = (unit: Unit | null): unit is (typeof CAN_UNITS)[number] =>
+  (CAN_UNITS as readonly (Unit | null)[]).includes(unit);
+/** The size alone: the « Conserve » heading or the can icon says the rest. */
+export const CAN_SIZES: Record<(typeof CAN_UNITS)[number], string> = {
+  "petite boîte": "petite",
+  boîte: "moyenne",
+  "grosse boîte": "grosse",
+};
+/** How many « boîte » one of this unit is worth: ½ for a small can, 2 for a big one, 1 for everything else. */
+export const canFactor = (unit: Unit | null) => (unit === "petite boîte" ? 0.5 : unit === "grosse boîte" ? 2 : 1);
 
 export const RECIPE_TYPES = ["entree", "plat", "dessert", "autre"] as const;
 export type RecipeType = (typeof RECIPE_TYPES)[number];
@@ -189,9 +202,22 @@ export function findDuplicate(title: string, recipes: Recipe[], exceptId: string
 
 const number = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
 
-/** "2 pièces", "3 pincées"; the other units never take an s. */
+/** "2 pièces", "3 pincées", "2 petites boîtes"; the other units never take an s. */
 export const unitLabel = (unit: Unit, qty: number | null) =>
-  (unit === "pièce" || unit === "pincée") && (qty ?? 0) > 1 ? `${unit}s` : unit;
+  (unit === "pièce" || unit === "pincée" || isCan(unit)) && (qty ?? 0) > 1 ? unit.replace(/\p{L}+/gu, "$&s") : unit;
+
+/** A can as typed: « boîte », « petite boîte », « boîtes moyennes », « grande boite » (regex source, no capture). */
+const CAN_SIZE = "(?:petite|moyenne|grosse|grande)s?";
+export const CAN_PATTERN = `(?:${CAN_SIZE}\\s+bo[iî]tes?|bo[iî]tes?\\s+${CAN_SIZE}|bo[iî]tes?)(?!\\p{L})`;
+
+/** The unit a typed text names, singular or plural (« pièces », « grandes boîtes »), else null. */
+export function unitOf(typed: string): Unit | null {
+  const text = typed.trim().toLowerCase();
+  if (new RegExp(`^${CAN_PATTERN}$`, "u").test(text))
+    return text.includes("petite") ? "petite boîte" : /gros|grand/.test(text) ? "grosse boîte" : "boîte";
+  const word = text.replace(/s$/, "");
+  return UNITS.find((u) => u === text || u === word || (u === "pièce" && word === "piece")) ?? null;
+}
 
 export const formatQty = (qty: number | null, unit: Unit | null) => {
   if (qty == null) return "";
@@ -199,9 +225,27 @@ export const formatQty = (qty: number | null, unit: Unit | null) => {
   return u ? `${number.format(qty)} ${u}` : number.format(qty);
 };
 
-/** Rounding of a scaled quantity: pièce to the half, g / cl / ml to the unit, the others to a tenth. */
+/** As few cans as possible, the biggest first: 5 « boîte » (10 small ones) → 2 grosse boîte, 1 boîte. */
+export function splitCans(qty: number, unit: Unit | null) {
+  let halves = Math.round(qty * canFactor(unit) * 2);
+  return ([["grosse boîte", 4], ["boîte", 2], ["petite boîte", 1]] as const).flatMap(([size, worth]) => {
+    const n = Math.floor(halves / worth);
+    halves -= n * worth;
+    return n ? [{ n, size }] : [];
+  });
+}
+
+/** Cans to convert (2 petites → 1 moyenne); a share of a small one is left as written. */
+export const isWholeCans = (qty: number | null, unit: Unit | null): qty is number =>
+  qty != null && isCan(unit) && qty * canFactor(unit) >= 0.5;
+
+/** A quantity as shown in the list and in a recipe, in words: « 2 grosses boîtes + 1 boîte » (Qty draws it with the can icon). */
+export const showQty = (qty: number | null, unit: Unit | null) =>
+  isWholeCans(qty, unit) ? splitCans(qty, unit).map((c) => formatQty(c.n, c.size)).join(" + ") : formatQty(qty, unit);
+
+/** Rounding of a scaled quantity: pièce and cans to the half, g / cl / ml to the unit, the others to a tenth. */
 export function roundQty(qty: number, unit: Unit | null) {
-  if (unit === "pièce") return Math.max(0.5, Math.round(qty * 2) / 2);
+  if (unit === "pièce" || isCan(unit)) return Math.max(0.5, Math.round(qty * 2) / 2);
   if (unit === "g" || unit === "cl" || unit === "ml") return Math.max(1, Math.round(qty));
   return Math.max(0.1, Math.round(qty * 10) / 10);
 }

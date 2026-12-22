@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Icon } from "@/components/icons/Icon";
-import type { KaddyAisle } from "@/lib/kaddy";
+import { productKeyOf, type KaddyAisle } from "@/lib/kaddy";
 import { aisleTitle } from "../KaddyScreen";
 import { arrivals, arrivalsText, momentOf, type ListMoment } from "../kaddyModel";
 import styles from "../kaddy.module.css";
@@ -31,7 +31,7 @@ export function useArrivals(aisles: KaddyAisle[] | null, checked: Set<string>) {
     const toBuy = (k: string) => now.get(k) === false;
     if (before) {
       const got = arrivals(before, aisles, checked)
-        .filter((i) => !own.includes(i.itemKey))
+        .filter((i) => !own.includes(productKeyOf(i)))
         .map((i) => i.itemKey);
       const merge = (list: string[]) => [...list.filter(toBuy), ...got.filter((k) => !list.includes(k))];
       const nextPending = merge(pending);
@@ -43,7 +43,8 @@ export function useArrivals(aisles: KaddyAisle[] | null, checked: Set<string>) {
       }
     }
     // an addition of this phone is spent once its row is to buy (new, merged or back)
-    if (own.some(toBuy)) setOwn(own.filter((k) => !toBuy(k)));
+    const spent = new Set(aisles.flatMap((a) => a.items.filter((i) => toBuy(i.itemKey)).map(productKeyOf)));
+    if (own.some((k) => spent.has(k))) setOwn(own.filter((k) => !spent.has(k)));
     setBefore(now);
   }
 
