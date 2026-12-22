@@ -65,6 +65,7 @@ users/{uid}                                  // one per account; read and partly
   email: string
   householdIds: string[]       // server only; mirrors the `households` claim
   activeHouseholdId: string | null   // the household the app shows; must be in householdIds
+  installHintSeenAt: timestamp // the « Retrouve Kaddy simplement ! » sheet was shown, or Kaddy was opened from the home screen; missing = not yet
   createdAt, updatedAt: timestamp
 users/{uid}/private/limits                   // server only: code attempts { count, windowStart }
 
@@ -237,7 +238,7 @@ function isMember(hid) {
 ```
 
 - `catalog/{key}`: read by every signed-in user; written only by the seed script (Admin SDK).
-- `users/{uid}`: read by its owner. Created and updated by its owner only for `displayName`, `email`, `activeHouseholdId` (which must be in the claim), `createdAt`, `updatedAt`; `householdIds` and `private/*` are server only.
+- `users/{uid}`: read by its owner. Created and updated by its owner only for `displayName`, `email`, `activeHouseholdId` (which must be in the claim), `installHintSeenAt`, `createdAt`, `updatedAt`; `householdIds` and `private/*` are server only.
 - `inviteCodes/*`, `emailLimits/*`: no client access.
 - `sharedCatalogs/{hid}`: listed by every signed-in user; created, updated (only `sharedAt`, `enabled`, `recipeIds`) or deleted by a member of `hid`.
 - `get` of `households/{hid}/recipes/{rid}` and of its `recipePhotos/{rid}`: also by every signed-in user while `enabled` is true and `rid` is in `recipeIds` (never a list). Never writable from outside the household.

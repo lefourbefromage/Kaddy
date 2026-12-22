@@ -1,0 +1,117 @@
+/* « Retrouve Kaddy simplement ! » bottom sheet (DESIGN.md, Installer Kaddy). */
+
+.body {
+  position: relative;
+  padding: var(--kd-space-12) var(--kd-space-24) var(--kd-space-24);
+}
+
+.close {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: var(--kd-space-16);
+  display: grid;
+  place-items: center;
+  width: var(--kd-target);
+  height: var(--kd-target);
+  border: 1px solid var(--kd-filet-fort);
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-blanc);
+  color: var(--kd-encre);
+  cursor: pointer;
+}
+
+/* The phone is cut by the bottom of its scene: only its home screen matters. */
+.scene {
+  display: flex;
+  justify-content: center;
+  height: 212px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--kd-filet-fort);
+}
+
+.phone {
+  --rayon: calc(var(--kd-radius-xl) + var(--kd-radius-l));
+  width: 226px;
+  height: 460px;
+  padding: var(--kd-space-8);
+  border-radius: var(--rayon);
+  background: var(--kd-encre);
+}
+
+.screen {
+  height: 100%;
+  padding-top: var(--kd-space-8);
+  border-radius: calc(var(--rayon) - var(--kd-space-8));
+  background: var(--kd-lavande);
+}
+
+.island {
+  display: block;
+  width: 62px;
+  height: 18px;
+  margin: 0 auto;
+  border-radius: var(--kd-radius-pilule);
+  background: var(--kd-encre);
+}
+
+.apps {
+  display: grid;
+  grid-template-columns: repeat(3, 48px);
+  justify-content: center;
+  gap: var(--kd-space-20) var(--kd-space-16);
+  padding-top: var(--kd-space-20);
+}
+
+.apps i {
+  height: 48px;
+  border-radius: var(--kd-radius-m);
+  background: var(--kd-verre);
+}
+
+.kaddy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--kd-space-4);
+  width: 72px;
+  margin: calc(-1 * var(--kd-space-12));
+  font: var(--kd-texte-xs-fort);
+}
+
+.appIcon {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--kd-radius-l);
+  box-shadow: var(--kd-ombre-flottante);
+}
+
+.title {
+  margin: var(--kd-space-20) 0 0;
+  font: var(--kd-titre-s);
+  letter-spacing: var(--kd-tracking-titre);
+  text-wrap: balance;
+}
+
+.intro {
+  margin: var(--kd-space-8) 0 var(--kd-space-12);
+  font: var(--kd-texte);
+  color: var(--kd-encre-douce);
+}
+
+.done {
+  width: 100%;
+  margin-top: var(--kd-space-16);
+}
+
+/* Centred card (iPad): no grab handle above the content. */
+@media (min-width: 900px) {
+  .body {
+    padding-top: var(--kd-space-24);
+  }
+
+  .close {
+    top: var(--kd-space-16);
+  }
+}

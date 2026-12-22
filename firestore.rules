@@ -48,7 +48,7 @@ service cloud.firestore {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys()
-             .hasOnly(['displayName', 'email', 'activeHouseholdId', 'createdAt', 'updatedAt'])
+             .hasOnly(['displayName', 'email', 'activeHouseholdId', 'installHintSeenAt', 'createdAt', 'updatedAt'])
         && (!('activeHouseholdId' in request.resource.data)
             || request.resource.data.activeHouseholdId == null
             || request.resource.data.activeHouseholdId in request.auth.token.get('households', []));
