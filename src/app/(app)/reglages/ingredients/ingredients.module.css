@@ -80,7 +80,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--kd-space-4);
-  flex: 1 1 200px;
   min-width: 0;
   font: var(--kd-texte-s-fort);
   color: var(--kd-encre-douce);
@@ -153,7 +152,6 @@
   position: relative;
   display: flex;
   align-items: center;
-  flex: 1 1 220px;
   color: var(--kd-encre-douce);
 }
 
@@ -386,6 +384,14 @@
   .tools {
     flex-flow: row wrap;
     align-items: flex-end;
+  }
+
+  .field {
+    flex: 1 1 200px;
+  }
+
+  .search {
+    flex: 1 1 220px;
   }
 
   .tools {
