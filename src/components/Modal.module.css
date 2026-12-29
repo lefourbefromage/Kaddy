@@ -54,6 +54,20 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 
+  /* Keyboard up (useKeyboardInset): the dialog keeps to the visible area, and the sheet fills it so
+     the field stays at the top and does not jump as the results shrink. */
+  .sheetDialog[data-keyboard] {
+    top: var(--visible-top);
+    bottom: auto;
+    height: var(--visible-height);
+  }
+
+  .sheetDialog[data-keyboard] > .sheet {
+    height: calc(100% - var(--kd-space-8));
+    max-height: none;
+    padding-bottom: 0;
+  }
+
   .sheet::before {
     content: "";
     display: block;
