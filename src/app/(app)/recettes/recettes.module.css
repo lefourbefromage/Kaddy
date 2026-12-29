@@ -427,6 +427,20 @@
   border-top: 1px solid var(--kd-filet);
 }
 
+/* « Partagées »: nothing above it, no rule */
+.sharedAlone {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* the card is the link to the recipe, « Ajouter » sits under it */
+.sharedCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-4);
+}
+
 .sharedHead {
   display: flex;
   flex-direction: column;
@@ -461,12 +475,12 @@
   margin-top: var(--kd-space-4);
 }
 
-/* « Mes recettes » / « Toutes »: a two-way switch, the white knob slides under the choice
+/* « Mes recettes » / « Toutes » / « Partagées »: a three-way switch, the white knob slides under the choice
    (same build as the Menu's Calendrier / Liste). */
 .scope {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   flex: none;
   padding: var(--kd-space-4);
   border-radius: var(--kd-radius-pilule);
@@ -479,7 +493,7 @@
   top: var(--kd-space-4);
   bottom: var(--kd-space-4);
   left: var(--kd-space-4);
-  width: calc(50% - var(--kd-space-4));
+  width: calc((100% - 2 * var(--kd-space-4)) / 3);
   border-radius: var(--kd-radius-pilule);
   background: var(--kd-blanc);
   box-shadow: var(--kd-ombre-legere);
@@ -488,6 +502,10 @@
 
 .scope:has(input[value="toutes"]:checked)::before {
   transform: translateX(100%);
+}
+
+.scope:has(input[value="partagees"]:checked)::before {
+  transform: translateX(200%);
 }
 
 .scopeOption {

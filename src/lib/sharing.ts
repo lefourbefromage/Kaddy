@@ -108,6 +108,33 @@ export function useSharedRecipes(householdId: string) {
   return recipes;
 }
 
+/** The address of a shared recipe's page: read only, until « Ajouter à mes recettes ». */
+export const sharedRecipeHref = (r: SharedRecipe) => `/recettes/${r.id}?foyer=${encodeURIComponent(r.householdId)}`;
+
+/**
+ * One recipe another household shares: undefined while loading, null when it is not shared (any
+ * more) or `ownerId` is null. Read once, as the list is.
+ */
+export function useSharedRecipe(ownerId: string | null, recipeId: string): SharedRecipe | null | undefined {
+  const key = `${ownerId}/${recipeId}`;
+  const [loaded, setLoaded] = useState<{ key: string; recipe: SharedRecipe | null } | null>(null);
+  useEffect(() => {
+    if (!ownerId) return;
+    let live = true;
+    getDoc(doc(db, "households", ownerId, "recipes", recipeId))
+      .then((d) => {
+        const recipe = d.exists() ? { id: d.id, householdId: ownerId, ...(d.data() as Omit<Recipe, "id">) } : null;
+        if (live) setLoaded({ key, recipe: recipe?.status === "complete" ? recipe : null });
+      })
+      .catch(() => live && setLoaded({ key, recipe: null })); // refused by the rules: not shared any more
+    return () => {
+      live = false;
+    };
+  }, [ownerId, recipeId, key]);
+  if (!ownerId) return null;
+  return loaded?.key === key ? loaded.recipe : undefined;
+}
+
 /**
  * The recipes of the other households this one can take: minus those close to one already in its
  * catalogue, once each, in alphabetical order. Null while either side loads.
