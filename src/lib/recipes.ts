@@ -250,6 +250,10 @@ export function roundQty(qty: number, unit: Unit | null) {
   return Math.max(0.1, Math.round(qty * 10) / 10);
 }
 
+/** The same on the recipe page and in its steps: under one pièce, to the quarter (a quarter of an onion is cooked, not bought). */
+export const roundRecipeQty = (qty: number, unit: Unit | null) =>
+  unit === "pièce" && qty < 1 ? Math.max(0.25, Math.round(qty * 4) / 4) : roundQty(qty, unit);
+
 export const cookedLabel = (n: number) =>
   n === 0 ? "Jamais cuisinée" : n === 1 ? "Cuisinée 1 fois" : `Cuisinée ${n} fois`;
 
