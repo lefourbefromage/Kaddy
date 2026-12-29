@@ -2,7 +2,7 @@
 // `@[id]` whole quantity, `@[id]/50%` a share, `@[id]/3` divided by N, `@[id]=20g` exact quantity;
 // `@{Group name}` a whole ingredient group → « marinade (huile d'olive, sel, poivre) ».
 
-import { CAN_PATTERN, UNITS, roundQty, showQty, unitOf, type Ingredient, type Unit } from "./recipes";
+import { CAN_PATTERN, UNITS, roundRecipeQty, showQty, unitOf, type Ingredient, type Unit } from "./recipes";
 
 export type StepPart =
   | { kind: "text"; text: string }
@@ -17,7 +17,7 @@ const num = (s: string) => parseFloat(s.replace(",", "."));
 
 /**
  * Splits a stored step into text and mentions, quantities scaled by `ratio` (chosen people /
- * recipe servings) and rounded like the list. A mention of a deleted ingredient reads as plain text.
+ * recipe servings) and rounded by `roundRecipeQty`. A mention of a deleted ingredient reads as plain text.
  */
 export function stepParts(step: string, ingredients: Ingredient[], ratio: number): StepPart[] {
   const byId = new Map(ingredients.map((i) => [i.id, i]));
@@ -50,7 +50,7 @@ export function stepParts(step: string, ingredients: Ingredient[], ratio: number
     } else if (m[3] && qty != null) {
       qty = m[4] ? (qty * num(m[3])) / 100 : qty / num(m[3]);
     }
-    const scaled = qty == null ? null : roundQty(qty * ratio, unit);
+    const scaled = qty == null ? null : roundRecipeQty(qty * ratio, unit);
     parts.push({ kind: "mention", id: ing.id, name: ing.name.toLowerCase(), qty: scaled == null ? null : showQty(scaled, unit) });
   }
   if (last < step.length) parts.push({ kind: "text", text: step.slice(last) });
@@ -59,7 +59,7 @@ export function stepParts(step: string, ingredients: Ingredient[], ratio: number
 
 /** A recipe quantity for `people` instead of the recipe's servings. */
 export const scaledQty = (ing: Ingredient, ratio: number) =>
-  ing.qty == null || ratio === 1 ? ing.qty : roundQty(ing.qty * ratio, ing.unit);
+  ing.qty == null || ratio === 1 ? ing.qty : roundRecipeQty(ing.qty * ratio, ing.unit);
 
 /* ---------- Editing: « @crème fraîche/50% » on screen, « @[id]/50% » stored ---------- */
 
