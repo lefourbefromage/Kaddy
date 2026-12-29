@@ -303,7 +303,7 @@ export function KaddyScreen() {
                       >
                         <Icon name="moins" size={16} />
                       </button>
-                      <output>{item.qty == null ? "—" : <Qty qty={item.qty} unit={item.unit} />}</output>
+                      <output>{item.qty == null ? "—" : <Qty name={item.name} qty={item.qty} unit={item.unit} />}</output>
                       <button type="button" aria-label={`Plus de ${rowLabel(item)}`} onClick={() => change(item, 1)}>
                         <Icon name="plus" size={16} />
                       </button>
