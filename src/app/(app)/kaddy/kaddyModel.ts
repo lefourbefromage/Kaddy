@@ -40,14 +40,21 @@ export function setRowQty(householdId: string, weekId: string, item: KaddyItem, 
   const extras = extraIds(item);
   const extraQty = item.sources.filter((s) => s.id.startsWith("extra:")).reduce((n, s) => n + (s.qty ?? 0), 0);
   if (qty == null) {
-    if (hasRecipe(item)) setItemOverride(householdId, weekId, item.itemKey, { removed: true });
+    // Spoons joined by Hors menu grams: those go, so the recipes' spoons are the row to remove.
+    const keys = item.measuredByExtras && item.spoons ? item.spoons.map((s) => s.itemKey) : [item.itemKey];
+    if (hasRecipe(item)) for (const k of keys) setItemOverride(householdId, weekId, k, { removed: true });
     for (const id of extras) deleteExtra(householdId, weekId, id);
     return;
   }
   if (hasRecipe(item)) {
     const own = qty - extraQty;
     if (own > 0) setItemOverride(householdId, weekId, item.itemKey, { qty: own });
-    else {
+    else if (item.measuredByExtras && extras.length) {
+      // the Hors menu item gives the row its unit: it stays, with the whole quantity
+      setItemOverride(householdId, weekId, item.itemKey, { qty: 0 });
+      updateExtra(householdId, weekId, extras[0], { qty, unit: item.unit });
+      for (const id of extras.slice(1)) deleteExtra(householdId, weekId, id);
+    } else {
       setItemOverride(householdId, weekId, item.itemKey, { qty });
       for (const id of extras) deleteExtra(householdId, weekId, id);
     }

@@ -1321,6 +1321,7 @@
 
 .checkQty {
   flex: none;
+  text-align: right;
   font: var(--kd-mono-m);
 }
 
