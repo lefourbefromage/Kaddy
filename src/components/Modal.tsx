@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { useKeyboardInset } from "@/lib/useKeyboardInset";
 import styles from "./Modal.module.css";
 
 /**
@@ -33,6 +34,7 @@ export function Modal({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  useKeyboardInset(ref, sheet);
 
   useEffect(() => {
     const dialog = ref.current;
