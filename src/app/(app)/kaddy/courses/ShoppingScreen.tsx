@@ -13,6 +13,7 @@ import { Modal } from "@/components/Modal";
 import { Bouton } from "@/components/ui/Bouton";
 import { Qty } from "@/components/Qty";
 import { showQty } from "@/lib/recipes";
+import { showQtyOf } from "@/lib/spoons";
 import { checkOf, setCheck, type KaddyAisle, type KaddyItem } from "@/lib/kaddy";
 import { DESKTOP, useMediaQuery } from "@/lib/useMediaQuery";
 import { AddProduct } from "../AddProduct";
@@ -195,7 +196,7 @@ export function ShoppingScreen() {
           className={styles.checkInput}
           checked={on}
           onChange={() => toggle(item)}
-          aria-label={[item.name, qty, isNew && "nouveau"].filter(Boolean).join(", ")}
+          aria-label={[item.name, showQtyOf(item.name, toBuy, item.unit), isNew && "nouveau"].filter(Boolean).join(", ")}
         />
         <span className={styles.checkBox} aria-hidden="true">
           <Icon name="coche" size={16} />
@@ -216,7 +217,7 @@ export function ShoppingScreen() {
           )}
           <AllergenNote hits={allergensIn([item.name], allergenPrefs)} />
         </span>
-        {qty && <span className={styles.checkQty}><Qty qty={toBuy} unit={item.unit} /></span>}
+        {qty && <span className={styles.checkQty}><Qty name={item.name} qty={toBuy} unit={item.unit} /></span>}
       </label>
     );
   };

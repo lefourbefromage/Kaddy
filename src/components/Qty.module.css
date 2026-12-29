@@ -9,6 +9,12 @@
   border: 0;
 }
 
+/* the ml or g of a spoon measure, under it in the list and in the shop */
+.under {
+  display: block;
+  font: var(--kd-mono-xs);
+}
+
 /* one size of can: number, icon, size, never cut in the middle */
 .can {
   white-space: nowrap;

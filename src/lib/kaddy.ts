@@ -8,6 +8,7 @@ import type { Catalog } from "./catalog";
 import { aisleOf, type HouseholdIngredients } from "./ingredients";
 import type { Extra } from "./list";
 import { DEFAULT_SERVINGS, canFactor, isCan, roundQty, splitCans, type Recipe, type Unit } from "./recipes";
+import { MEASURES, isSpoon, measureFor, spoonWorth } from "./spoons";
 import { ALL_SLOTS, getSlot, recipeIdsOf, shiftWeek, slotKey, slotLeftovers, type Week } from "./weeks";
 
 /* ---------- The shopping list of a week (docs/data-model.md, "Mon Kaddy computation") ---------- */
@@ -23,6 +24,10 @@ export type KaddyItem = {
   sources: { id: string; label: string; qty: number | null }[]; // id: "recipe:<id>" or "extra:<id>"; label: recipe title or "Hors menu"
   /** A row of one can size: the product's cans all together, counted in « boîte » (its edits are made on them). */
   cans?: KaddyItem;
+  /** The spoon rows added up in this g / ml / cl row: their itemKey, and what one spoon is worth in `unit`. */
+  spoons?: { itemKey: string; worth: number }[];
+  /** With `spoons`: the g / ml / cl come from Hors menu only, the recipes ask for spoons alone. */
+  measuredByExtras?: boolean;
   /** Ticked earlier, but the list has asked for more since: the row is to buy again (see checkState). */
   topUp?: TopUp;
 };
@@ -40,6 +45,9 @@ export type KaddyAisle = { id: string; label: string; illustration: AisleArt | n
 /** One row per product and unit; the cans share one, whatever their size, counted in « boîte ». */
 export const itemKeyOf = (key: string, unit: Unit | null) => `${key}__${isCan(unit) ? "boîte" : (unit ?? "-")}`;
 const UNCLASSIFIED = "autres";
+
+/** Every itemKey a row stands for: its own (the product's for a can size) and the spoons added up in it. */
+export const rowKeysOf = (item: KaddyItem) => [productKeyOf(item), ...(item.spoons?.map((s) => s.itemKey) ?? [])];
 
 /**
  * Leftover people per dish of a meal: the week's leftovers that point at `slot`, plus next
@@ -70,6 +78,7 @@ export function leftoverPeople(week: Week | undefined, nextMonday: Week | undefi
  * the meals, scaled by the meal's people (plus the leftovers it feeds) over the recipe's servings,
  * merged by key + unit; then the week's list edits; then the Hors menu items.
  * The sizes of a can add up in one row, counted in « boîte » (splitCanRows gives each size its row).
+ * The spoons of a product also asked for in g, ml or cl add up in that row (100 g + 2 càs of sugar → 124 g).
  * A recipe planned in two meals counts twice. `nextWeek` brings the Monday leftovers of Sunday.
  */
 export function kaddyItems(
@@ -90,7 +99,7 @@ export function kaddyItems(
     aisleId: string | null,
     sourceId: string,
     source: string,
-  ) => {
+  ): KaddyItem => {
     const unit = isCan(ownUnit) ? "boîte" : ownUnit;
     const qty = ownQty == null ? null : ownQty * canFactor(ownUnit);
     const itemKey = itemKeyOf(key, unit);
@@ -110,6 +119,7 @@ export function kaddyItems(
     if (same) same.qty = same.qty != null && qty != null ? same.qty + qty : (same.qty ?? qty);
     else item.sources.push({ id: sourceId, label: source, qty });
     items.set(itemKey, item);
+    return item;
   };
 
   const leftovers = leftoverPeople(week, nextWeek);
@@ -130,16 +140,55 @@ export function kaddyItems(
     }
   }
 
-  const overrides = week?.itemOverrides ?? {};
-  for (const [itemKey, o] of Object.entries(overrides)) {
-    const item = items.get(itemKey);
-    if (!item) continue;
-    if (o.removed) items.delete(itemKey);
-    else if (o.qty !== undefined) item.qty = o.qty;
+  // Units each product is asked for with a quantity, recipes and Hors menu together.
+  const units = new Map<string, Set<Unit | null>>();
+  for (const { key, qty, unit } of [...items.values(), ...extras]) {
+    if (qty != null) units.set(key, (units.get(key) ?? new Set<Unit | null>()).add(unit));
   }
-  for (const item of items.values()) if (item.qty != null) item.qty = roundQty(item.qty, item.unit);
+  const measureOf = (key: string, name: string) => measureFor(name, units.get(key) ?? new Set());
+  const joinSpoon = (item: KaddyItem, itemKey: string, worth: number) => {
+    if (!item.spoons?.some((s) => s.itemKey === itemKey)) item.spoons = [...(item.spoons ?? []), { itemKey, worth }];
+  };
 
-  for (const x of extras) add(x.key, x.name, x.qty, x.unit, knownAisle(x.aisleId) ?? aisleOf(x.key, own, catalog), `extra:${x.id}`, "Hors menu");
+  const overrides = week?.itemOverrides ?? {};
+  const edit = (item: KaddyItem) => {
+    const o = overrides[item.itemKey];
+    if (o?.removed) items.delete(item.itemKey);
+    else if (o?.qty !== undefined) item.qty = o.qty;
+  };
+  // The spoon rows first, with their own edits; then the rows they join, whose edits cover the whole.
+  for (const item of [...items.values()].filter((i) => isSpoon(i.unit))) {
+    edit(item);
+    const to = measureOf(item.key, item.name);
+    if (!to || !isSpoon(item.unit) || !items.delete(item.itemKey)) continue;
+    const worth = spoonWorth(item.name, item.unit, to);
+    const itemKey = itemKeyOf(item.key, to);
+    const row = items.get(itemKey) ?? { ...item, itemKey, unit: to, qty: null, sources: [], measuredByExtras: true };
+    if (item.qty != null) row.qty = (row.qty ?? 0) + item.qty * worth;
+    for (const s of item.sources) {
+      const qty = s.qty == null ? null : s.qty * worth;
+      const same = row.sources.find((x) => x.id === s.id);
+      if (same) same.qty = same.qty != null && qty != null ? same.qty + qty : (same.qty ?? qty);
+      else row.sources.push({ ...s, qty });
+    }
+    joinSpoon(row, item.itemKey, worth);
+    items.set(itemKey, row);
+  }
+  for (const item of [...items.values()]) {
+    if (!isSpoon(item.unit)) edit(item);
+    if (item.qty) item.qty = roundQty(item.qty, item.unit); // 0: the Hors menu part alone (setRowQty)
+  }
+
+  for (const x of extras) {
+    const aisleId = knownAisle(x.aisleId) ?? aisleOf(x.key, own, catalog);
+    const to = isSpoon(x.unit) ? measureOf(x.key, x.name) : undefined;
+    if (to && isSpoon(x.unit)) {
+      const worth = spoonWorth(x.name, x.unit, to);
+      const row = add(x.key, x.name, x.qty == null ? null : x.qty * worth, to, aisleId, `extra:${x.id}`, "Hors menu");
+      joinSpoon(row, itemKeyOf(x.key, x.unit), worth);
+    } else add(x.key, x.name, x.qty, x.unit, aisleId, `extra:${x.id}`, "Hors menu");
+  }
+  for (const item of items.values()) if (item.spoons && item.qty) item.qty = roundQty(item.qty, item.unit);
   return [...items.values()];
 }
 
@@ -254,11 +303,47 @@ export function checkState(item: KaddyItem, check: Check | undefined): { taken: 
   return { taken: false, topUp: { takenQty: check.qty, takenAt, more: null, newSources } };
 }
 
+/**
+ * The tick that counts for a row when its product goes from spoons to g / ml / cl or back during the
+ * week: what was ticked under the other key is still in the cart, unless this row was touched since.
+ */
+function tickOf(item: KaddyItem, checks: Map<string, Check>): Check | undefined {
+  const check = checks.get(item.itemKey);
+  const time = (c: Check) => c.at?.getTime() ?? Infinity; // null: just written here
+  if (item.spoons && item.unit) {
+    if (check?.checked && check.qty == null) return check;
+    let tick = check;
+    for (const { itemKey, worth } of item.spoons) {
+      const spoon = checks.get(itemKey);
+      if (!spoon?.checked || spoon.qty == null) continue;
+      const covered = !check?.checked || (spoon.sources ?? []).every((id) => check.sources?.includes(id));
+      if (check && covered && time(check) >= time(spoon)) continue;
+      const before = tick?.checked ? tick : undefined;
+      tick = {
+        checked: true,
+        at: before && time(before) > time(spoon) ? before.at : spoon.at,
+        qty: roundQty((before?.qty ?? 0) + spoon.qty * worth, item.unit),
+        sources: [...new Set([...(before?.sources ?? []), ...(spoon.sources ?? [])])],
+      };
+    }
+    return tick;
+  }
+  if (isSpoon(item.unit) && !check?.checked && item.qty != null) {
+    for (const to of MEASURES) {
+      const joined = checks.get(itemKeyOf(item.key, to));
+      if (!joined?.checked || joined.qty == null || (check && time(check) >= time(joined))) continue;
+      const enough = roundQty(item.qty * spoonWorth(item.name, item.unit, to), to) <= joined.qty;
+      if (enough && item.sources.every((s) => joined.sources?.includes(s.id))) return { ...checkOf(item), at: joined.at };
+    }
+  }
+  return check;
+}
+
 /** Effective ticks of the week's items; items to top up get their `topUp`. */
 export function applyChecks(items: KaddyItem[], checks: Map<string, Check>) {
   const checked = new Set<string>();
   for (const item of items) {
-    const { taken, topUp } = checkState(item, checks.get(item.itemKey));
+    const { taken, topUp } = checkState(item, tickOf(item, checks));
     if (taken) checked.add(item.itemKey);
     if (topUp) item.topUp = topUp;
   }
