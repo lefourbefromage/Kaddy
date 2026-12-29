@@ -15,7 +15,7 @@ import { GROUP_SHORT, groupDot, groupVars, recipeGroups } from "@/lib/plate";
 import { recipeArt } from "@/lib/recipeArt";
 import { cookedShort, timeLabel } from "@/lib/recipeLabels";
 import { RECIPE_TYPE_LABELS, useRecipes, type Recipe, type RecipeType } from "@/lib/recipes";
-import { copySharedRecipe, useOthersRecipes, type SharedRecipe } from "@/lib/sharing";
+import { copySharedRecipe, sharedRecipeHref, useOthersRecipes, type SharedRecipe } from "@/lib/sharing";
 import { DESKTOP, useMediaQuery } from "@/lib/useMediaQuery";
 import { cookStats, useWeeks } from "@/lib/weeks";
 import styles from "./recettes.module.css";
@@ -37,6 +37,7 @@ const TYPE_CHIPS: [RecipeType, string][] = [
   ["plat", "Plats"],
   ["dessert", "Desserts"],
 ];
+type Scope = "mes" | "toutes" | "partagees";
 const TIMES = [15, 30, 60] as const;
 
 const created = (r: Recipe) => r.createdAt?.toMillis() ?? Number.MAX_SAFE_INTEGER; // just added: not yet stamped
@@ -111,24 +112,31 @@ export function RecipesScreen() {
   const [sort, setSort] = useState<Sort>("used");
   const [desc, setDesc] = useState(false);
   const [seed, setSeed] = useState(0);
-  // « Mes recettes » / « Toutes »: Toutes adds the recipes other households share
-  const [scope, setScope] = useState<"mes" | "toutes">("toutes");
+  // « Mes recettes » / « Toutes » / « Partagées »: Toutes adds the recipes other households share,
+  // Partagées shows only those
+  const [scopeChoice, setScope] = useState<Scope>("toutes");
   const othersOrNull = useOthersRecipes(householdId, recipes);
 
   const all = useMemo(() => recipes ?? [], [recipes]);
   const others = useMemo(() => othersOrNull ?? [], [othersOrNull]);
-  const withOthers = scope === "toutes" && others.length > 0;
+  // Nothing (left) to take from the other households: the switch is gone, the catalogue shows.
+  const scope: Scope = others.length ? scopeChoice : "mes";
+  const withOthers = scope !== "mes";
+  const sharedOnly = scope === "partagees";
+  const othersGroups = useMemo(() => recipeGroups(others, catalog), [others, catalog]);
   // A type chip shows only when the recipes in view have that type (or it is the one selected).
-  const typesInView = new Set([...all, ...(withOthers ? others : [])].map((r) => r.type));
+  const typesInView = new Set([...(sharedOnly ? [] : all), ...(withOthers ? others : [])].map((r) => r.type));
   const othersShown = useMemo(() => {
-    if (!withOthers) return [];
+    if (!withOthers || todoOnly) return []; // a shared recipe is always complete
     const q = fold(query.trim());
-    return others.filter((r) => {
+    const out = others.filter((r) => {
+      if (plate.length && !plate.some((g) => othersGroups.get(r.id)?.includes(g))) return false;
       if (type && r.type !== type) return false;
       if (maxTime && (r.timeMinutes == null || r.timeMinutes > maxTime)) return false;
       return !q || fold(r.title).includes(q) || r.ingredients.some((i) => fold(i.name).includes(q));
     });
-  }, [withOthers, others, query, type, maxTime]);
+    return seed && sharedOnly ? shuffled(out, seed) : out;
+  }, [withOthers, sharedOnly, others, othersGroups, query, type, plate, maxTime, todoOnly, seed]);
   const todoCount = all.filter((r) => r.status === "todo").length;
 
   const list = useMemo(() => {
@@ -156,6 +164,11 @@ export function RecipesScreen() {
   }, [recipes, query, type, plate, maxTime, todoOnly, sort, desc, stats, groups, seed]);
 
   const togglePlate = (g: GroupId) => setPlate((p) => (p.includes(g) ? p.filter((x) => x !== g) : [...p, g]));
+  const chooseScope = (s: Scope) => {
+    setScope(s);
+    if (s === "partagees") setTodoOnly(false); // its chip is hidden there
+  };
+  const shownCount = sharedOnly ? othersShown.length : list.length;
   const filtered = !!(type || plate.length || maxTime || todoOnly || query.trim());
 
   return (
@@ -214,10 +227,11 @@ export function RecipesScreen() {
                 [
                   ["mes", "Mes recettes"],
                   ["toutes", "Toutes"],
+                  ["partagees", "Partagées"],
                 ] as const
               ).map(([v, label]) => (
                 <label key={v} className={styles.scopeOption}>
-                  <input type="radio" name="recettes-portee" value={v} checked={scope === v} onChange={() => setScope(v)} />
+                  <input type="radio" name="recettes-portee" value={v} checked={scope === v} onChange={() => chooseScope(v)} />
                   <span>{label}</span>
                 </label>
               ))}
@@ -278,12 +292,12 @@ export function RecipesScreen() {
             </button>
           ))
         )}
-        {todoCount > 0 && (
+        {todoCount > 0 && !sharedOnly && (
           <button type="button" className={`${styles.chip} ${styles.chipTodo}`} aria-pressed={todoOnly} onClick={() => setTodoOnly((t) => !t)}>
             <span className={styles.todoDot} aria-hidden="true" />À compléter · {todoCount}
           </button>
         )}
-        {desktop && (
+        {desktop && !sharedOnly && (
           <label className={styles.sort}>
             <span>Tri :</span>
             <select
@@ -304,7 +318,7 @@ export function RecipesScreen() {
             <Icon name="chevron_bas" size={16} />
           </label>
         )}
-        {desktop && (
+        {desktop && !sharedOnly && (
           <button
             type="button"
             className={`${styles.sortOrder} kd-hit`}
@@ -321,18 +335,18 @@ export function RecipesScreen() {
 
       {!desktop && recipes && (
         <p className={styles.count} aria-live="polite">
-          {list.length} recette{list.length > 1 ? "s" : ""}
+          {shownCount} recette{shownCount > 1 ? "s" : ""}
         </p>
       )}
       {desktop && filtered && recipes && (
         <p className={styles.srOnly} aria-live="polite">
-          {list.length} recette{list.length > 1 ? "s" : ""}
+          {shownCount} recette{shownCount > 1 ? "s" : ""}
         </p>
       )}
 
       {recipes === null ? (
         <LoadingCards label="Chargement du catalogue…" />
-      ) : list.length ? (
+      ) : sharedOnly && othersShown.length ? null : !sharedOnly && list.length ? (
         <ul className={styles.grid}>
           {list.map((r) => {
             const g = groups.get(r.id) ?? [];
@@ -365,7 +379,7 @@ export function RecipesScreen() {
         </ul>
       ) : (
         <div className={styles.empty}>
-          {all.length === 0 ? (
+          {all.length === 0 && !sharedOnly ? (
             <>
               <p className={styles.emptyTitle}>Ton catalogue est encore vide.</p>
               <p>Ajoute ta première recette avec « Nouvelle recette ».</p>
@@ -379,16 +393,31 @@ export function RecipesScreen() {
         </div>
       )}
 
-      {recipes && othersShown.length > 0 && <SharedRecipes householdId={householdId} list={othersShown} desktop={desktop} />}
+      {recipes && othersShown.length > 0 && (
+        <SharedRecipes householdId={householdId} list={othersShown} groups={othersGroups} desktop={desktop} alone={sharedOnly} />
+      )}
     </div>
   );
 }
 
 /**
  * « Recettes des autres foyers »: the recipes other households share (Réglages › Mon foyer), minus
- * those close to one already in the catalogue. « Ajouter » copies one into the household and opens it.
+ * those close to one already in the catalogue. A card opens the recipe, read only; « Ajouter » copies
+ * it into the household and opens the copy. `alone`: nothing above it (« Partagées »).
  */
-function SharedRecipes({ householdId, list, desktop }: { householdId: string; list: SharedRecipe[]; desktop: boolean }) {
+function SharedRecipes({
+  householdId,
+  list,
+  groups,
+  desktop,
+  alone,
+}: {
+  householdId: string;
+  list: SharedRecipe[];
+  groups: Map<string, GroupId[]>;
+  desktop: boolean;
+  alone: boolean;
+}) {
   const catalog = useCatalog();
   const router = useRouter();
   const [adding, setAdding] = useState<string | null>(null);
@@ -410,7 +439,7 @@ function SharedRecipes({ householdId, list, desktop }: { householdId: string; li
   }
 
   return (
-    <section className={styles.shared} aria-labelledby="autres-foyers-titre">
+    <section className={`${styles.shared} ${alone ? styles.sharedAlone : ""}`} aria-labelledby="autres-foyers-titre">
       <div className={styles.sharedHead}>
         <h2 id="autres-foyers-titre" className={styles.sharedTitle}>
           Recettes des autres foyers
@@ -425,23 +454,27 @@ function SharedRecipes({ householdId, list, desktop }: { householdId: string; li
       )}
       <ul className={styles.grid}>
         {list.map((r) => {
+          const g = groups.get(r.id) ?? [];
           const time = timeLabel(r.timeMinutes);
           return (
-            <li key={`${r.householdId}/${r.id}`} className={styles.card}>
-              <span className={styles.cardImage}>
-                <RecipeImage art={recipeArt(r, catalog)} photo={r.photo} sizes="(min-width: 900px) 260px, 45vw" className={styles.cardArt} />
-                {time && (
-                  <span className={styles.badges}>
-                    <span className={styles.badge}>{time}</span>
+            <li key={`${r.householdId}/${r.id}`} className={styles.sharedCard}>
+              <Link href={sharedRecipeHref(r)} className={styles.card}>
+                <span className={styles.cardImage}>
+                  <RecipeImage art={recipeArt(r, catalog)} photo={r.photo} sizes="(min-width: 900px) 260px, 45vw" className={styles.cardArt} />
+                  {time && (
+                    <span className={styles.badges}>
+                      <span className={styles.badge}>{time}</span>
+                    </span>
+                  )}
+                </span>
+                {desktop && (
+                  <span className={styles.cardMeta}>
+                    <span>{RECIPE_TYPE_LABELS[r.type]}</span>
+                    <Dots groups={g} />
                   </span>
                 )}
-              </span>
-              {desktop && (
-                <span className={styles.cardMeta}>
-                  <span>{RECIPE_TYPE_LABELS[r.type]}</span>
-                </span>
-              )}
-              <span className={styles.cardTitle}>{r.title}</span>
+                <span className={styles.cardTitle}>{r.title}</span>
+              </Link>
               <Bouton
                 variante="doux"
                 taille="S"

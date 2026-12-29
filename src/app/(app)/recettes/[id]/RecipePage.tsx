@@ -16,7 +16,8 @@ import { useFullPhoto } from "@/lib/photos";
 import { GROUP_SHORT, groupVars, recipeGroups } from "@/lib/plate";
 import { recipeArt } from "@/lib/recipeArt";
 import { sinceShort, timeLabel } from "@/lib/recipeLabels";
-import { DEFAULT_SERVINGS, RECIPE_TYPE_LABELS, deleteRecipe, useRecipes, type Ingredient } from "@/lib/recipes";
+import { DEFAULT_SERVINGS, RECIPE_TYPE_LABELS, deleteRecipe, findDuplicate, useRecipes, type Ingredient } from "@/lib/recipes";
+import { copySharedRecipe, useSharedRecipe } from "@/lib/sharing";
 import { DESKTOP, useMediaQuery } from "@/lib/useMediaQuery";
 import {
   addDish,
@@ -70,12 +71,16 @@ function Stepper({ people, setPeople }: { people: number; setPeople: (n: number)
   );
 }
 
-/** Full-page recipe (Figma « Desktop · Recette » 64:1204, « Mobile · Recette · Ingrédients » 139:1416). */
+/**
+ * Full-page recipe (Figma « Desktop · Recette » 64:1204, « Mobile · Recette · Ingrédients » 139:1416).
+ * With ?foyer=…, a recipe another household shares: read only, « Ajouter à mes recettes » copies it.
+ */
 export function RecipePage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   // Opened from the Menu (?depuis=menu): « Retour » goes back there, also after « Modifier ».
-  const fromMenu = useSearchParams().get("depuis") === "menu";
+  const params = useSearchParams();
+  const fromMenu = params.get("depuis") === "menu";
   const back = fromMenu ? { href: "/menu", label: "Menu", aria: "Retour au menu" } : { href: "/recettes", label: "Recettes", aria: "Retour aux recettes" };
   const keep = fromMenu ? "?depuis=menu" : "";
   const householdId = useHouseholdId();
@@ -85,9 +90,12 @@ export function RecipePage() {
   const weeks = useWeeks(householdId);
   const catalog = useCatalog();
   const desktop = useMediaQuery(DESKTOP);
-  const recipe = recipes?.find((r) => r.id === id) ?? null;
+  const owner = params.get("foyer");
+  const ownerId = owner && owner !== householdId ? owner : null;
+  const shared = useSharedRecipe(ownerId, id);
+  const recipe = (ownerId ? shared : recipes?.find((r) => r.id === id)) ?? null;
   const stats = useMemo(() => cookStats(weeks), [weeks]);
-  const fullPhoto = useFullPhoto(householdId, id, !!recipe?.photo);
+  const fullPhoto = useFullPhoto(ownerId ?? householdId, id, !!recipe?.photo);
   const groups = useMemo(() => recipeGroups(recipe ? [recipe] : [], catalog).get(id) ?? [], [recipe, catalog, id]);
   const allergenPrefs = useAllergenPrefs();
   const allergens = useMemo(() => allergensIn(recipe?.ingredients.map((i) => i.name) ?? [], allergenPrefs), [recipe, allergenPrefs]);
@@ -98,6 +106,8 @@ export function RecipePage() {
   const [confirming, setConfirming] = useState(false);
   const [planWeek, setPlanWeek] = useState<string | null>(null);
   const [planned, setPlanned] = useState("");
+  const [copying, setCopying] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -122,11 +132,11 @@ export function RecipePage() {
     };
   }, [menuOpen]);
 
-  if (recipes === null) return <p className={styles.loading}>Chargement de la recette…</p>;
+  if (recipes === null || shared === undefined) return <p className={styles.loading}>Chargement de la recette…</p>;
   if (!recipe) {
     return (
       <div className={styles.missing}>
-        <p className={styles.missingTitle}>Cette recette n’existe plus.</p>
+        <p className={styles.missingTitle}>{ownerId ? "Cette recette n’est plus partagée." : "Cette recette n’existe plus."}</p>
         <Bouton href="/recettes" variante="secondaire" icone="chevron_gauche">
           Retour aux recettes
         </Bouton>
@@ -139,6 +149,23 @@ export function RecipePage() {
   const since = sinceShort(stats, recipe.id);
   const todo = recipe.status === "todo";
   const sections = grouped(recipe.ingredients);
+
+  // A shared recipe this household already has (a link opened again): no second copy.
+  const owned = shared && !copying ? findDuplicate(shared.title, recipes, null, []) : null;
+  const copy = async () => {
+    if (!shared) return;
+    setCopying(true);
+    setCopyFailed(false);
+    try {
+      const { id: copyId, saved } = copySharedRecipe(householdId, shared);
+      await saved;
+      router.replace(`/recettes/${copyId}`);
+      setCopying(false);
+    } catch {
+      setCopyFailed(true);
+      setCopying(false);
+    }
+  };
 
   const share = async () => {
     const url = window.location.href;
@@ -276,11 +303,21 @@ export function RecipePage() {
     </section>
   );
 
-  const addButton = (
+  const addButton = owned ? (
+    <Bouton variante="primaire" taille="L" icone="recettes" href={`/recettes/${owned.id}`} className={styles.addButton}>
+      Voir dans mes recettes
+    </Bouton>
+  ) : shared ? (
+    <Bouton variante="primaire" taille="L" icone="ajouter" onClick={copy} disabled={copying} className={styles.addButton}>
+      {copying ? "Ajout…" : "Ajouter à mes recettes"}
+    </Bouton>
+  ) : (
     <Bouton variante="primaire" taille="L" icone="menu" onClick={() => setPlanWeek(weekIdOf(new Date()))} className={styles.addButton}>
       Ajouter au menu
     </Bouton>
   );
+
+  const status = copyFailed ? "Ça n’a pas abouti. Réessaie dans un instant." : planned;
 
   return (
     // Opened from the Menu, the recipe is already planned: no « Ajouter au menu » (nor its bottom bar).
@@ -291,12 +328,14 @@ export function RecipePage() {
             <Icon name="chevron_gauche" size={18} />
             {back.label}
           </Link>
-          <div className={styles.topActions}>
-            <Bouton variante="primaire" href={`/recettes/${recipe.id}/modifier${keep}`}>
-              {todo ? "Compléter" : "Modifier"}
-            </Bouton>
-            {actionsMenu}
-          </div>
+          {!shared && (
+            <div className={styles.topActions}>
+              <Bouton variante="primaire" href={`/recettes/${recipe.id}/modifier${keep}`}>
+                {todo ? "Compléter" : "Modifier"}
+              </Bouton>
+              {actionsMenu}
+            </div>
+          )}
         </div>
       )}
 
@@ -312,14 +351,14 @@ export function RecipePage() {
                 <button type="button" className={styles.roundButton} aria-label="Partager la recette" onClick={share}>
                   <Icon name="partager" size={20} />
                 </button>
-                {actionsMenu}
+                {!shared && actionsMenu}
               </span>
             </div>
           )}
         </div>
 
         <div className={styles.info}>
-          <p className={styles.type}>{RECIPE_TYPE_LABELS[recipe.type]}</p>
+          <p className={styles.type}>{RECIPE_TYPE_LABELS[recipe.type]}{shared && " · partagée par un autre foyer"}</p>
           <h1 className={styles.title}>{recipe.title}</h1>
           {desktop ? (
             <dl className={styles.facts}>
@@ -331,13 +370,15 @@ export function RecipePage() {
                 <dt>personnes</dt>
                 <dd>{recipe.servings}</dd>
               </div>
-              <div>
-                <dt>dernière fois</dt>
-                <dd>{since ?? "jamais"}</dd>
-              </div>
+              {!shared && (
+                <div>
+                  <dt>dernière fois</dt>
+                  <dd>{since ?? "jamais"}</dd>
+                </div>
+              )}
             </dl>
           ) : (
-            <p className={styles.factsLine}>{[time, since ?? "pas encore cuisinée"].filter(Boolean).join(" · ")}</p>
+            <p className={styles.factsLine}>{[time, shared ? null : (since ?? "pas encore cuisinée")].filter(Boolean).join(" · ")}</p>
           )}
           {groups.length > 0 && (
             <ul className={styles.tags} aria-label="Dans l’assiette">
@@ -365,7 +406,7 @@ export function RecipePage() {
             <div className={styles.addRow}>
               {addButton}
               <span role="status" className={styles.planned}>
-                {planned}
+                {status}
               </span>
             </div>
           )}
@@ -415,7 +456,7 @@ export function RecipePage() {
           {!fromMenu && (
             <div className={styles.bottomBar}>
               <span role="status" className={styles.planned}>
-                {planned}
+                {status}
               </span>
               {addButton}
             </div>
